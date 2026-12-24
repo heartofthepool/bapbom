@@ -1076,6 +1076,10 @@ function parseItems(toks,ctx){
     if(!mode && is(t,'TOP') && !is(t,'DISH') && !is(t,'DRINK') && !is(t,'NOODLE')){
       var tpx=topById(ent(t,'TOP').ref), pv=i-1; while(pv>=0 && is(toks[pv],'FILL')) pv--;
       var afterUnit = pv>=0 && is(toks[pv],'UNIT');
+      if((pq!=null || afterUnit) && !+tpx.price){ // hành, rau, ớt… miễn phí: chỉ là ghi chú, không bao giờ thành bát riêng
+        if(last){ if(pq!=null) split(); if(!last.mods.some(function(x){return x.name===tpx.name;})) last.mods.push({t:'mix',name:tpx.name,price:0}); }
+        continue;
+      }
       if(pq!=null || afterUnit){
         var jn=skip(i+1);
         if(toks[jn] && is(toks[jn],'DISH')){ // "một chả tròn cá rô" → bát cá rô trộn chả tròn
@@ -1297,6 +1301,16 @@ var NEAR=[
   {a:/^(dồi|giồi|rồi|dối|đồi|dôi|dổi|doi|giò|gồi|đôi)$/, m:{sun:'sụn',xun:'sụn',sung:'sụn',sut:'sụn',xung:'sụn'}, k:'dồi'},
   {a:/^(lòng|long|lồng|nòng|lông)$/, m:{ca:'cá'}, k:'lòng'},
   {a:/^(dạ|da|giạ|rạ)$/, m:{ca:'cá'}, k:'dạ'}];
+/* máy viết "không" thành số 0: "cá không một không hành" → "cá 010 hành"; "một không hành" → "10 hành" */
+function fixZero(s){
+  var W=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'], w=s.split(' ');
+  function free(i){ return [w[i],w[i]+' '+(w[i+1]||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP' && !+(topById(z.ref)||{}).price; }); }); }
+  for(var i=0;i<w.length;i++){
+    if(/^0\d*$/.test(w[i])) w[i]=w[i].split('').map(function(c){ return W[+c]; }).join(' ');
+    else if(/^[1-3]0$/.test(w[i]) && w[i+1] && free(i+1)) w[i]=W[+w[i][0]]+' không';
+  }
+  return w.join(' ');
+}
 function fixNear(s){
   // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping
   s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|nòng|dạ|da|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
@@ -1359,7 +1373,7 @@ function fixUnit(s){
       ['DRINK','DISH'].some(function(ty){ if(e.some(function(z){return z.type===ty;}) && Object.prototype.hasOwnProperty.call(UNEAR[ty],x)){ w[i]=UNEAR[ty][x]; return true; } }); break; } }
   return w.join(' ');
 }
-function prep(raw){ var s=fixThapCam(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(s))))); return s; }
+function prep(raw){ var s=fixThapCam(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(fixZero(s)))))); return s; }
 function lev(a,b){
   if(Math.abs(a.length-b.length)>1) return 2; var d=[],i,j;
   for(i=0;i<=a.length;i++){ d[i]=[i]; } for(j=0;j<=b.length;j++) d[0][j]=j;
@@ -2605,7 +2619,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 17:25 · Bắp Bờm';
+var APP_VER='24/12 17:35 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
