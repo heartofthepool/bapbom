@@ -1,9 +1,10 @@
-# bapbom — app gọi món bằng giọng nói
+# Bắp Bờm (repo bapbom) — app gọi món bằng giọng nói
 
 > Tách từ repo `heartofthepool/hung-nhan-85` ngày 24/12/2026 (commit 1a225d2). **Thương hiệu khác, dữ liệu phải tách hẳn.**
 > - Bộ nhớ trình duyệt dùng tiền tố `bapbom_` vì hai app chung tên miền `heartofthepool.github.io`.
 > - `FIREBASE_CONFIG` đang để `null`: app chạy từng máy, chưa đồng bộ. Cần project Firebase riêng.
-> - Còn thiếu: tên hiển thị có dấu, logo, địa chỉ cơ sở, menu và giá.
+> - Topping: cá thu, cá bò, cá rô, lòng cá/dạ cá, chả lăng, chả tròn, dồi sụn, chả cua. **Giá topping đang là giá tạm.**
+> - Còn thiếu: logo, địa chỉ cơ sở, menu bát/đồ uống và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
 ---
