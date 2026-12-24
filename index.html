@@ -435,6 +435,15 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 .btn-del{flex:none;width:0;padding:0;border:0;overflow:hidden;background:#d92d20;color:#fff;font-family:inherit;font-weight:900;font-size:19px;letter-spacing:.5px;cursor:pointer;transition:width .18s ease}
 .btn-del.drag{transition:none}.btn-del span{display:block;width:92px;text-align:center}
 .card.group .btn-del{font-size:16px}
+#sales #rGone,#sales #rActive:not(:last-child){min-height:0}
+.gonesep{color:#7b8698;font-size:12px;font-weight:800;letter-spacing:.5px;padding:8px 4px 6px}
+.card.group.gone,.col.done .card.group.gone{background:#c9ced6;color:#3c4450;box-shadow:none}
+.card.group.gone .gtag{background:#6b7480}.card.group.gone .gmore{color:#5b6470}
+.card.group.gone .ghead{width:100%;min-width:0;gap:8px}.card.group.gone .gsum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.card.group.gone.open .gsum{visibility:hidden}
+#sales .card.group.gone .detail .dsum b{color:#3c4450}
+.gonef{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);font-size:13px;line-height:1.5}
+.gonef button{flex:none;border:0;border-radius:10px;background:#3c4450;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:11px 14px}
 </style>
 </head>
 <body>
@@ -1486,7 +1495,7 @@ function wakeList(){ return String(S.settings.wakeWord||'').split(',').map(funct
 function wm(x,y){ return (x==='bap'||x==='bom') ? x===y : wmatch(x,y); }
 function findWake(words){
   var K=words.map(stripD), L=wakeList(); if(!L.length) return {end:0,strict:true};
-  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) return {end:k+w.length,strict:true}; }
+  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) return {start:k,end:k+w.length,strict:true}; }
   for(var k2=0;k2<Math.min(2,K.length);k2++) for(var b=0;b<L.length;b++){ var core=L[b].slice().sort(function(x,y){return y.length-x.length;})[0]; if(core.length>=3 && wm(core,K[k2])) return {end:k2+1,strict:false}; }
   return null;
 }
@@ -1559,7 +1568,30 @@ function extractGroup(words){
   }
   return {group:true,people:people,words:words.filter(function(w,i){ return !cut[i]; })};
 }
-function analyse(raw,src){
+/* cắt câu tại mỗi từ gọi: "… bắp ơi A … bờm ơi B" → ["bắp ơi A …","bờm ơi B"] (bỏ phần nói trước từ gọi đầu tiên) */
+function wakeChunks(raw){
+  var ws=String(raw||'').split(/\s+/).filter(Boolean), k=fixWake(ws.map(function(w){ return norm(w).replace(/ /g,'')||'·'; }).join(' ')).split(' '), st=[], i=0;
+  if(k.length!==ws.length) return [];
+  while(i<k.length){ var w=findWake(k.slice(i)); if(!w||!w.strict||w.start==null) break; st.push(i+w.start); i+=w.end; }
+  return st.map(function(x,j){ return ws.slice(x,st[j+1]).join(' '); });
+}
+/* Nghe rảnh tay: đã đọc món xong mà sau đó là chuyện phiếm (nhiều từ ngoài menu liền nhau) → cắt bỏ từ chỗ đó, không ghi vào đơn */
+function trimChat(raw){
+  var C=wakeChunks(raw), r=C.length?C.join(' '):String(raw||''), s=prep(r).split(' ').filter(Boolean), w=findWake(s); if(w) s=s.slice(w.end);
+  s=extractTable(extractGroup(extractTime(s).words).words).words;
+  var T=tokenize(s.join(' ')), out={raw:r,cut:false};
+  for(var c=1;c<T.length;c++){ if(!is(T[c],'UNK')) continue;
+    var p=c-1; while(p>=0 && is(T[p],'FILL')) p--; if(p<0) continue;
+    var att=is(T[p],'NUM')||is(T[p],'NOODLE')||is(T[p],'UNIT')||!!modKind(T[p]), u=0, n=0;   // "một bún <từ lạ>", "thêm <từ lạ>": có thể là món nghe nhầm → phải lạ nhiều hơn mới coi là chuyện phiếm
+    for(var j=c;j<T.length && n<9;j++){ n+=T[j].text.split(' ').length; if(is(T[j],'UNK')) u++; }
+    if(u<(att?5:3) || !parseItems(T.slice(0,c),{order:true}).items.length) continue;
+    var rw=r.split(/\s+/), kw=rw.map(norm), need=[T[c].text]; for(var q=c+1;q<T.length && need.length<3 && is(T[q],'UNK');q++) need.push(T[q].text);
+    for(;need.length && !out.cut;need.pop()) for(var x=2;x+need.length<=kw.length;x++) if(need.every(function(z,y){ return kw[x+y]===z; })){ out.raw=rw.slice(0,x).join(' ').replace(/[,;:\-–]+$/,''); out.cut=true; break; }
+    return out; }
+  return out;
+}
+function analyse(raw,src){ if(src!=='wake') return analyse0(raw,src); var t=trimChat(raw), a=analyse0(t.raw,src); a.chat=t.cut; return a; }
+function analyse0(raw,src){
   var s=prep(raw), words=s.split(' ').filter(Boolean), w=findWake(words);
   if(!w && src==='wake') return {kind:'ignore',raw:raw};
   if(w) words=words.slice(w.end);
@@ -1586,19 +1618,32 @@ var lastUtt={t:'',at:0};
 function sameUtt(a,b){ a=prep(a).replace(/\s/g,''); b=prep(b).replace(/\s/g,''); return a && b && (a===b || a.indexOf(b)>=0 || b.indexOf(a)>=0); }
 function handleUtterance(cands,src,seg){
   cands=[].concat(cands).filter(function(c){return String(c||'').trim();}); if(!cands.length) return;
-  // cùng một câu tới lần 2 trong vòng 5 giây (bản nháp + bản chốt của trình duyệt) → bỏ qua
-  // ... còn nếu bản sau DÀI HƠN / khác đi thì cập nhật đơn vừa lên, không bỏ mất chữ
-  if(src==='wake' && lastUtt.src==='wake'){
-    var full=norm(cands[0]), same=!!seg && seg===lastUtt.seg, skip=same&&lastUtt.skip;
-    if(skip && full.indexOf(skip+' ')===0){ cands=[full.slice(skip.length+1)]; }
-    if(same || (Date.now()-lastUtt.at<5000 && sameUtt(cands[0],lastUtt.t))){
-      var nw=norm(cands[0]), od=norm(lastUtt.t);
-      if(nw===od || (od.indexOf(nw)>=0)) return;
-      var tail=nw.indexOf(od+' ')===0?nw.slice(od.length+1):'', tw=tail?findWake(prep(tail).split(' ')):null;
-      if(tw && tw.strict){ cands=[tail]; if(same) skip=(skip&&full.indexOf(skip+' ')===0?skip+' ':'')+od; }  // gọi "bếp ơi" lần nữa = đơn mới
-      else { lastUtt.t=cands[0]; reviseLast(cands); return; }
-    }
+  if(src==='wake' && seg){ wakeText(cands,seg); return; }
+  // cùng một câu tới lần 2 trong vòng 5 giây (bản nháp + bản chốt của trình duyệt) → bỏ qua; bản sau dài hơn/khác đi thì cập nhật đơn vừa lên
+  if(src==='wake' && lastUtt.src==='wake' && Date.now()-lastUtt.at<5000 && sameUtt(cands[0],lastUtt.t)){
+    var nw=norm(cands[0]), od=norm(lastUtt.t);
+    if(nw===od || od.indexOf(nw)>=0) return;
+    lastUtt.t=cands[0]; reviseLast(cands); return;
   }
+  takeOrder(cands,src);
+}
+/* Trình duyệt gửi một câu dài thêm mãi. WK nhớ đoạn đang nghe và đã xử lý bao nhiêu từ gọi trong đó:
+   thêm từ gọi mới = đơn mới; không có từ gọi mới = chỉ được bổ sung cho đơn vừa lên trong ít giây, rồi khóa. */
+var WK=null, WK_MS=7000;
+function wakeText(cands,seg){
+  if(typeof seg==='string') seg={start:seg,end:seg,tail:cands[0]};
+  var cont=!!WK && WK.end===seg.start, C=wakeChunks(cands[0]), n0=cont?WK.n:0, t0=cont?WK.t0:Date.now(), oid=cont?WK.oid:null;
+  WK={end:seg.end,n:wakeChunks(seg.tail).length,t0:t0,oid:oid};
+  function alt(i){ return cands.map(function(c){ var x=wakeChunks(c); return x.length===C.length?x[i]:''; }).filter(Boolean); }
+  if(!C.length){ if(!cont) handleUtterance(cands,'wake'); if(!cont && lastUtt.src==='wake' && Date.now()-lastUtt.at<50) WK.oid=lastUtt.oid; return; }
+  if(cont && C.length<=n0){ var last=alt(C.length-1);
+    if(oid){ if(lastUtt.oid===oid) reviseLast(last); return; }
+    if(Date.now()-t0<10000){ takeOrder(last,'wake'); WK.oid=lastUtt.oid||null; }   // gọi "Bắp ơi" rồi mới đọc món
+    return; }
+  for(var i=n0;i<C.length;i++){ var a=alt(i); if(i<C.length-1 && analyse(a[0],'wake').kind!=='order') continue;
+    WK.t0=Date.now(); if(i===0 && !cont) handleUtterance(a,'wake'); else { lastUtt={t:'',at:0}; takeOrder(a,'wake'); } WK.oid=lastUtt.oid||null; }
+}
+function takeOrder(cands,src){
   var as=cands.map(function(c){return analyse(c,src);});
   var oks=as.filter(function(x){return x.kind==='order'||x.kind==='edit';});
   // câu đầu còn từ chưa hiểu mà phương án nghe khác hiểu trọn vẹn → dùng phương án đó
@@ -1607,14 +1652,14 @@ function handleUtterance(cands,src,seg){
   if(a.kind==='ignore'){ if(src==='wake') showHeard(raw,'ign','Bỏ qua (không có từ kích hoạt)'); return; }
   if(a.kind==='edit'){
     if(!a.target.order){ feedback(raw,NO('Không thấy đơn #'+a.target.num)); return; }
-    lastUtt={t:cands[0],at:Date.now(),src:src,seg:seg,skip:skip||''};
+    lastUtt={t:cands[0],at:Date.now(),chg:Date.now(),src:src,closed:!!a.chat};
     var oid=a.target.order.id;
     var res=commit(function(){ var o=S.orders.filter(function(x){return x.id===oid;})[0]; return editOrder(o,a.target.rest); });
     feedback(raw,res); renderSales(); return;
   }
   if(a.kind==='none'){ var onlyN=a.toks.some(function(t){ return is(t,'NOODLE'); });
     feedback(raw,NO(onlyN?'Chưa rõ loại cá/món gì — nói lại giúp (vd: “một bún cá rô”)':'Không có trong menu'+(a.miss&&a.miss.length?': '+a.miss.join(', '):'')+' — chưa lên đơn')); return; }
-  lastUtt={t:cands[0],at:Date.now(),src:src,seg:seg,skip:skip||''};
+  lastUtt={t:cands[0],at:Date.now(),chg:Date.now(),src:src,closed:!!a.chat};
   var nb=bowlCount(a.r.items);
   if(a.group){ // nói rõ là đoàn → không hỏi lại
     if(nb>300){ feedback(raw,NO('Nghe thành '+nb+' bát — chắc nói nhầm, chưa lên đơn')); return; }
@@ -1636,15 +1681,18 @@ function saidHTML(o){
 }
 /* người nói nói tiếp (hoặc trình duyệt sửa lại câu) sau khi đơn vừa lên → cập nhật chính đơn đó */
 function reviseLast(cands){
+  if(lastUtt.closed || Date.now()-(lastUtt.chg||0)>WK_MS) return;   // đơn đã khóa: đang nói chuyện khác
   var o=lastUtt.oid && S.orders.filter(function(x){ return x.id===lastUtt.oid; })[0], a=null;
   for(var i=0;i<cands.length && !a;i++){ var x=analyse(cands[i],'wake'); if(x.kind==='order'||x.kind==='group') a=x; }
-  if(!a) return;
-  if(!o || o.deletedAt || o.status!=='pending' || orderSig(o)!==lastUtt.sig){ feedback(cands[0],NO('Nghe thêm sau khi đơn đã chốt — giữ nút Sửa để nói lại')); return; }
+  if(!a) return; if(a.chat) lastUtt.closed=true;
+  if(!o || o.deletedAt) return;
+  if(orderSig(o)===lastUtt.sig && a.r.items.map(lineText).join('|')===lastUtt.sig && o.said===a.raw) return;
+  if( o.status!=='pending' || orderSig(o)!==lastUtt.sig){ feedback(cands[0],NO('Nghe thêm sau khi đơn đã chốt — giữ nút Sửa để nói lại')); return; }
   if(bowlCount(a.r.items)>(o.group?300:10)){ feedback(cands[0],NO('Nghe thêm thành '+bowlCount(a.r.items)+' bát — giữ nút Sửa để nói lại')); return; }
   var before=orderSig(o)+o.takeaway+o.table+o.time;
   var res=commit(function(){ o.lines=a.r.items; o.takeaway=a.r.take; if(a.time) o.time=a.time; else delete o.time; if(a.table) o.table=a.table; else delete o.table;
     setSaid(o,a.raw,a); return OK('Cập nhật đơn: '+o.lines.map(lineText).join(', ')+(o.takeaway?' · MANG ĐI':'')+(o.time?' · '+o.time:'')+(o.table?' · bàn '+o.table:'')+missMsg(a)); });
-  lastUtt.sig=orderSig(o); lastUtt.at=Date.now();
+  if(lastUtt.sig!==orderSig(o)) lastUtt.chg=Date.now(); lastUtt.sig=orderSig(o); lastUtt.at=Date.now();
   if(before!==orderSig(o)+o.takeaway+o.table+o.time) feedback(a.raw,res); else showHeard(a.raw,'ok','✔ '+res.msg);
   renderSales();
 }
@@ -1752,8 +1800,8 @@ var V={rec:null,running:false,wantWake:false,ptt:null,base:0,len:0,lastFinal:tru
     liveHeard(t);
     clearTimeout(this.timer); this.timer=null; if(!t) return;
     // Im một lúc thì chốt. Nếu trình duyệt chưa chốt câu, giữ lại đoạn đang nghe để phần nói thêm còn được ghép vào đúng đơn đó.
-    this.fire=function(){ clearTimeout(self.timer); self.timer=null; self.fire=null; var fin=self.lastFinal; self.base=fin?self.len:self.len-1; self.prefix='';
-      handleUtterance(cands,'wake',self.sid+':'+(self.len-1)); };
+    this.fire=function(){ clearTimeout(self.timer); self.timer=null; self.fire=null; var fin=self.lastFinal, sg={start:self.sid+':'+self.base,end:self.sid+':'+(self.len-1),tail:lastR[0].transcript}; self.base=fin?self.len:self.len-1; self.prefix='';
+      handleUtterance(cands,'wake',sg); };
     this.timer=setTimeout(this.fire,this.lastFinal?1200:1500);
   },
   wake:function(on){ this.wantWake=on; if(on){ this.blocked=false; this.start(); } else { clearTimeout(this.timer); this.timer=null; this.stop(); } micUI(); },
@@ -2141,6 +2189,8 @@ function toggleExpand(id){
   if(expanded[id]){ clearTimeout(expanded[id]); delete expanded[id]; }
   else expanded[id]=setTimeout(function(){ delete expanded[id]; renderSales(); },10000);
   renderSales();
+  if(expanded[id]){ var el=document.querySelector('#sales .card[data-id="'+id+'"]'), col=el&&el.closest('#colL,#colR'); // thẻ mở ra bị khuất dưới → cuộn vừa đủ thấy
+    if(col){ var cr=col.getBoundingClientRect(), er=el.getBoundingClientRect(), dy=Math.min(er.bottom-cr.bottom+8,er.top-cr.top-4); if(dy>0) col.scrollTop+=dy; } }
 }
 function detailHTML(o){
   var rows=o.lines.map(function(l){
@@ -2173,7 +2223,7 @@ function swSet(id){ if(SW.id && SW.id!==id){ var p=swEl(SW.id); if(p) p.style.wi
 function swDelete(id){
   if(Date.now()<lockUntil) return; swSet(null);
   var r=commit(function(){ var o=S.orders.filter(function(x){ return x.id===id; })[0]; if(!o || o.status!=='pending' || o.deletedAt) return NO('Đơn không còn ở mục Đang lên đơn'); o.deletedAt=Date.now(); return OK('Đã xóa đơn'); });
-  renderSales(); toast(r.ok?'Đã xóa đơn · bấm nhầm thì chọn Hoàn tác ở trên':r.msg,r.ok?'':'err');
+  renderSales(); toast(r.ok?'Đã xóa đơn · xem lại ở cuối mục Đang ăn':r.msg,r.ok?'':'err');
 }
 document.addEventListener('pointerdown',function(e){
   if(e.button>0) return; var c=e.target.closest('#colL .card[data-id]'), id=c&&c.getAttribute('data-id');
@@ -2268,14 +2318,23 @@ function pastHTML(o){
   var t=o.status==='cancelled'?'ĐÃ HỦY':(o.autoHidden?'TỰ ẨN':'ĐÃ TRẢ'), at=o.paidAt||o.cancelledAt||o.servedAt||o.createdAt;
   return '<div class="card past '+(o.takeaway?'tk':'di')+'"><div class="cbody"><div class="bdgs"><span class="bdg gray">'+t+' '+hm(at)+'</span>'+(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+'</div>'+o.lines.map(lineHTML).join('')+'<div class="ptag">'+money(orderTotal(o))+'</div></div><button class="btn-re" data-reopen="'+o.id+'">MỞ<br>LẠI</button></div>';
 }
+/* đơn đã xóa hôm nay ở cơ sở này: thẻ xám nhỏ nằm dưới cột Đang ăn, chạm để xem chi tiết + khôi phục */
+function goneToday(){ var d=ymd(Date.now()); return S.orders.filter(function(o){ return o.deletedAt && o.status==='pending' && brOf(o)===S.deviceBranch && ymd(o.deletedAt)===d; }).sort(function(a,b){ return b.deletedAt-a.deletedAt; }); }
+function goneHTML(o){
+  var open=!!expanded[o.id];
+  return '<div class="card group gone'+(open?' open':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="ghead"><span class="gtag">XÓA '+hm(o.deletedAt)+'</span><span class="gsum">'+esc((o.group?'Đoàn'+(o.people?' '+o.people:'')+': ':'')+o.lines.map(lineText).join(', '))+'</span><span class="gmore">'+(open?'▴':'▾')+'</span></div>'+
+    (open?'<div class="gonef"><span>Lên đơn <b>'+hm(o.createdAt)+'</b><br>Xóa lúc <b>'+hm(o.deletedAt)+'</b></span><button data-undel="'+o.id+'">Khôi phục</button></div>'+detailHTML(o):'')+'</div></div>';
+}
+function undelete(id){ var r=commit(function(){ var o=S.orders.filter(function(x){ return x.id===id; })[0]; if(!o||!o.deletedAt) return NO('Đơn này đã được khôi phục'); delete o.deletedAt; return OK(''); });
+  if(expanded[id]){ clearTimeout(expanded[id]); delete expanded[id]; } renderSales(); toast(r.ok?'Đã đưa đơn về Đang lên đơn':r.msg,r.ok?'':'err'); }
 function renderRight(R){
   var L=$('#colR'), today=ymd(Date.now());
   var past=S.orders.filter(function(o){ return !o.deletedAt && !o.addon && brOf(o)===S.deviceBranch && ymd(o.createdAt)===today && (o.status==='paid'||o.status==='cancelled'); })
     .sort(function(a,b){ return (a.paidAt||a.cancelledAt||0)-(b.paidAt||b.cancelledAt||0); });
-  var keep=L.scrollTop; rS.prog=true;
-  L.innerHTML='<div id="rActive" class="lst">'+R.map(cardHTML).join('')+'</div>';
+  var gone=goneToday(), keep=L.scrollTop; rS.prog=true;
+  L.innerHTML='<div id="rActive" class="lst">'+R.map(cardHTML).join('')+'</div>'+(gone.length?'<div id="rGone" class="lst"><div class="gonesep">ĐÃ XÓA HÔM NAY · '+gone.length+'</div>'+gone.map(goneHTML).join('')+'</div>':'');
   L.scrollTop=keep; clearTimeout(rS.pt); rS.pt=setTimeout(function(){ rS.prog=false; },80);
-  var hb=$('#sales [data-act=hidden]'); if(hb) hb.textContent='Lịch sử hôm nay'+(past.length?' ('+past.length+')':'');
+  var hb=$('#sales [data-act=hidden]'); if(hb) hb.textContent='Lịch sử hôm nay'+(past.length+gone.length?' ('+(past.length+gone.length)+')':'');
 }
 function toActive(smooth){
   var L=$('#colR'), a=$('#rActive'); if(!a) return;
@@ -2315,12 +2374,13 @@ function autoHide(){
 }
 function hiddenDialog(){
   var today=ymd(Date.now());
-  var hs=S.orders.filter(function(o){ return !o.deletedAt && !o.addon && brOf(o)===S.deviceBranch && ymd(o.createdAt)===today && (o.status==='paid'||o.status==='cancelled'); }).sort(function(a,b){return (b.paidAt||b.cancelledAt||0)-(a.paidAt||a.cancelledAt||0);});
-  var html='<h3>Lịch sử hôm nay ('+hs.length+' đơn đã xong)</h3><div class="hidlist">'+(hs.length?hs.map(function(o){
-    return '<div class="hrow"><div class="t"><b>'+hm(o.createdAt)+'</b> '+(o.table?'<span class="tagx">bàn '+o.table+'</span>':'')+(o.takeaway?'<span class="tagx">mang đi</span>':'')+(o.status==='cancelled'?'<span class="tagx red">đã hủy</span>':'')+(o.autoHidden?'<span class="tagx org">tự ẩn</span>':'')+'<br><span style="color:#555">'+esc(o.lines.map(lineText).join(', '))+'</span><br><small style="color:#888">'+money(orderTotal(o))+'</small></div><button class="btn sm" data-restore="'+o.id+'">Đưa lại</button></div>';
+  var hs=S.orders.filter(function(o){ return !o.deletedAt && !o.addon && brOf(o)===S.deviceBranch && ymd(o.createdAt)===today && (o.status==='paid'||o.status==='cancelled'); }).concat(goneToday()).sort(function(a,b){return (b.deletedAt||b.paidAt||b.cancelledAt||0)-(a.deletedAt||a.paidAt||a.cancelledAt||0);}), ng=goneToday().length;
+  var html='<h3>Lịch sử hôm nay ('+(hs.length-ng)+' đơn đã xong'+(ng?', '+ng+' đơn đã xóa':'')+')</h3><div class="hidlist">'+(hs.length?hs.map(function(o){
+    return '<div class="hrow"><div class="t"><b>'+hm(o.createdAt)+'</b> '+(o.table?'<span class="tagx">bàn '+o.table+'</span>':'')+(o.takeaway?'<span class="tagx">mang đi</span>':'')+(o.deletedAt?'<span class="tagx red">đã xóa lúc '+hm(o.deletedAt)+'</span>':'')+(o.status==='cancelled'?'<span class="tagx red">đã hủy</span>':'')+(o.autoHidden?'<span class="tagx org">tự ẩn</span>':'')+'<br><span style="color:#555">'+esc(o.lines.map(lineText).join(', '))+'</span><br><small style="color:#888">'+money(orderTotal(o))+'</small></div><button class="btn sm" data-restore="'+o.id+'">Đưa lại</button></div>';
   }).join(''):'<p>Chưa có đơn nào bị ẩn.</p>')+'</div><div class="row"><button class="btn" data-close>Đóng</button></div>';
   modal(html,function(bg,close){
     bg.addEventListener('click',function(e){ var b=e.target.closest('[data-restore]'); if(!b) return; var id=b.getAttribute('data-restore');
+      if(goneToday().some(function(x){ return x.id===id; })){ close(); undelete(id); return; }
       commit(function(){ var o=S.orders.filter(function(x){return x.id===id;})[0]; if(o.status==='cancelled'){ o.status='pending'; delete o.cancelledAt; } else { o.status='served'; delete o.paidAt; delete o.autoHidden; if(!o.servedAt) o.servedAt=Date.now(); } return OK(''); });
       close(); renderSales(); toast('Đã đưa đơn trở lại'); });
   });
@@ -2472,8 +2532,8 @@ function softDelete(ids){ var now=Date.now(); S.orders.forEach(function(o){ if(i
 function admTrash(){
   var tr=S.orders.filter(function(o){return o.deletedAt;}).sort(function(a,b){return b.deletedAt-a.deletedAt;});
   return '<div class="sec-h"><h2>Thùng rác</h2><div class="sp-flex"></div><span class="hint">Đơn bị xóa nằm đây 30 ngày rồi mới mất hẳn</span></div><div class="panel">'+(tr.length?
-    '<div style="margin-bottom:10px"><button class="btn sm ok" data-act="restoreAll">Khôi phục tất cả ('+tr.length+')</button></div><table class="t"><tr><th>Ngày bán</th><th>Số</th><th>Nội dung</th><th class="num">Tiền</th><th class="num">Còn</th><th></th></tr>'+
-    tr.slice(0,300).map(function(o){ var left=30-Math.floor((Date.now()-o.deletedAt)/DAY); return '<tr><td>'+ymd(o.createdAt)+' '+hm(o.createdAt)+'</td><td>#'+o.num+'</td><td>'+esc(o.lines.map(lineText).join(', '))+'</td><td class="num">'+money(orderTotal(o))+'</td><td class="num">'+left+' ngày</td><td><button class="btn sm" data-restoreo="'+o.id+'">Khôi phục</button></td></tr>'; }).join('')+'</table>'+(tr.length>300?'<div class="hint">…và '+(tr.length-300)+' đơn nữa</div>':'')
+    '<div style="margin-bottom:10px"><button class="btn sm ok" data-act="restoreAll">Khôi phục tất cả ('+tr.length+')</button></div><table class="t"><tr><th>Ngày bán</th><th>Xóa lúc</th><th>Số</th><th>Nội dung</th><th class="num">Tiền</th><th class="num">Còn</th><th></th></tr>'+
+    tr.slice(0,300).map(function(o){ var left=30-Math.floor((Date.now()-o.deletedAt)/DAY); return '<tr><td>'+ymd(o.createdAt)+' '+hm(o.createdAt)+'</td><td>'+(ymd(o.deletedAt)===ymd(o.createdAt)?'':ymd(o.deletedAt)+' ')+hm(o.deletedAt)+'</td><td>#'+o.num+'</td><td>'+esc(o.lines.map(lineText).join(', '))+'</td><td class="num">'+money(orderTotal(o))+'</td><td class="num">'+left+' ngày</td><td><button class="btn sm" data-restoreo="'+o.id+'">Khôi phục</button></td></tr>'; }).join('')+'</table>'+(tr.length>300?'<div class="hint">…và '+(tr.length-300)+' đơn nữa</div>':'')
     :'<p>Thùng rác trống.</p>')+'</div>';
 }
 
@@ -2655,6 +2715,7 @@ function goAdmin(){
 
 document.addEventListener('click',function(e){
   var t=e.target, a=t.closest('[data-act]'), act=a&&a.getAttribute('data-act');
+  var ud=t.closest('[data-undel]'); if(ud){ undelete(ud.getAttribute('data-undel')); return; }
   var sd=t.closest('[data-swdel]'); if(sd){ swDelete(sd.getAttribute('data-swdel')); return; }
   var cb=t.closest('#sales .card[data-id] .cbody'); if(cb && !t.closest('button')){ if(Date.now()-SW.eat<250) return; if(SW.id===cb.parentNode.getAttribute('data-id')){ var sb=swEl(SW.id); if(sb) sb.style.width='0px'; swSet(null); return; } toggleExpand(cb.parentNode.getAttribute('data-id')); return; }
   if(t.closest('[data-ok]')){ if(Date.now()<lockUntil) return; var okid=t.closest('[data-ok]').getAttribute('data-ok'), og=S.orders.filter(function(x){return x.id===okid;})[0];
@@ -2746,7 +2807,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 19:00 · Bắp Bờm';
+var APP_VER='24/12 19:30 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();

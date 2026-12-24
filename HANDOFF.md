@@ -14,6 +14,8 @@
 > - Tự cập nhật (`UPD`): so `APP_VER` với bản trên trang chính, tải lại khi máy rảnh. **Mỗi lần push phải đổi `APP_VER`**. Test: `dev-tests/tu-cap-nhat.test.js`.
 > - Đơn chỉ thành ĐOÀN khi câu có chữ "đoàn". Trên 10 bát không có chữ đoàn: hỏi lại, đồng ý thì là đơn thường. "24 bún/bánh đa + món" = 2.
 > - "công/cong/hông…" = "không"; "cộng" + đồ miễn phí = "không". Vuốt thẻ Đang lên đơn sang phải (`SW`) → XÓA, vào thùng rác 30 ngày, Hoàn tác được. Test: `dev-tests/vuot-xoa.test.js`.
+> - Đơn đã xóa hôm nay: thẻ xám nhỏ `#rGone` dưới cột Đang ăn (`goneToday/goneHTML/undelete`), có giờ xóa, chạm xem chi tiết + Khôi phục; cũng có trong Lịch sử hôm nay và Thùng rác. Test: `dev-tests/the-da-xoa.test.js`.
+> - Nghe rảnh tay: `trimChat` cắt chuyện phiếm sau món (≥3 từ lạ trong 9 từ), `WK/wakeText` khóa đơn sau 7 giây hoặc khi gặp chuyện phiếm; muốn gọi thêm phải nói lại "Bắp ơi". Nút giữ để nói không bị cắt. Test: `dev-tests/khoa-don.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
