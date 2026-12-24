@@ -557,7 +557,7 @@ var DEFAULT_MENU = {
     {id:'tthu',name:'Cá thu',price:15000,aliases:[]},
     {id:'tbo',name:'Cá bò',price:10000,aliases:[]},
     {id:'tro',name:'Cá rô',price:10000,aliases:[]},
-    {id:'longca',name:'Lòng cá',price:10000,aliases:['dạ cá','lòng cá dạ cá','lòng dạ cá']},
+    {id:'longca',name:'Lòng cá',price:10000,aliases:['dạ cá','cá lòng','cá dạ','lòng cá dạ cá','lòng dạ cá']},
     {id:'chalang',name:'Chả lăng',price:10000,aliases:['chả cá lăng']},
     {id:'chatron',name:'Chả tròn',price:10000,aliases:['chả viên']},
     {id:'doisun',name:'Dồi sụn',price:10000,aliases:[]},
@@ -1091,6 +1091,11 @@ function parseItems(toks,ctx){
       var nd=ent(t,'NOODLE').ref, j2=skip(i+1), nx=toks[j2];
       if(nx && is(nx,'REPLACE')){ if(pq!=null) split(); if(last) last.noodle=nd; var k=skip(j2+1); i=(toks[k]&&is(toks[k],'NOODLE'))?k:j2; continue; }
       if(nx && is(nx,'DISH')){ pn=nd; continue; }
+      if(pq!=null && nx && ((is(nx,'TOP') && +(topById(ent(nx,'TOP').ref)||{}).price>0 && !is(nx,'NOODLE')) || is(nx,'UNK'))){
+        // "một bún cá lòng 35k": gọi topping như một món → bát riêng. "một bún <từ lạ> 45k": vẫn lên bát với đúng chữ nghe được, không bỏ rơi
+        var nm2, je=j2; if(is(nx,'TOP')) nm2=topById(ent(nx,'TOP').ref).name; else { nm2=nx.text; while(toks[je+1] && is(toks[je+1],'UNK') && nm2.split(' ').length<4) nm2+=' '+toks[++je].text; nm2=cap(nm2); }
+        var cb2=bowlById('custom')||S.menu.bowls[S.menu.bowls.length-1], lw=makeBowl(cb2,pq,nd,date); lw.short=nm2; lw._explicit=true; applyPrice(lw); items.push(lw); last=lw; pool=lw; pq=null; pn=null; mode=null; all=false; i=je; continue;
+      }
       if(pq!=null && (!last || last.qty<=pq) && !(pool && pool!==last)){ // "hai bún một bánh đa cá rô"
         var z=j2, okz=false; while(toks[z] && is(toks[z],'NUM')){ z=skip(z+1); if(!(toks[z] && is(toks[z],'NOODLE'))) break; z=skip(z+1); if(toks[z] && is(toks[z],'DISH')){ okz=true; break; } if(toks[z] && is(toks[z],'SEP')) z=skip(z+1); }
         if(okz){ wait.push({q:pq,nd:nd}); pq=null; continue; } }
@@ -1272,6 +1277,7 @@ var TC_RE=/(^| )(10|mười|muoi|thập|thap|tập|tap|thấp|thạp|thắp|thâ
 var TC_A={'10':1,'muoi':1,'thap':1,'tap':1,'tham':1,'thac':1,'that':1,'thaps':1},
     TC_B={'cam':1,'can':1,'kam':1,'kham':1,'cang':1,'cap':1,'gam':1,'cammm':1};
 function fixThapCam(s){
+  s=s.replace(/(^| )(\d{1,2})10( |-)?(?=(cẩm|cam|cẩn|cảm|cấm|cẫm|cầm)( |$))/gi,'$1$2 10 ');   // "210 cẩm" = "2 10 cẩm" = hai thập cẩm
   s=s.replace(TC_RE,'$1thập cẩm');
   // so khớp bỏ dấu: "10 câm", "mười khẩm", "10cẩm", "thâp cam"...
   var w=s.split(' '), out=[];
@@ -1292,6 +1298,14 @@ var NEAR=[
   {a:/^(lòng|long|lồng|nòng|lông)$/, m:{ca:'cá'}, k:'lòng'},
   {a:/^(dạ|da|giạ|rạ)$/, m:{ca:'cá'}, k:'dạ'}];
 function fixNear(s){
+  // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping
+  s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|nòng|dạ|da|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
+  // "cá không" (hay nghe thành "cá khô") = cá rô; trừ khi "không" đi với ghi chú: "cá không hành", "cá không lấy rau"
+  s=(' '+s+' ').replace(/ cá (không|khô|kho|khộ|khổ|khống)(?= )(?=( \S+)?( \S+)?)/g,function(m,k,a,b){
+    if(k==='không' && a){ var w1=a.trim(), w2=w1+(b||''); if(/^(lấy|cho|ăn|có|bỏ|cần)$/.test(w1)) return m;
+      if([w1,w2].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP'&&!+(topById(z.ref)||{}).price; }) && !(VOC.P[x]||[]).some(function(z){ return z.type==='DISH'||z.type==='DRINK'; }); })) return m; }
+    return ' cá rô'; }).trim();
+  s=(' '+s+' ').replace(/ (ba|bá|bà|3) (rô|dô|thu)(?= )/g,function(m,a,b){ return ' cá '+(b==='dô'?'rô':b); }).trim();   // không có món "rô"/"thu" trơn: "ba rô" = cá rô
   var w=s.split(' ');
   for(var i=0;i+1<w.length;i++) for(var n=0;n<NEAR.length;n++){ var N=NEAR[n]; if(!N.a.test(w[i])) continue; var x=stripD(w[i+1]);
     if(!Object.prototype.hasOwnProperty.call(N.m,x)) continue;
@@ -1304,6 +1318,18 @@ function fixNear(s){
 }
 /* từ vị trí i có phải bắt đầu tên món/đồ uống/bún-bánh đa không */
 function itemAt(w,i){ for(var L=Math.min(4,w.length-i);L>=1;L--){ var e=VOC.P[w.slice(i,i+L).join(' ')]; if(e) return e.some(function(z){ return z.type==='DISH'||z.type==='DRINK'||z.type==='NOODLE'; }); } return false; }
+/* "hai bún thập cẩm" bị nghe thành "24 thập cẩm" / "hai bốn thập cẩm" → 2 bún.
+   Muốn 24 bát thật: "hai mươi bốn (bát)", "24 bát", hoặc câu có chữ đoàn. */
+function fixN4(s){
+  if(/(^| )(đoàn|tập thể|tour)( |$)/.test(s)) return s;
+  var w=s.split(' '), D={'một':1,'hai':1,'ba':1,'năm':1,'sáu':1,'bảy':1,'tám':1,'chín':1};
+  function dish(i){ if(/^(bát|tô|suất|phần)$/.test(w[i]||'')) return false; for(var L=Math.min(4,w.length-i);L>=1;L--){ var e=VOC.P[w.slice(i,i+L).join(' ')]; if(e) return e.some(function(z){ return z.type==='DISH'; }); } return false; }
+  for(var i=0;i<w.length;i++){ if(/^(đơn|bàn|số|lúc|giá)$/.test(w[i-1]||'')) continue;
+    var m=/^([1-9])4$/.exec(w[i]);
+    if(m && dish(i+1)) w[i]=m[1]+' bún';
+    else if((D[w[i]]||/^[1-9]$/.test(w[i])) && /^(bốn|4)$/.test(w[i+1]||'') && dish(i+2)) w[i+1]='bún'; }
+  return w.join(' ');
+}
 /* giá nói bằng nhiều kiểu → "40k": "bốn mươi ca", "40 k", "bốn chục", "bốn lăm k", "bốn nhăm" */
 function fixPrice(s){
   s=s.replace(/(\d)(ca|ka|cá|kà|cà)(?= |$)/g,'$1k');
@@ -1333,7 +1359,7 @@ function fixUnit(s){
       ['DRINK','DISH'].some(function(ty){ if(e.some(function(z){return z.type===ty;}) && Object.prototype.hasOwnProperty.call(UNEAR[ty],x)){ w[i]=UNEAR[ty][x]; return true; } }); break; } }
   return w.join(' ');
 }
-function prep(raw){ var s=fixThapCam(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))); if(VI_RE.test(s)) s=fixPrice(fixUnit(fixNear(applyFix(s)))); return s; }
+function prep(raw){ var s=fixThapCam(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(s))))); return s; }
 function lev(a,b){
   if(Math.abs(a.length-b.length)>1) return 2; var d=[],i,j;
   for(i=0;i<=a.length;i++){ d[i]=[i]; } for(j=0;j<=b.length;j++) d[0][j]=j;
@@ -1810,7 +1836,7 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     S.menu.toppings.forEach(function(t){ add(t.name); (t.aliases||[]).forEach(add); if(+t.price>0) add('thêm '+t.name); });
     wakeShow().forEach(add);
     for(var pk=10;pk<=100;pk+=5) add(pk+'k');
-    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','dồi sụn'].forEach(add);
+    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','dồi sụn'].forEach(add);
     ['bát','tô','suất','không hành','không rau','không giá','ít bún','nhiều rau','mang đi','mang về','ăn tại quán','bàn số','sửa thành','hủy đơn'].forEach(add);
     return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:'Bắp Bờm'}],
       text:'Nhân viên đọc số lượng rồi tới món. Ví dụ: "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một lon Pepsi, một chai nước lọc." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
@@ -2579,7 +2605,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 17:00 · Bắp Bờm';
+var APP_VER='24/12 17:25 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();

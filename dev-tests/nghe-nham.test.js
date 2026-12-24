@@ -1,0 +1,8 @@
+// Các kiểu nghe nhầm chủ quán Bắp Bờm đã báo
+const { chromium } = require('playwright'); const assert=require('assert');
+const C=[['Một 10 cẩm ba rô 35 K một 10 cẩm cá thu 45 K một cá rô 35 K','1 Thập cẩm cá rô 35k (bún), 1 Thập cẩm cá thu 45k (bún), 1 Cá rô 35k (bún)'],
+['Một bún cá lòng 35 K một bún cá khô 45 K một bún đặc biệt năm lăm K','1 Lòng cá 35k (bún), 1 Cá rô 45k (bún), 1 Đặc biệt 55k (bún)'],
+['24 thập cẩm','2 Thập cẩm (bún)'],['24 10 cẩm','2 Thập cẩm (bún)'],['2410 cẩm','2 Thập cẩm (bún)'],['210 cẩm','2 Thập cẩm (bún)'],['hai mươi bốn thập cẩm','24 Thập cẩm (bún)'],['24 bát thập cẩm','24 Thập cẩm (bún)'],
+['một cá rô thêm cá dạ','1 Cá rô (bún) [thêm lòng cá]'],['một cá thu thêm cá không','1 Cá thu (bún) [thêm cá rô]'],['một cá thu không hành','1 Cá thu (bún) [không hành]'],['dạ cá rô hai bát','2 Cá rô (bún)']];
+(async()=>{ const b=await chromium.launch(),p=await b.newPage(); await p.addInitScript(()=>{window.FIREBASE_CONFIG=null;}); await p.goto('file://'+require('path').resolve(__dirname,'../index.html')); await p.waitForTimeout(300);
+for(const [t,e] of C) assert.equal(await p.evaluate(t=>analyse(t,'ptt').r.items.map(lineText).join(', '),t),e,t); console.log('OK',C.length,'câu'); await b.close(); })().catch(e=>{console.error('FAIL',e.message);process.exit(1);});

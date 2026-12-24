@@ -5,6 +5,8 @@
 > - Firebase riêng: project `bapbom` (Firestore asia-southeast1, Email/Password).
 > - Topping: cá thu, cá bò, cá rô, lòng cá/dạ cá, chả lăng, chả tròn, dồi sụn, chả cua. **Giá topping đang là giá tạm.**
 > - Logo: `logo.png`, `icon-180.png`, `favicon.png`.
+> - Tên gọi: "cá lòng" = "cá dạ" = "dạ cá" = Lòng cá; "cá không"/"cá khô" = Cá rô (`fixNear`). "một bún + topping/từ lạ" = bát riêng, không bỏ rơi.
+> - Nghe nhầm: "24 + món" = 2 bún (24 thật: "hai mươi bốn", "24 bát") (`fixN4`); "10 cẩm", "210 cẩm" = thập cẩm; "ba rô" = cá rô.
 > - Còn thiếu: địa chỉ cơ sở, menu bát/đồ uống và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
