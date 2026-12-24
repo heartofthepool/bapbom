@@ -426,6 +426,9 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 .ln .pr{font-weight:800;color:#b45309;white-space:nowrap}
 .logo-card{background:#fff;overflow:hidden}.logo-img{display:block;width:90%;height:90%;object-fit:contain}
 .login-logo{display:block;width:132px;height:132px;margin:0 auto 16px;border-radius:28px;background:#fff}
+.prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.prow .ptag{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.card.group .ghead .ptag{font-size:17px;font-weight:800;margin-left:auto}
+@media (max-width:760px){.prow .ptag{font-size:17px}}
 </style>
 </head>
 <body>
@@ -2138,7 +2141,7 @@ function detailHTML(o){
 }
 function groupHTML(o,isNew){
   var n=o.people||bowlCount(o.lines), open=!!expanded[o.id];
-  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && o.lines.length?'<span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
+  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && o.lines.length?'<span class="ptag">'+money(orderTotal(o))+'</span><span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
 }
 /* Cột ĐANG ĂN: thẻ gọn — chỉ loại món, số lượng, thành tiền (không bún/bánh đa, không ghi chú) */
@@ -2157,7 +2160,7 @@ function cardHTML(o){
   if(o.addon){ var par=S.orders.filter(function(x){return x.id===o.parentId;})[0]; if(par) o.takeaway=par.takeaway; }
   var bd=(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+(o.addon?'<span class="bdg ad">GỌI THÊM</span>':'');
   return '<div class="card '+(o.takeaway?'tk':'di')+(o.addon?' addon':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+
-    '<div class="cbody">'+(bd?'<div class="bdgs">'+bd+'</div>':'')+o.lines.map(lineHTML).join('')+(o.table?'<div><span class="tbl">BÀN '+o.table+'</span></div>':'')+(expanded[o.id]?detailHTML(o):(o.miss&&o.miss.length?saidHTML(o):''))+'</div>'+
+    '<div class="cbody">'+(bd?'<div class="bdgs">'+bd+'</div>':'')+o.lines.map(lineHTML).join('')+(o.table||!expanded[o.id]?'<div class="prow">'+(expanded[o.id]?'':'<span class="ptag">'+money(orderTotal(o))+'</span>')+(o.table?'<span class="tbl">BÀN '+o.table+'</span>':'')+'</div>':'')+(expanded[o.id]?detailHTML(o):(o.miss&&o.miss.length?saidHTML(o):''))+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'" title="Giữ để nói lệnh sửa, thả tay ra là xong">Sửa</button>'+
     '<button class="btn-ok" data-ok="'+o.id+'" title="'+(o.status==='pending'?'Đã làm xong':'Khách đã thanh toán')+'">Xong</button></div>';
 }
@@ -2706,7 +2709,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 18:15 · Bắp Bờm';
+var APP_VER='24/12 18:25 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();

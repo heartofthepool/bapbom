@@ -10,6 +10,7 @@
 > - "không" nghe thành số 0: "cá 010 hành" = cá không, một không hành (`fixZero`). Topping miễn phí không bao giờ thành bát riêng.
 > - Nước: 13 loại theo biển menu + Trà đào (giá tạm 25k); `fixDrink`/`DRFIX` quy các cách gọi miền Bắc và nghe lệch về đúng món; đá/nóng/đường là ghi chú (`DNOTE`).
 > - Từ gọi: "Bắp ơi", "Bờm ơi" (`fixWake`), không nhận "bác ơi". Rảnh tay với Soniox: `SX.vad` chỉ gửi khi có tiếng nói; gọi rồi ngừng thì câu kế trong 8 giây khỏi gọi lại (`SX.heard`).
+> - Thẻ "Đang lên đơn" (cả thẻ đoàn) hiện tổng tiền `.ptag` trong `.prow`; chạm thẻ mở chi tiết giá từng món, tự đóng sau 10 giây. Test: `dev-tests/gia-tren-the.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
