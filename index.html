@@ -549,6 +549,7 @@ var DEFAULT_MENU = {
     {id:'tratac',name:'Trà tắc',price:15000,unit:'cốc',aliases:['trà quất','tắc','quất'],variants:[]},
     {id:'vietquat',name:'Trà việt quất',price:25000,unit:'cốc',aliases:['việt quất'],variants:[]},
     {id:'oihong',name:'Trà ổi hồng',price:25000,unit:'cốc',aliases:['trà ổi','ổi hồng'],variants:[]},
+    {id:'tradao',name:'Trà đào',price:25000,unit:'cốc',aliases:[],variants:[]}, // GIÁ TẠM: chủ quán thêm miệng, không có trên biển menu
     {id:'meda',name:'Me đá',price:20000,unit:'cốc',aliases:['nước me','đá me','me'],variants:[]},
     {id:'cfden',name:'Cafe rang xay',price:20000,unit:'cốc',aliases:['cà phê','cà phê đen','cà phê rang xay','đen','cà phê phin'],variants:[]},
     {id:'cfsua',name:'Cafe sữa',price:25000,unit:'cốc',aliases:['cà phê sữa','cà phê nâu','nâu'],variants:[]},
@@ -661,10 +662,10 @@ window.addEventListener('storage',function(e){ if(!FIREBASE_CONFIG && e.key===KE
    - Mỗi iPad đăng nhập tài khoản của quán một lần (Firebase Authentication)
    ===================================================================== */
 var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:null,delQ:[],online:true,hist:false,started:false,
-  sharedCfg:function(){ return {menu:S.menu,specials:S.specials,branches:S.branches,pw:S.pw,settings:{autoHideMin:S.settings.autoHideMin,wakeWord:S.settings.wakeWord,demo:S.settings.demo,wakeAdded2:!!S.settings.wakeAdded2,tcAdded:!!S.settings.tcAdded,bbWake:!!S.settings.bbWake}}; },
+  sharedCfg:function(){ return {menu:S.menu,specials:S.specials,branches:S.branches,pw:S.pw,settings:{autoHideMin:S.settings.autoHideMin,wakeWord:S.settings.wakeWord,demo:S.settings.demo,wakeAdded2:!!S.settings.wakeAdded2,tcAdded:!!S.settings.tcAdded,bbWake:!!S.settings.bbWake,bbDao:!!S.settings.bbDao}}; },
   applyCfg:function(c){
     S.menu=c.menu||S.menu; S.specials=c.specials||[]; S.branches=c.branches||S.branches; S.pw=c.pw||S.pw;
-    if(c.settings){ S.settings.autoHideMin=c.settings.autoHideMin; S.settings.wakeWord=c.settings.wakeWord; S.settings.demo=!!c.settings.demo; S.settings.wakeAdded2=!!c.settings.wakeAdded2; S.settings.tcAdded=!!c.settings.tcAdded; S.settings.bbWake=!!c.settings.bbWake; }
+    if(c.settings){ S.settings.autoHideMin=c.settings.autoHideMin; S.settings.wakeWord=c.settings.wakeWord; S.settings.demo=!!c.settings.demo; S.settings.wakeAdded2=!!c.settings.wakeAdded2; S.settings.tcAdded=!!c.settings.tcAdded; S.settings.bbWake=!!c.settings.bbWake; S.settings.bbDao=!!c.settings.bbDao; }
     if(!branchById(S.deviceBranch)) S.deviceBranch=S.branches[0]&&S.branches[0].id;
     ensureWake();
     buildVocab();
@@ -1327,6 +1328,8 @@ function fixZero(s){
   return w.join(' ');
 }
 function fixNear(s){
+  // quán chỉ có một loại dồi: "dồi" = dồi sụn
+  s=(' '+s+' ').replace(/ (dồi|giồi)(?= )(?! (sụn|sun|sung|xụn|sủn|sút))/g,' dồi sụn').replace(/ (thêm|không|nhiều|ít) (đồi|dối|dội|dôi|doi)(?= )(?! (sụn|sun|sung|xụn))/g,' $1 dồi sụn').trim();
   // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping. Quán không có cá lóc: "cá lóc/lọc/lốc" là nghe nhầm của cá lòng
   s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|lông|lỏng|lóng|nòng|nóng|lóc|lọc|lốc|lộc|loc|nóc|nọc|lòn|lùng|lung|dạ|da|dà|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
   // "cá không" (hay nghe thành "cá khô") = cá rô; trừ khi "không" đi với ghi chú: "cá không hành", "cá không lấy rau"
@@ -1404,6 +1407,7 @@ var DRFIX=(function(){
     ['(?:'+TRA+' )?(?:việt|viết|viêt|vịt|viện|diệt|biệt) (?:quất|quốc|quýt|quắt|quật|quấc|quách|quớt|quấy)'+E,'trà việt quất'],
     [TRA+' (?:tắc|tắt|tất|tấc|tác|tách|tắp|tắk|quất|quắt|quật)'+E,'trà tắc'],
     ['(?:'+TRA+' (?:ổi|ơi|ôi|ối|ỏi|ồi|hổi|ới)(?: (?:hồng|hống|hộng|hòng))?|(?:ổi|ôi|ối|ồi) (?:hồng|hống|hộng|hòng))'+E,'trà ổi hồng'],
+    [TRA+' (?:đào|đao|đạo|đảo|đáo|đầo|dào)(?: cam sả)?'+E,'trà đào'],
     ['(?:me|mẹ|mé|mè|mẻ|mê|mế) (?:đá|đã|da)'+E,'me đá'],
     ['(?:nước|lước) (?:me|mé|mẹ|mẻ)(?: đá)?'+E,'me đá'],
     ['(?:(?:nước|lước) )?(?:chanh|tranh|chánh|chăn|trang|chang|chênh) (?:leo|neo|reo|lèo|néo|léo|nèo|lheo|dây|giây|zây)'+E,'nước chanh leo'],
@@ -1444,6 +1448,7 @@ function wmatch(w,x){ if(w===x) return true; if(w==='oi') return OI_LIKE.indexOf
 /* thêm món mới vào menu đang dùng (1 lần; chủ quán xoá trong Menu thì thôi) */
 function ensureMenu(){
   if((S.menu.drinks||[]).some(function(d){ return /^(samdua|nuocloc|bia|ruou)$/.test(d.id); })) S.menu.drinks=clone(DEFAULT_MENU.drinks); // còn danh sách nước cũ → thay bằng menu nước của quán
+  if(!S.settings.bbDao){ var oi=S.menu.drinks.map(function(d){ return d.id; }).indexOf('oihong'); if(oi>=0 && !S.menu.drinks.some(function(d){ return d.id==='tradao'; })) S.menu.drinks.splice(oi+1,0,clone(DEFAULT_MENU.drinks.filter(function(d){ return d.id==='tradao'; })[0])); S.settings.bbDao=true; }
   if((S.menu.toppings||[]).some(function(t){ return t.id==='chadai'||t.id==='cha'; })){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
     var fr=(S.menu.toppings||[]).filter(function(t){ return !+t.price || t.id==='tbun' || t.id==='tbanhda'; });
     S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); }
@@ -2701,7 +2706,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 18:05 · Bắp Bờm';
+var APP_VER='24/12 18:15 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
