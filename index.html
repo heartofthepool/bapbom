@@ -444,6 +444,17 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 #sales .card.group.gone .detail .dsum b{color:#3c4450}
 .gonef{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);font-size:13px;line-height:1.5}
 .gonef button{flex:none;border:0;border-radius:10px;background:#3c4450;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:11px 14px}
+.spk{display:inline-flex;align-items:center;gap:7px;flex:none;border:0;border-radius:99px;padding:8px 14px 8px 11px;background:var(--panel2);color:#9aa6b8;font-family:inherit;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer}
+.spk .w{display:none}.spk.on{background:#1f7a4a;color:#fff}.spk.on .w{display:inline}.spk.on .x,.spk.wait .x{display:none}
+.spk.wait{background:#f0a63a;color:#1b1205}.spk.wait .w{display:inline}.spk.talk{background:#2f8f5b;box-shadow:0 0 0 3px rgba(80,200,130,.35)}
+body.phone .spk{display:none}
+@media (max-width:1180px){body:not(.phone) #sales .top .micchip{max-width:34vw}}
+@media (max-width:900px){body:not(.phone) .spk:not(.wait) #spkTxt{display:none}body:not(.phone) .spk:not(.wait){padding:8px 11px}body:not(.phone) #sales .top .micchip{max-width:26vw}}
+body:not(.phone) #sales .top{flex-wrap:nowrap}
+body:not(.phone) #sales .top .hbtn,body:not(.phone) #sales .top .clock{flex:none;white-space:nowrap}
+body:not(.phone) #sales .top .brand.salesaddr{flex:0 1 auto;min-width:120px}
+body:not(.phone) #sales .top .micchip{flex:0 1 auto}
+.micchip .dot{flex:none}
 </style>
 </head>
 <body>
@@ -462,6 +473,7 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
     <button class="hbtn" data-act="salesHome" title="Về màn hình chính (cần mật khẩu)">⌂</button>
     <button class="brand salesaddr" data-act="pickSalesBranch" title="Đổi cơ sở"><span class="pin">📍</span><span id="salesBr"></span><span class="car">▾</span></button>
     <div id="micchip" class="micchip" data-act="toggleMic"><i class="dot"></i><span id="micText">Mic tắt</span></div>
+    <button id="spkBtn" class="spk" data-act="spk" aria-pressed="false" title="Đọc to đơn mới"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="spkTxt">Loa tắt</span></button>
     <button class="todaybtn" data-act="today">Báo cáo hôm nay</button>
     <div id="syncChip" class="syncchip hide"></div>
     <div id="banners" style="display:flex;gap:6px"></div>
@@ -756,7 +768,7 @@ var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:nul
       self.synced[id]=j;
       if(idx[id]!==undefined) S.orders[idx[id]]=o; else { idx[id]=S.orders.length; S.orders.push(o); }
     });
-    renderCause='remote'; DB.save(); rerender(); renderCause='local';
+    dropTwins(); renderCause='remote'; DB.save(); rerender(); renderCause='local';
   },
   push:function(){
     if(!this.db) return;
@@ -863,6 +875,80 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('pagehide',function(){ if(V.wantWake) V.wake(false); if(V.closeMic) V.closeMic(); });
 function markPhone(){ document.body.classList.toggle('phone',isPhone()); }
 window.addEventListener('resize',markPhone);
+/* ---------------- LOA: đọc to đơn mới (iPad) ----------------
+   Giọng đọc có sẵn trong máy (speechSynthesis, vi-VN), không tốn tiền. Bật/tắt riêng từng máy.
+   Đang đọc thì ngừng nghe, để mic không nghe lại chính tiếng loa rồi lên đơn. */
+var SPK={en:false,ok:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),unlocked:false,unAt:0,on:false,tail:0,seen:null,br:null,q:[],cur:null,u:null,K:'bapbom_loa'};
+try{ SPK.en=SPK.ok && localStorage.getItem(SPK.K)==='1'; }catch(e){}
+var N_VI=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
+function numVi(n){ if(n<=10) return N_VI[n]; if(n>99||n!==Math.floor(n)) return String(n); var c=Math.floor(n/10), d=n%10;
+  return (c===1?'mười':N_VI[c]+' mươi')+(d?' '+(d===5?'lăm':d===1&&c>1?'mốt':N_VI[d]):''); }
+function sayName(x){ return String(x||'').toLowerCase().replace(/^bát /,'').replace(/cafe/g,'cà phê').replace(/7 ?up/g,'bảy úp').replace(/coca/g,'cô ca').replace(/pepsi/g,'pép si').replace(/sting/g,'sờ tinh').replace(/fanta/g,'phan ta').replace(/mirinda/g,'mi rin đa'); }
+function sayMod(m,l){ var n=sayName(m.name); return m.t==='add'?'thêm '+(m.q>1?numVi(m.q)+' ':'')+n:m.t==='no'?'không '+n:m.t==='less'?'ít '+n:m.t==='more'?'nhiều '+n:m.t==='side'?n+' để riêng':(l.kind==='drink'?n:'có '+n); }
+function sayLine(l){
+  var t; if(l.kind==='drink'){ var d=drinkById(l.itemId); t=numVi(l.qty)+' '+((d&&d.unit)||'cốc')+' '+sayName(drinkLabel(l)); }
+  else if(l.kind==='bowl') t=numVi(l.qty)+' '+(l.noodle||'bún')+' '+sayName(shortName(l));
+  else t=sayName(l.name)+(l.qty>1?', '+numVi(l.qty)+' phần':'');
+  if(l.price) t+=' '+(l.price%1000?money(l.price):numVi(l.price/1000)+' nghìn');
+  return t+(l.mods||[]).map(function(m){ return ', '+sayMod(m,l); }).join('');
+}
+function sayOrder(o,edit){
+  var h=edit?'Sửa đơn':o.group?'Đơn đoàn'+(o.people?' '+numVi(o.people)+' người':''):o.addon?'Gọi thêm':'Đơn mới';
+  if(o.table) h+=', bàn '+numVi(+o.table||0); if(o.takeaway) h+=', mang đi'; if(o.time) h+=', lúc '+String(o.time).replace(/^(\d+):00$/,'$1 giờ').replace(/^(\d+):0?(\d+)$/,'$1 giờ $2');
+  return h+'. '+(o.lines.length?o.lines.map(sayLine).join('. ')+'.':'');
+}
+function spkSig(o){ return orderSig(o)+'|'+(o.takeaway?1:0)+'|'+(o.table||'')+'|'+(o.time||''); }
+function spkMuted(){ return SPK.on || Date.now()<SPK.tail; }
+function spkVoice(){ var v=speechSynthesis.getVoices().filter(function(x){ return /^vi/i.test(x.lang); }); return v.filter(function(x){ return /linh|enhanced|premium|natural/i.test(x.name); })[0]||v[0]||null; }
+function spkUI(){ var b=$('#spkBtn'); if(!b) return; b.classList.toggle('on',SPK.en&&SPK.unlocked); b.classList.toggle('wait',SPK.en&&!SPK.unlocked); b.classList.toggle('talk',SPK.on);
+  b.setAttribute('aria-pressed',SPK.en?'true':'false'); $('#spkTxt').textContent=!SPK.en?'Loa tắt':SPK.unlocked?(SPK.on?'Đang đọc':'Loa bật'):'Chạm để bật loa'; }
+/* so danh sách đơn mỗi lần vẽ lại: đơn chưa thấy bao giờ → xếp hàng đọc; đơn đã đọc mà đổi món → đọc lại "Sửa đơn" */
+function spkScan(){
+  if(!SPK.en){ SPK.seen=null; return; }
+  var L=visible().filter(function(o){ return o.status==='pending'; }), n=Date.now();
+  if(!SPK.seen || SPK.br!==S.deviceBranch){ SPK.seen={}; SPK.br=S.deviceBranch; SPK.q=[]; L.forEach(function(o){ SPK.seen[o.id]=spkSig(o); }); return; }
+  L.forEach(function(o){ var g=spkSig(o), old=SPK.seen[o.id]; if(old===g) return; SPK.seen[o.id]=g;
+    var w=n+(lastUtt.oid===o.id && lastUtt.src==='wake'?3000:1200), it=SPK.q.filter(function(x){ return x.id===o.id; })[0];   // chờ một nhịp, phòng người gọi còn nói thêm
+    if(it){ it.at=w; return; }
+    if(old===undefined && n-o.createdAt>120000) return;                         // đơn cũ mới đồng bộ về: không đọc
+    SPK.q.push({id:o.id,at:w,t0:n,edit:old!==undefined}); });
+}
+function spkBusy(){ return !!(hold || V.ptt || V.act || V.ses || V.timer || (SX.base&&SX.base.timer)); }
+function spkTick(){
+  if(!SPK.en || !SPK.unlocked || SPK.on || document.hidden || !SPK.q.length) return;
+  var n=Date.now(), it=SPK.q[0]; if(n<it.at) return;
+  if(hold || V.ptt || (spkBusy() && n-it.at<8000)) return;
+  SPK.q.shift(); var o=S.orders.filter(function(x){ return x.id===it.id; })[0]; if(!o || o.deletedAt || o.status!=='pending') return;
+  SPK.cur=it; beep(true); spkSay(sayOrder(o,it.edit),450);
+}
+function spkSay(t,wait){
+  SPK.on=true; spkUI(); var B=V.vad?null:V; if(B && B.running && B.stop && B.engine!=='vosk'){ clearTimeout(B.timer); B.timer=null; B.stop(); wait=Math.max(wait||0,600); }
+  var u=new SpeechSynthesisUtterance(t), v=spkVoice(), fin=false; u.lang='vi-VN'; if(v) u.voice=v; u.rate=.95; u.volume=1; SPK.u=u;
+  function done(){ if(fin) return; fin=true; clearTimeout(SPK.wd); if(SPK.u===u) spkEnd(); }
+  u.onend=done; u.onerror=function(e){ if(e&&e.error==='not-allowed'){ SPK.unlocked=false; if(SPK.cur) SPK.q.unshift(SPK.cur); } done(); };
+  SPK.st=setTimeout(function(){ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ done(); } },wait||0);
+  SPK.wd=setTimeout(function(){ try{ speechSynthesis.cancel(); }catch(e){} done(); },6000+t.length*140+(wait||0));   // iOS có lúc không báo đọc xong
+}
+function spkEnd(){
+  SPK.on=false; SPK.u=null; SPK.cur=null; SPK.tail=Date.now()+500; spkUI();
+  setTimeout(function(){ if(SPK.on) return; if(V.pre && !V.ses){ V.pre=[]; V.preN=0; } if(!V.vad && V.engine!=='vosk' && V.wantWake && !V.running && !V.ptt && V.start) V.start(); },520);
+}
+function spkStop(again){ // bấm nói / rời app: im ngay, đọc lại đơn đó sau
+  if(!SPK.on) return; var c=SPK.cur; clearTimeout(SPK.st); clearTimeout(SPK.wd); SPK.u=null; try{ speechSynthesis.cancel(); }catch(e){}
+  if(again && c){ c.at=Date.now()+800; SPK.q.unshift(c); } spkEnd(); SPK.tail=0;
+}
+function spkToggle(){
+  if(!SPK.ok){ toast('Trình duyệt này không có giọng đọc','err'); return; }
+  if(SPK.en && Date.now()-SPK.unAt<700){ spkSay('Đã bật loa.',0); return; }      // chạm lần đầu sau khi mở lại app: mở khóa loa, không tắt
+  SPK.en=!SPK.en; try{ localStorage.setItem(SPK.K,SPK.en?'1':'0'); }catch(e){}
+  if(!SPK.en){ SPK.q=[]; SPK.seen=null; spkStop(false); spkUI(); toast('Đã tắt loa'); return; }
+  SPK.unlocked=true; SPK.seen=null; spkScan(); spkSay('Đã bật loa. Có đơn mới tôi sẽ đọc.',0);
+  setTimeout(function(){ if(SPK.en && speechSynthesis.getVoices().length && !spkVoice()) toast('Máy chưa có giọng tiếng Việt — vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói để tải','err'); },1500);
+}
+if(SPK.ok){ try{ speechSynthesis.getVoices(); }catch(e){}
+  ['touchend','click'].forEach(function(ev){ document.addEventListener(ev,function(){ if(!SPK.en || SPK.unlocked) return; // iOS chỉ cho phát tiếng sau một lần chạm
+    SPK.unlocked=true; SPK.unAt=Date.now(); try{ var u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='vi-VN'; speechSynthesis.speak(u); }catch(e){} spkUI(); },true); });
+  setInterval(spkTick,250); document.addEventListener('visibilitychange',function(){ if(document.hidden) spkStop(true); }); }
 function autoMic(){
   if(!V.ok) return;
   if(isPhone()){ micUI(); return; } // điện thoại: mặc định tắt, bấm vào ô 'Mic tắt' mới nghe
@@ -1062,7 +1148,8 @@ function parseItems(toks,ctx){
       // ("4 bát bún thập cẩm" → "4 bát 4 thập cẩm" vẫn ra 4 bát; muốn gọi 4 bát thì nói "bốn bát…" / "bốn bún…")
       if(t.n===4 && !t.price && nx1 && is(nx1,'DISH') && !mode && /^(4|bốn|bon)$/i.test(t.text) && !/^(bát|tô|suất|phần|bún|bánh đa|bat|to|suat|phan|bun|banh da)( |$)/i.test(nx1.text)){ pn='bún'; pn4=true; continue; }
       var j=skip(i+1);
-      if(mode && toks[j] && is(toks[j],'TOP') && !is(toks[j],'DISH') && !is(toks[j],'DRINK')){ mq=t.n; continue; }
+      var nn=toks[j]&&is(toks[j],'NOODLE')?toks[skip(j+1)]:null, newBowl=nn && (is(nn,'DISH')||(is(nn,'TOP')&&!is(nn,'NOODLE')&&+(topById(ent(nn,'TOP').ref)||{}).price>0)); // "không hành, ba bánh đa thập cẩm": là bát mới, không phải "không bánh đa"
+      if(mode && toks[j] && !newBowl && is(toks[j],'TOP') && !is(toks[j],'DISH') && !is(toks[j],'DRINK')){ mq=t.n; continue; }
       pq=t.n; mode=null; continue;
     }
     if(is(t,'TAKE')){ take=true; continue; }
@@ -1454,12 +1541,26 @@ var DRFIX=(function(){
   ].map(function(r){ return [new RegExp('(^| )'+r[0],'g'),'$1'+r[1].replace(/\$1/g,'$2')]; });
 })();
 /* "Bắp ơi", "Bờm ơi" nghe lệch. KHÔNG nhận "bác ơi", "bà ơi", "bạn ơi" vì khách hay gọi nhau như vậy */
-function fixWake(s){
-  return (' '+s).replace(/ (bắp|bấp|bập|bặp|bạp|báp|bắt|bất|bát|bóp|pắp|bắp\.) (ơi|hơi|ời|ới|ôi|ơ|rơi|ơi\.)(?= |$)/g,' bắp ơi')
-    .replace(/ (bờm|bơm|bợm|bom|bồm|bòm|bôm|bườm|bươm|bướm|bờ|bởm|bớm) (ơi|hơi|ời|ới|ôi|ơ|rơi)(?= |$)/g,' bờm ơi').replace(/ ơi (bấp|bập|bặp|báp)(?= |$)/g,' ơi bắp').replace(/ ơi (bơm|bợm|bom|bồm|bườm)(?= |$)/g,' ơi bờm').trim();
-}
+var OI_VAR='ơi|hơi|ời|ới|ôi|ơ|rơi|bơi|phơi|vơi|hỡi|ởi|ợi|oi|ui|ươi|mơi|uơi|ơi ơi';
+var WAKE_RE=[
+  [new RegExp(' (bắp|bấp|bập|bặp|bạp|báp|bắt|bất|bát|bóp|pắp|bắc|bấc|bặc|bấm|bắn|đắp|cắp|gắp|gặp|tắp|vắp|mắp|lắp|nắp|pháp|bốp|bộp|bớp|bợp|bẩp|bẳp|bap|bop) ('+OI_VAR+')(?= |$)','g'),' bắp ơi'],
+  [new RegExp(' (bờm|bơm|bợm|bom|bồm|bòm|bôm|bườm|bươm|bướm|bờ|bởm|bớm|bùm|bum|bầm|bẩm|buồm|mờm|bờn|bơn|vờm|đờm|pờm|bỏm) ('+OI_VAR+')(?= |$)','g'),' bờm ơi'],
+  [/ ơi (bấp|bập|bặp|báp|bắc)(?= |$)/g,' ơi bắp'],[/ ơi (bơm|bợm|bom|bồm|bườm|bùm|bum)(?= |$)/g,' ơi bờm'],
+  // "bác ơi hai cá thu": đọc số lượng ngay sau → là gọi Bắp bị nghe nhầm. "bác ơi cho cháu…" là khách gọi nhau → bỏ qua
+  [/ bác (ơi|ời|ới|hơi)(?= (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d+) )/g,' bắp ơi']];
+function fixWake(s){ s=' '+s; WAKE_RE.forEach(function(r){ s=s.replace(r[0],r[1]); }); return s.trim(); }
 function fixDrink(s){ DRFIX.forEach(function(r){ s=s.replace(r[0],r[1]); }); return s; }
-function prep(raw){ var s=fixThapCam(fixDrink(fixWake(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(fixZero(s)))))); return s; }
+/* "hai bún thập cẩm" nghe thành "ai cũng 10 cẩm", "hai cùng…", "ai bún…"; chỉ sửa khi ngay sau là tên món */
+function fixBun(s){
+  var w=s.split(' '), NUM=/^(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d{1,2})$/, BUN=/^(cũng|cùng|cúng|cụng|bụng|búng|bung|bóng|bùn|bủn|bụn|bun|pún|vún|phún|bốn cũng)$/, HAI=/^(ai|hay|hải|hài|hái|hãi|hại|hại)$/;
+  function dish(i){ for(var L=Math.min(4,w.length-i);L>=1;L--){ var e=VOC.P[w.slice(i,i+L).join(' ')]; if(e) return e.some(function(z){ return z.type==='DISH' || (z.type==='TOP' && +(topById(z.ref)||{}).price>0); }); } return false; }
+  for(var i=0;i<w.length;i++){
+    if((NUM.test(w[i])||HAI.test(w[i])) && BUN.test(w[i+1]||'') && dish(i+2)){ w[i+1]='bún'; if(HAI.test(w[i])) w[i]='hai'; continue; }
+    if(HAI.test(w[i]) && !NUM.test(w[i-1]||'')){ var nd=w[i+1]==='bún'?i+2:(w[i+1]==='bánh'&&w[i+2]==='đa')?i+3:(w[i]==='ai'&&/^(bát|tô|suất)$/.test(w[i+1]||''))?i+2:0; if(nd?dish(nd):(w[i]==='ai'&&dish(i+1))) w[i]='hai'; }
+  }
+  return w.join(' ');
+}
+function prep(raw){ var s=fixBun(fixThapCam(fixDrink(fixWake(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng')))))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(fixZero(s)))))); return s; }
 function lev(a,b){
   if(Math.abs(a.length-b.length)>1) return 2; var d=[],i,j;
   for(i=0;i<=a.length;i++){ d[i]=[i]; } for(j=0;j<=b.length;j++) d[0][j]=j;
@@ -1495,7 +1596,10 @@ function wakeList(){ return String(S.settings.wakeWord||'').split(',').map(funct
 function wm(x,y){ return (x==='bap'||x==='bom') ? x===y : wmatch(x,y); }
 function findWake(words){
   var K=words.map(stripD), L=wakeList(); if(!L.length) return {end:0,strict:true};
-  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) return {start:k,end:k+w.length,strict:true}; }
+  // nuốt mất chữ "ơi": "bắp hai bánh đa…", "bờm cho một cá thu"
+  var bare=-1; for(var z=0;z<words.length && bare<0;z++) if(/^(bắp|bờm)$/.test(words[z])){ var y=z+1; while(y<z+3 && /^(à|ạ|này|nhé|cho|lấy|làm|em|anh|lên|đơn)$/.test(words[y]||'')) y++; if(/^(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|bún|bánh)$/.test(words[y]||'')) bare=z; }
+  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) { if(bare>=0 && bare<k) break; return {start:k,end:k+w.length,strict:true}; } }
+  if(bare>=0) return {start:bare,end:bare+1,strict:true};
   for(var k2=0;k2<Math.min(2,K.length);k2++) for(var b=0;b<L.length;b++){ var core=L[b].slice().sort(function(x,y){return y.length-x.length;})[0]; if(core.length>=3 && wm(core,K[k2])) return {end:k2+1,strict:false}; }
   return null;
 }
@@ -1618,9 +1722,17 @@ var lastUtt={t:'',at:0};
 function sameUtt(a,b){ a=prep(a).replace(/\s/g,''); b=prep(b).replace(/\s/g,''); return a && b && (a===b || a.indexOf(b)>=0 || b.indexOf(a)>=0); }
 function handleUtterance(cands,src,seg){
   cands=[].concat(cands).filter(function(c){return String(c||'').trim();}); if(!cands.length) return;
+  if(src==='wake' && spkMuted()) return;   // tiếng loa của chính máy này
+  if(src==='wake'){ // gọi "Bắp ơi" rồi ngừng: báo đã nghe, câu kế tiếp trong 8 giây khỏi gọi lại
+    var cw=cands.map(wakeChunks), any=cw.some(function(x){ return x.length; });
+    if(!any && Date.now()<ARM){ cands=cands.map(function(c){ return 'bắp ơi '+c; }); if(analyse(cands[0],'wake').kind!=='order' && !cands.some(function(c){ return analyse(c,'wake').kind==='order'; })) return; }
+    else if(any){ var lc=cw.filter(function(x){ return x.length; })[0], lw=prep(lc[lc.length-1]).split(' '), fw=findWake(lw);
+      if(fw && lw.slice(fw.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ if(Date.now()>ARM){ beep(true); } ARM=Date.now()+8000; showHeard(lc[lc.length-1],'ok','Bắp nghe đây, mời gọi món…'); if(seg&&lc.length===1){ WK={end:seg.end||seg,n:lc.length,t0:Date.now(),oid:null}; return; } }
+      else ARM=0; }
+  }
   if(src==='wake' && seg){ wakeText(cands,seg); return; }
   // cùng một câu tới lần 2 trong vòng 5 giây (bản nháp + bản chốt của trình duyệt) → bỏ qua; bản sau dài hơn/khác đi thì cập nhật đơn vừa lên
-  if(src==='wake' && lastUtt.src==='wake' && Date.now()-lastUtt.at<5000 && sameUtt(cands[0],lastUtt.t)){
+  if(src==='wake' && lastUtt.src==='wake' && !(lastUtt.oid && !S.orders.some(function(o){ return o.id===lastUtt.oid && !o.deletedAt; })) && Date.now()-lastUtt.at<5000 && sameUtt(cands[0],lastUtt.t)){
     var nw=norm(cands[0]), od=norm(lastUtt.t);
     if(nw===od || od.indexOf(nw)>=0) return;
     lastUtt.t=cands[0]; reviseLast(cands); return;
@@ -1629,10 +1741,23 @@ function handleUtterance(cands,src,seg){
 }
 /* Trình duyệt gửi một câu dài thêm mãi. WK nhớ đoạn đang nghe và đã xử lý bao nhiêu từ gọi trong đó:
    thêm từ gọi mới = đơn mới; không có từ gọi mới = chỉ được bổ sung cho đơn vừa lên trong ít giây, rồi khóa. */
-var WK=null, WK_MS=7000;
+var WK=null, WK_MS=7000, ARM=0;
 function wakeText(cands,seg){
   if(typeof seg==='string') seg={start:seg,end:seg,tail:cands[0]};
-  var cont=!!WK && WK.end===seg.start, C=wakeChunks(cands[0]), n0=cont?WK.n:0, t0=cont?WK.t0:Date.now(), oid=cont?WK.oid:null;
+  if(!wakeChunks(cands[0]).length){ for(var h=1;h<cands.length;h++) if(wakeChunks(cands[h]).length){ cands=[cands[h]].concat(cands.filter(function(x,y){ return y!==h; })); break; } }
+  var cont=!!WK && WK.end===seg.start;
+  // trình duyệt gửi lại nguyên câu đã lên đơn (kết quả sau, hoặc phiên nghe mới) → không lên lần nữa; chỉ lấy phần mới có từ gọi
+  if(!cont && DONE && S.orders.some(function(o){ return o.id===DONE.oid && !o.deletedAt; })){ var fu=norm(cands[0]), age=Date.now()-DONE.at;
+    if((fu===DONE.t || fu.indexOf(DONE.t+' ')===0) && age<(DONE.pre?60000:DUP_MS)){
+      var nd=DONE.t.split(' ').length, rw=cands[0].split(/\s+/), rest=(norm(rw.slice(0,nd).join(' '))===DONE.t?rw:fu.split(' ')).slice(nd).join(' ');
+      if(!wakeChunks(rest).length){ WK={end:seg.end,n:wakeChunks(seg.tail).length,t0:Date.now(),oid:DONE.oid}; if(lastUtt.oid===DONE.oid && rest) reviseLast(cands.map(function(c){ var x=wakeChunks(c); return x[x.length-1]||''; }).filter(Boolean)); return; }
+      cands=[rest]; } }
+  wakeText2(cands,seg,cont);
+  if(WK && WK.oid){ var t1=norm(cands[0]), w1=wakeChunks(cands[0]); DONE={t:t1,at:Date.now(),oid:WK.oid,pre:!!w1.length && norm(w1.join(' ')).length<t1.length}; }
+}
+var DONE=null, DUP_MS=10000;
+function wakeText2(cands,seg,cont){
+  var C=wakeChunks(cands[0]), n0=cont?WK.n:0, t0=cont?WK.t0:Date.now(), oid=cont?WK.oid:null;
   WK={end:seg.end,n:wakeChunks(seg.tail).length,t0:t0,oid:oid};
   function alt(i){ return cands.map(function(c){ var x=wakeChunks(c); return x.length===C.length?x[i]:''; }).filter(Boolean); }
   if(!C.length){ if(!cont) handleUtterance(cands,'wake'); if(!cont && lastUtt.src==='wake' && Date.now()-lastUtt.at<50) WK.oid=lastUtt.oid; return; }
@@ -1696,14 +1821,24 @@ function reviseLast(cands){
   if(before!==orderSig(o)+o.takeaway+o.table+o.time) feedback(a.raw,res); else showHeard(a.raw,'ok','✔ '+res.msg);
   renderSales();
 }
+var DEV=(function(){ try{ var d=localStorage.getItem('bapbom_dev'); if(!d){ d=uid(); localStorage.setItem('bapbom_dev',d); } return d; }catch(e){ return uid(); } })();
+/* hai máy cùng bật nghe trong một quán → cùng nghe một câu, cùng lên đơn. Giữ một đơn, bỏ đơn kia (mọi máy tự chọn giống nhau) */
+function dropTwins(){
+  var W=S.orders.filter(function(o){ return o.wk && !o.deletedAt && o.status==='pending' && Date.now()-o.createdAt<60000; }), n=0;
+  W.forEach(function(a){ W.forEach(function(b){ if(a.id<b.id && !b.deletedAt && !a.deletedAt && a.dev!==b.dev && brOf(a)===brOf(b) && Math.abs(a.createdAt-b.createdAt)<12000 && spkSig(a)===spkSig(b)){ b.deletedAt=Date.now(); b.dup=true; n++; } }); });
+  return n;
+}
 function createOrder(raw,a,extra){
   var o;
+  if(lastUtt.src==='wake'){ // nghe rảnh tay: cùng một đơn y hệt trong 10 giây = nói lại / máy khác đã nhận → không lên lần hai
+    var sg=a.r.items.map(lineText).join('|')+'|'+(a.r.take?1:0)+'|'+(a.table||'')+'|'+(a.time||''), tw=S.orders.filter(function(x){ return x.wk && !x.deletedAt && brOf(x)===S.deviceBranch && Date.now()-x.createdAt<DUP_MS && spkSig(x)===sg; })[0];
+    if(tw){ lastUtt.oid=tw.id; lastUtt.sig=orderSig(tw); showHeard(raw,'ign','Trùng đơn vừa lên — không thêm lần nữa'); return; } }
   var res2=commit(function(){ o={id:uid(),num:nextNum(),createdAt:Date.now(),status:'pending',takeaway:a.r.take,lines:a.r.items,demo:!!S.settings.demo,branchId:S.deviceBranch};
     if(a.time) o.time=a.time; if(a.table) o.table=a.table; if(extra) for(var k in extra) o[k]=extra[k];
-    if(o.people===undefined) delete o.people;
+    if(o.people===undefined) delete o.people; if(lastUtt.src==='wake'){ o.wk=1; o.dev=DEV; }
     setSaid(o,raw,a);
     S.orders.push(o); return OK((o.group?(o.people?'Đoàn '+o.people+' người':'Đoàn nhiều người')+(o.lines.length?': ':''):'Lên đơn: ')+o.lines.map(lineText).join(', ')+(o.takeaway?' · MANG ĐI':'')+(o.time?' · '+o.time:'')+(o.table?' · bàn '+o.table:'')+missMsg(a)); });
-  if(lastUtt.src==='wake'){ lastUtt.oid=o.id; lastUtt.sig=orderSig(o); }
+  ARM=0; if(lastUtt.src==='wake'){ lastUtt.oid=o.id; lastUtt.sig=orderSig(o); }
   feedback(raw,res2); renderSales();
 }
 function confirmBig(raw,a,nb){
@@ -1774,7 +1909,7 @@ function beep(ok){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 var V={rec:null,running:false,wantWake:false,ptt:null,base:0,len:0,lastFinal:true,partial:'',prefix:'',timer:null,ok:!!SR,
   start:function(){
-    if(!SR||this.running) return; var self=this, r=new SR();
+    if(!SR||this.running||(SPK.on&&!this.ptt)) return; var self=this, r=new SR();
     r.lang='vi-VN'; r.continuous=true; r.interimResults=true; r.maxAlternatives=5;
     r.onresult=function(e){ self.res(e); };
     r.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ if(self.quiet){ self.needGesture=true; return; } self.wantWake=false; self.blocked=true; toast('Trình duyệt chặn micro — dùng ô gõ lệnh, hoặc cho phép micro rồi bấm lại nút Mic.','err'); } };
@@ -1800,7 +1935,9 @@ var V={rec:null,running:false,wantWake:false,ptt:null,base:0,len:0,lastFinal:tru
     liveHeard(t);
     clearTimeout(this.timer); this.timer=null; if(!t) return;
     // Im một lúc thì chốt. Nếu trình duyệt chưa chốt câu, giữ lại đoạn đang nghe để phần nói thêm còn được ghép vào đúng đơn đó.
-    this.fire=function(){ clearTimeout(self.timer); self.timer=null; self.fire=null; var fin=self.lastFinal, sg={start:self.sid+':'+self.base,end:self.sid+':'+(self.len-1),tail:lastR[0].transcript}; self.base=fin?self.len:self.len-1; self.prefix='';
+    this.fire=function(){ clearTimeout(self.timer); self.timer=null; self.fire=null; var fn=self.base; while(fn<self.len && e.results[fn].isFinal) fn++;   // mảnh đầu tiên chưa chốt: các mảnh từ đây có thể còn gộp lại
+      var tl=''; for(var q=fn;q<self.len;q++) tl+=e.results[q][0].transcript+' ';
+      var sg={start:self.sid+':'+self.base,end:fn<self.len?self.sid+':'+fn:'x',tail:tl}; self.base=fn; self.prefix='';
       handleUtterance(cands,'wake',sg); };
     this.timer=setTimeout(this.fire,this.lastFinal?1200:1500);
   },
@@ -1982,7 +2119,7 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'].forEach(add);
     ['bát','tô','suất','không hành','không rau','không giá','ít bún','nhiều rau','mang đi','mang về','ăn tại quán','bàn số','sửa thành','hủy đơn'].forEach(add);
     return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:'Bắp Bờm'}],
-      text:'Nhân viên đọc số lượng rồi tới món. Ví dụ: "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
+      text:'Nhân viên đọc số lượng rồi tới món. Thường mở đầu bằng "Bắp ơi" hoặc "Bờm ơi". Ví dụ: "Bắp ơi, hai bún thập cẩm." "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
       terms:Object.keys(T).slice(0,500)};
   },
   warm:null, warmTry:0, lastUse:0,
@@ -2008,7 +2145,7 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     this.openMic().then(function(){ micUI(); },function(e){ if(e&&e.name==='NotAllowedError'){ self.wantWake=false; self.blocked=true; } micUI(); }); micUI(); },
   vad:function(r){
     var n=Date.now(), z=this.ses;
-    if(!this.wantWake || this.ptt || this.act){ this.hot=0; return; }
+    if(!this.wantWake || this.ptt || this.act || spkMuted()){ this.hot=0; return; }
     this.nf=this.nf?(r<this.nf?this.nf*.9+r*.1:this.nf*.995+r*.005):r; var thr=Math.max(.008,this.nf*2.2);
     if(z){ if(!z.auto) return; if(r>thr*.7) this.lastV=n; if(n-this.lastV>1100 || n-z.t0>20000) z.end(); return; }
     this.hot=r>thr?this.hot+1:Math.max(0,this.hot-1);
@@ -2309,7 +2446,7 @@ function renderSales(){
   if(sp) bn+='<span class="banner sp">Đang áp dụng giá lễ/Tết: '+esc(sp.name)+'</span>';
   if(S.settings.demo) bn+='<span class="banner demo">CHẾ ĐỘ DEMO · không tính báo cáo</span>';
   $('#banners').innerHTML=bn;
-  micUI();
+  micUI(); spkScan(); spkUI();
 }
 /* Cột ĐANG ĂN: các đơn đã xong trong ngày nằm ẩn phía trên, cuộn lên mới thấy.
    Sát danh sách đang ăn là đơn vừa xong, càng lên trên càng cũ. 10 giây không chạm thì tự cuộn về. */
@@ -2319,7 +2456,7 @@ function pastHTML(o){
   return '<div class="card past '+(o.takeaway?'tk':'di')+'"><div class="cbody"><div class="bdgs"><span class="bdg gray">'+t+' '+hm(at)+'</span>'+(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+'</div>'+o.lines.map(lineHTML).join('')+'<div class="ptag">'+money(orderTotal(o))+'</div></div><button class="btn-re" data-reopen="'+o.id+'">MỞ<br>LẠI</button></div>';
 }
 /* đơn đã xóa hôm nay ở cơ sở này: thẻ xám nhỏ nằm dưới cột Đang ăn, chạm để xem chi tiết + khôi phục */
-function goneToday(){ var d=ymd(Date.now()); return S.orders.filter(function(o){ return o.deletedAt && o.status==='pending' && brOf(o)===S.deviceBranch && ymd(o.deletedAt)===d; }).sort(function(a,b){ return b.deletedAt-a.deletedAt; }); }
+function goneToday(){ var d=ymd(Date.now()); return S.orders.filter(function(o){ return o.deletedAt && !o.dup && o.status==='pending' && brOf(o)===S.deviceBranch && ymd(o.deletedAt)===d; }).sort(function(a,b){ return b.deletedAt-a.deletedAt; }); }
 function goneHTML(o){
   var open=!!expanded[o.id];
   return '<div class="card group gone'+(open?' open':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="ghead"><span class="gtag">XÓA '+hm(o.deletedAt)+'</span><span class="gsum">'+esc((o.group?'Đoàn'+(o.people?' '+o.people:'')+': ':'')+o.lines.map(lineText).join(', '))+'</span><span class="gmore">'+(open?'▴':'▾')+'</span></div>'+
@@ -2398,7 +2535,7 @@ function holdStart(e){
   if(Date.now()<lockUntil && e.target.closest('[data-pen]')) return;
   var pen=e.target.closest('[data-pen]'), ptt=e.target.closest('#ptt');
   if(!pen && !ptt) return;
-  e.preventDefault(); ac();
+  e.preventDefault(); ac(); spkStop(true);
   var el=pen||ptt; el.classList.add('hold');
   hold={el:el,id:pen?pen.getAttribute('data-pen'):null,t:Date.now(),voice:false};
   var h=hold;
@@ -2753,6 +2890,7 @@ document.addEventListener('click',function(e){
     case 'branchPick': branchPicker(); break;
     case 'addBranch': S.branches.push({id:uid(),name:'Cơ sở '+(S.branches.length+1),address:''}); DB.save(); renderAdmin(); break;
     case 'toggleMic': if(chipBusy){ clearTimeout(chipT); chipBusy=false; micUI(); break; } if(!V.ok){ toast('Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc gõ lệnh.'); break; } ac(); V.wake(!V.wantWake); break;
+    case 'spk': spkToggle(); break;
     case 'undo': undo(); break;
     case 'toReport': admTab='report'; renderAdmin(); break;
     case 'repBack': rep.sel=null; renderAdmin(); break;
@@ -2807,7 +2945,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 19:30 · Bắp Bờm';
+var APP_VER='24/12 20:00 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
@@ -2815,7 +2953,7 @@ if(FB.on) FB.boot(); else afterReady();
 var UPD={ver:null,last:0,at:Date.now(),busy:false,K:'bapbom_upd'};
 ['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e,function(){ UPD.last=Date.now(); },{passive:true,capture:true}); });
 function updIdle(){
-  if($('#modalRoot').children.length || hold || SW.id || SW.drag || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
+  if($('#modalRoot').children.length || hold || SPK.on || SPK.q.length || SW.id || SW.drag || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
   if(!$('#sales').classList.contains('on') && UPD.last) return false;   // đang ở Quản trị / đăng nhập thì để yên
   var f=document.activeElement; if(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.value) return false;
   return !UPD.last || Date.now()-UPD.last>20000;
@@ -2825,7 +2963,7 @@ function updBar(on){ var b=$('#updBar'); if(!on){ if(b) b.remove(); return; } if
 function updGo(){ location.replace(location.pathname+'?v='+encodeURIComponent(UPD.ver.replace(/[^0-9]/g,''))+'.'+Date.now()+location.hash); }
 function updTry(){
   if(!UPD.ver){ updBar(false); return; }
-  if(V.wantWake && UPD.last){ updBar(true); return; }   // đang nghe rảnh tay: tải lại có thể làm mic tắt, để người bấm
+  if((V.wantWake||SPK.en) && UPD.last){ updBar(true); return; }   // đang nghe rảnh tay: tải lại có thể làm mic tắt, để người bấm
   if(!updIdle()) return;
   try{ var o=JSON.parse(sessionStorage.getItem(UPD.K)||'null'); if(o && o.v===UPD.ver && Date.now()-o.t<600000) return;   // vừa tải lại mà vẫn bản cũ: chờ, không lặp
     sessionStorage.setItem(UPD.K,JSON.stringify({v:UPD.ver,t:Date.now()})); }catch(e){ return; }
