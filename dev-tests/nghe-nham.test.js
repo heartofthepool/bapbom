@@ -1,6 +1,6 @@
 // Các kiểu nghe nhầm chủ quán Bắp Bờm đã báo
 const { chromium } = require('playwright'); const assert=require('assert');
-const C=[['Một 10 cẩm ba rô 35 K một 10 cẩm cá thu 45 K một cá rô 35 K','1 Thập cẩm cá rô 35k (bún), 1 Thập cẩm cá thu 45k (bún), 1 Cá rô 35k (bún)'],
+const C=[['bắp ơi cho hai bánh đa thập cẩm ơi cho hai bún cá không','2 Thập cẩm (bánh đa), 2 Cá rô (bún)'],['Một 10 cẩm ba rô 35 K một 10 cẩm cá thu 45 K một cá rô 35 K','1 Thập cẩm cá rô 35k (bún), 1 Thập cẩm cá thu 45k (bún), 1 Cá rô 35k (bún)'],
 ['Một bún cá lòng 35 K một bún cá khô 45 K một bún đặc biệt năm lăm K','1 Lòng cá 35k (bún), 1 Cá rô 45k (bún), 1 Đặc biệt 55k (bún)'],
 ['Hai bún cá 010 hành','1 Cá rô (bún), 1 Cá rô (bún) [không hành]'],['hai cá rô 10 hành','1 Cá rô (bún), 1 Cá rô (bún) [không hành]'],['một cá thu 0 hành','1 Cá thu (bún) [không hành]'],
 ['Hai bún cá lóc một bún cá không một bún cá bò','2 Lòng cá (bún), 1 Cá rô (bún), 1 Cá bò (bún)'],

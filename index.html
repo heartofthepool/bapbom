@@ -429,6 +429,7 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 .prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.prow .ptag{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .card.group .ghead .ptag{font-size:17px;font-weight:800;margin-left:auto}
 @media (max-width:760px){.prow .ptag{font-size:17px}}
+#updBar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:11px 18px;background:#f0a63a;color:#1b1205;font:800 15px inherit;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2709,10 +2710,38 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 18:25 · Bắp Bờm';
+var APP_VER='24/12 18:35 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
+/* Tự cập nhật: 5 phút một lần và mỗi khi mở lại app, so phiên bản với trang chính; có bản mới thì tải lại lúc máy đang rảnh. */
+var UPD={ver:null,last:0,at:Date.now(),busy:false,K:'bapbom_upd'};
+['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e,function(){ UPD.last=Date.now(); },{passive:true,capture:true}); });
+function updIdle(){
+  if($('#modalRoot').children.length || hold || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
+  if(!$('#sales').classList.contains('on') && UPD.last) return false;   // đang ở Quản trị / đăng nhập thì để yên
+  var f=document.activeElement; if(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.value) return false;
+  return !UPD.last || Date.now()-UPD.last>20000;
+}
+function updBar(on){ var b=$('#updBar'); if(!on){ if(b) b.remove(); return; } if(b) return;
+  b=document.createElement('button'); b.id='updBar'; b.textContent='Có bản mới — chạm để cập nhật'; b.onclick=function(){ updGo(); }; document.body.appendChild(b); }
+function updGo(){ location.replace(location.pathname+'?v='+encodeURIComponent(UPD.ver.replace(/[^0-9]/g,''))+'.'+Date.now()+location.hash); }
+function updTry(){
+  if(!UPD.ver){ updBar(false); return; }
+  if(V.wantWake && UPD.last){ updBar(true); return; }   // đang nghe rảnh tay: tải lại có thể làm mic tắt, để người bấm
+  if(!updIdle()) return;
+  try{ var o=JSON.parse(sessionStorage.getItem(UPD.K)||'null'); if(o && o.v===UPD.ver && Date.now()-o.t<600000) return;   // vừa tải lại mà vẫn bản cũ: chờ, không lặp
+    sessionStorage.setItem(UPD.K,JSON.stringify({v:UPD.ver,t:Date.now()})); }catch(e){ return; }
+  updGo();
+}
+function updCheck(){
+  if(UPD.busy || !/^http/.test(location.protocol)) return; UPD.busy=true;
+  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+    var m=/var APP_VER='([^']+)'/.exec(t); UPD.ver=m&&m[1]!==APP_VER?m[1]:null; updTry(); }).catch(function(){}).then(function(){ UPD.busy=false; });
+}
+try{ var uo=JSON.parse(sessionStorage.getItem(UPD.K)||'null'); if(uo && uo.v===APP_VER){ sessionStorage.removeItem(UPD.K); toast('Đã cập nhật bản '+APP_VER,'ok'); } }catch(e){}
+setTimeout(updCheck,1500); setInterval(updCheck,300000); setInterval(updTry,5000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) updCheck(); });
 function tick(){ var c=$('#clock'); if(c) c.textContent=hm(Date.now()); }
 tick();
 setInterval(function(){ tick(); autoHide(); if($('#sales').classList.contains('on') && !hold) renderSales(); if(admTab==='overview') renderAdmin(); },20000);
