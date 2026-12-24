@@ -4,7 +4,8 @@
 > - Bộ nhớ trình duyệt dùng tiền tố `bapbom_` vì hai app chung tên miền `heartofthepool.github.io`.
 > - Firebase riêng: project `bapbom` (Firestore asia-southeast1, Email/Password).
 > - Topping: cá thu, cá bò, cá rô, lòng cá/dạ cá, chả lăng, chả tròn, dồi sụn, chả cua. **Giá topping đang là giá tạm.**
-> - Còn thiếu: logo, địa chỉ cơ sở, menu bát/đồ uống và giá.
+> - Logo: `logo.png`, `icon-180.png`, `favicon.png`.
+> - Còn thiếu: địa chỉ cơ sở, menu bát/đồ uống và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
 ---
