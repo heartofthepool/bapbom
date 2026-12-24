@@ -18,6 +18,7 @@
 > - Nghe rảnh tay: `trimChat` cắt chuyện phiếm sau món (≥3 từ lạ trong 9 từ), `WK/wakeText` khóa đơn sau 7 giây hoặc khi gặp chuyện phiếm; muốn gọi thêm phải nói lại "Bắp ơi". Nút giữ để nói không bị cắt. Test: `dev-tests/khoa-don.test.js`.
 > - Loa đọc đơn mới (`SPK`, nút `#spkBtn`, chỉ iPad/máy tính): giọng vi-VN có sẵn của máy, bật/tắt từng máy (`bapbom_loa`), đang đọc thì ngừng nghe rảnh tay, đơn đổi món đọc "Sửa đơn". iOS cần một lần chạm sau khi mở app. Test: `dev-tests/loa.test.js` (giọng giả lập).
 > - Chống đơn đôi: `DONE` (trình duyệt gửi lại nguyên câu), `createOrder` bỏ đơn nghe rảnh tay y hệt trong 10 giây, `dropTwins` khi hai máy cùng nghe. Từ gọi: `WAKE_RE`, "bắp/bờm + số" không cần "ơi", gọi rồi ngừng thì chờ 8 giây (`ARM`). `fixBun`: "ai cũng" = hai bún. Test: `dev-tests/don-doi.test.js`.
+> - `fixCay`: "bún cá cay/chay" = cá rô, "cay" không phải topping (chỉ giữ không/ít/nhiều cay).
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 

@@ -1433,7 +1433,21 @@ function fixZero(s){
   }
   return w.join(' ');
 }
+/* Quán bán "bún cá cay": "cay" không phải topping. "bún cá cay" = bún cá rô thường; "cá cay thập cẩm" = thập cẩm.
+   Chỉ giữ "cay" khi khách dặn: không cay, ít cay, nhiều cay… */
+function fixCay(s){
+  var w=s.split(' '), CAY=/^(cay|chay|cáy|cày|cạy|cấy|cháy|chảy|kay|khay)$/, out=[];
+  function dish(i){ for(var L=Math.min(4,w.length-i);L>=1;L--){ var e=VOC.P[w.slice(i,i+L).join(' ')]; if(e) return e.some(function(z){ return z.type==='DISH'; }); } return false; }
+  for(var i=0;i<w.length;i++){
+    if(w[i]==='cá' && CAY.test(w[i+1]||'') && !/^(lòng|dạ)$/.test(w[i-1]||'')){
+      if(!(dish(i+2) || /(^| )(thập cẩm|đặc biệt)$/.test(out.join(' ')))) out.push('cá','rô'); i++; continue; }
+    if(w[i]==='cay' && !/^(không|ít|nhiều|thêm|bớt|hơi|đừng|đỡ|siêu)$/.test(w[i-1]||'') && !/^(nhiều|ít|vừa)$/.test(w[i+1]||'')){
+      if(/(^| )(bún|bánh đa)$/.test(out.join(' ')) && !dish(i+1)) out.push('cá','rô'); continue; }
+    out.push(w[i]); }
+  return out.join(' ');
+}
 function fixNear(s){
+  s=fixCay(s);
   // quán không có chữ "công": nghe nhầm của "không". "cộng" chỉ đổi khi đứng trước hành/rau/ớt… (đồ miễn phí, không ai "cộng" cả)
   s=(' '+s+' ').replace(/ (công|cong|cồng|cổng|cống|khong|hông|khôn|khồng|khổng|khống)(?= )/g,' không').replace(/ cộng(?= (\S+)( \S+)?)/g,function(m,a,b){
     return [a,a+(b||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP'&&!+(topById(z.ref)||{}).price; }) && !(VOC.P[x]||[]).some(function(z){ return z.type==='DISH'||z.type==='DRINK'||z.type==='NOODLE'; }); })?' không':m; }).trim();
@@ -2116,7 +2130,7 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     S.menu.toppings.forEach(function(t){ add(t.name); (t.aliases||[]).forEach(add); if(+t.price>0) add('thêm '+t.name); });
     wakeShow().forEach(add);
     for(var pk=10;pk<=100;pk+=5) add(pk+'k');
-    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'].forEach(add);
+    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','bún cá cay','bánh đa cá cay','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'].forEach(add);
     ['bát','tô','suất','không hành','không rau','không giá','ít bún','nhiều rau','mang đi','mang về','ăn tại quán','bàn số','sửa thành','hủy đơn'].forEach(add);
     return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:'Bắp Bờm'}],
       text:'Nhân viên đọc số lượng rồi tới món. Thường mở đầu bằng "Bắp ơi" hoặc "Bờm ơi". Ví dụ: "Bắp ơi, hai bún thập cẩm." "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
@@ -2945,7 +2959,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 20:00 · Bắp Bờm';
+var APP_VER='24/12 20:15 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
