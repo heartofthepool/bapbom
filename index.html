@@ -1360,10 +1360,12 @@ function fixN4(s){
   if(/(^| )(đoàn|tập thể|tour)( |$)/.test(s)) return s;
   var w=s.split(' '), D={'một':1,'hai':1,'ba':1,'năm':1,'sáu':1,'bảy':1,'tám':1,'chín':1};
   function dish(i){ if(/^(bát|tô|suất|phần)$/.test(w[i]||'')) return false; for(var L=Math.min(4,w.length-i);L>=1;L--){ var e=VOC.P[w.slice(i,i+L).join(' ')]; if(e) return e.some(function(z){ return z.type==='DISH'; }); } return false; }
+  function ndl(i){ return /^(bún|bánh đa)( |$)/.test(w.slice(i,i+2).join(' ')); }   // "24 bún cá rô" / "24 bánh đa…" cũng là 2
   for(var i=0;i<w.length;i++){ if(/^(đơn|bàn|số|lúc|giá)$/.test(w[i-1]||'')) continue;
     var m=/^([1-9])4$/.exec(w[i]);
-    if(m && dish(i+1)) w[i]=m[1]+' bún';
-    else if((D[w[i]]||/^[1-9]$/.test(w[i])) && /^(bốn|4)$/.test(w[i+1]||'') && dish(i+2)) w[i+1]='bún'; }
+    if(m && ndl(i+1)) w[i]=m[1];
+    else if(m && dish(i+1)) w[i]=m[1]+' bún';
+    else if((D[w[i]]||/^[1-9]$/.test(w[i])) && /^(bốn|4)$/.test(w[i+1]||'')){ if(ndl(i+2)) w.splice(i+1,1); else if(dish(i+2)) w[i+1]='bún'; } }
   return w.join(' ');
 }
 /* giá nói bằng nhiều kiểu → "40k": "bốn mươi ca", "40 k", "bốn chục", "bốn lăm k", "bốn nhăm" */
@@ -1650,8 +1652,8 @@ function createOrder(raw,a,extra){
 function confirmBig(raw,a,nb){
   beep(false);
   showHeard(raw,'bad','Đơn '+nb+' bát — đang chờ xác nhận');
-  modal('<h3>Có chắc bạn order <span style="color:#7c3aed">'+nb+' bát</span> không?</h3><p style="margin-top:0">'+esc(a.r.items.map(lineText).join(', '))+(a.time?' · <b>'+a.time+'</b>':'')+'</p><div class="hint">Đồng ý thì đơn được ghi là <b>Đoàn nhiều người</b> và luôn nằm trên cùng.</div><div class="row"><button class="btn" data-close>Không, nói nhầm</button><button class="btn" id="bigOk" style="background:#7c3aed;color:#fff">Đúng, đoàn nhiều người</button></div>',function(bg,close){
-    bg.querySelector('#bigOk').addEventListener('click',function(){ close(); createOrder(raw,a,{group:true}); });
+  modal('<h3>Có chắc bạn order <span style="color:#1d4fb8">'+nb+' bát</span> không?</h3><p style="margin-top:0">'+esc(a.r.items.map(lineText).join(', '))+(a.time?' · <b>'+a.time+'</b>':'')+'</p><div class="hint">Đơn thường. Nếu là khách đoàn, nói kèm chữ <b>“đoàn”</b>.</div><div class="row"><button class="btn" data-close>Không, nói nhầm</button><button class="btn" id="bigOk" style="background:#1d4fb8;color:#fff">Đúng, '+nb+' bát</button></div>',function(bg,close){
+    bg.querySelector('#bigOk').addEventListener('click',function(){ close(); createOrder(raw,a,null); });   // chỉ thành đoàn khi có chữ "đoàn"
   });
 }
 function editByText(orderId,cands){
@@ -2710,7 +2712,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 18:35 · Bắp Bờm';
+var APP_VER='24/12 18:45 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();

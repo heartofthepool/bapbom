@@ -12,6 +12,7 @@
 > - Từ gọi: "Bắp ơi", "Bờm ơi" (`fixWake`), không nhận "bác ơi". Rảnh tay với Soniox: `SX.vad` chỉ gửi khi có tiếng nói; gọi rồi ngừng thì câu kế trong 8 giây khỏi gọi lại (`SX.heard`).
 > - Thẻ "Đang lên đơn" (cả thẻ đoàn) hiện tổng tiền `.ptag` trong `.prow`; chạm thẻ mở chi tiết giá từng món, tự đóng sau 10 giây. Test: `dev-tests/gia-tren-the.test.js`.
 > - Tự cập nhật (`UPD`): so `APP_VER` với bản trên trang chính, tải lại khi máy rảnh. **Mỗi lần push phải đổi `APP_VER`**. Test: `dev-tests/tu-cap-nhat.test.js`.
+> - Đơn chỉ thành ĐOÀN khi câu có chữ "đoàn". Trên 10 bát không có chữ đoàn: hỏi lại, đồng ý thì là đơn thường. "24 bún/bánh đa + món" = 2.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
