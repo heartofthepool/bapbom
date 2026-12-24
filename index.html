@@ -545,12 +545,20 @@ var DEFAULT_MENU = {
     {id:'custom',short:'Tự chọn',name:'Bát khách tự chọn',price:35000,group:'Khác',aliases:['tự chọn','bát tự chọn','custom']}
   ],
   drinks:[
-    {id:'samdua',name:'Trà sâm dứa',price:5000,unit:'cốc',aliases:['sâm dứa','trà sâm'],variants:[]},
-    {id:'tratac',name:'Trà tắc',price:10000,unit:'cốc',aliases:['tắc','trà quất'],variants:[]},
-    {id:'nuocngot',name:'Nước ngọt',vonly:true,price:15000,unit:'chai',aliases:[],variants:['coca','pepsi','7up','sting','fanta','bò húc','mirinda']},
-    {id:'nuocloc',name:'Nước lọc',price:10000,unit:'chai',aliases:['nước suối','nước khoáng','lavie','aquafina'],variants:[]},
-    {id:'bia',name:'Bia',price:15000,unit:'lon',aliases:[],variants:['hà nội','tiger','sài gòn','heineken','trúc bạch']},
-    {id:'ruou',name:'Rượu',price:30000,unit:'chai',aliases:[],variants:['rượu nếp']}
+    // Đúng theo biển menu của quán, ngoài ra không bán nước nào khác
+    {id:'tratac',name:'Trà tắc',price:15000,unit:'cốc',aliases:['trà quất','tắc','quất'],variants:[]},
+    {id:'vietquat',name:'Trà việt quất',price:25000,unit:'cốc',aliases:['việt quất'],variants:[]},
+    {id:'oihong',name:'Trà ổi hồng',price:25000,unit:'cốc',aliases:['trà ổi','ổi hồng'],variants:[]},
+    {id:'meda',name:'Me đá',price:20000,unit:'cốc',aliases:['nước me','đá me','me'],variants:[]},
+    {id:'cfden',name:'Cafe rang xay',price:20000,unit:'cốc',aliases:['cà phê','cà phê đen','cà phê rang xay','đen','cà phê phin'],variants:[]},
+    {id:'cfsua',name:'Cafe sữa',price:25000,unit:'cốc',aliases:['cà phê sữa','cà phê nâu','nâu'],variants:[]},
+    {id:'bacsiu',name:'Bạc sỉu',price:25000,unit:'cốc',aliases:['cà phê bạc sỉu'],variants:[]},
+    {id:'camep',name:'Cam ép',price:25000,unit:'cốc',aliases:['nước cam','cam vắt','cam'],variants:[]},
+    {id:'luuep',name:'Lựu ép',price:25000,unit:'cốc',aliases:['nước lựu','lựu'],variants:[]},
+    {id:'chanhleo',name:'Nước chanh leo',price:20000,unit:'cốc',aliases:['chanh leo','chanh dây'],variants:[]},
+    {id:'suatuoi',name:'Sữa tươi trân châu đường đen',price:25000,unit:'cốc',aliases:['sữa tươi','sữa tươi trân châu'],variants:[]},
+    {id:'sinhto',name:'Sinh tố sữa chua',price:30000,unit:'cốc',aliases:['sinh tố','sữa chua'],variants:[]},
+    {id:'nuocngot',name:'Nước ngọt',vonly:true,price:15000,unit:'lon',aliases:[],variants:['coca','pepsi','7up','sting','fanta','bò húc','mirinda']}
   ],
   toppings:[
     // Topping Bắp Bờm — GIÁ TẠM, chờ chủ quán chốt
@@ -585,7 +593,7 @@ function defaults(){
       {id:'s1',name:'Lễ Quốc khánh 2/9 (mẫu)',from:'2026-09-01',to:'2026-09-02',mode:'plusK',value:5,prices:{}},
       {id:'s2',name:'Tết Nguyên đán (mẫu)',from:'2027-02-05',to:'2027-02-10',mode:'plusK',value:10,prices:{}}
     ],
-    settings:{autoHideMin:60,wakeWord:'ơi bếp, bếp ơi, chị nghĩa ơi',demo:false},
+    settings:{autoHideMin:60,wakeWord:'bắp ơi, bờm ơi, ơi bắp, ơi bờm, bếp ơi, ơi bếp',demo:false,wakeAdded2:true,bbWake:true},
     pw:{hash:null,mustChange:true},
     counter:{date:'',n:0},
     branches:[{id:'cs1',name:'CS1',address:'Địa chỉ cơ sở 1'},{id:'cs2',name:'CS2',address:'Địa chỉ cơ sở 2'}],
@@ -625,7 +633,6 @@ var DB={
       if(b.id==='dacbiet') DB_ALIAS.forEach(function(a){ if(b.aliases.indexOf(a)<0) b.aliases.push(a); });
     });
     S.menu.drinks.forEach(function(d){ if(d.id==='nuocngot' && d.vonly===undefined) d.vonly=true; });
-    if(!S.menu.drinks.some(function(d){return d.id==='nuocloc';})){ var nl=clone(DEFAULT_MENU.drinks.filter(function(d){return d.id==='nuocloc';})[0]); var bi=S.menu.drinks.map(function(d){return d.id;}).indexOf('bia'); S.menu.drinks.splice(bi<0?S.menu.drinks.length:bi,0,nl); }
     var tps=S.menu.toppings;
     if(!tps.some(function(t){return t.id==='chatron';})){ var ci=tps.map(function(t){return t.id;}).indexOf('cha'); var add=DEFAULT_MENU.toppings.filter(function(t){return t.id==='chatron'||t.id==='chadai';}).map(clone); tps.splice.apply(tps,[ci<0?0:ci,0].concat(add)); tps.forEach(function(t){ if(t.id==='cha') t.aliases=(t.aliases||[]).filter(function(a){return a!=='chả cá';}); }); }
     if(S.settings.wakeWord==='ơi bếp') S.settings.wakeWord='ơi bếp, bếp ơi';
@@ -654,10 +661,10 @@ window.addEventListener('storage',function(e){ if(!FIREBASE_CONFIG && e.key===KE
    - Mỗi iPad đăng nhập tài khoản của quán một lần (Firebase Authentication)
    ===================================================================== */
 var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:null,delQ:[],online:true,hist:false,started:false,
-  sharedCfg:function(){ return {menu:S.menu,specials:S.specials,branches:S.branches,pw:S.pw,settings:{autoHideMin:S.settings.autoHideMin,wakeWord:S.settings.wakeWord,demo:S.settings.demo,wakeAdded2:!!S.settings.wakeAdded2,tcAdded:!!S.settings.tcAdded}}; },
+  sharedCfg:function(){ return {menu:S.menu,specials:S.specials,branches:S.branches,pw:S.pw,settings:{autoHideMin:S.settings.autoHideMin,wakeWord:S.settings.wakeWord,demo:S.settings.demo,wakeAdded2:!!S.settings.wakeAdded2,tcAdded:!!S.settings.tcAdded,bbWake:!!S.settings.bbWake}}; },
   applyCfg:function(c){
     S.menu=c.menu||S.menu; S.specials=c.specials||[]; S.branches=c.branches||S.branches; S.pw=c.pw||S.pw;
-    if(c.settings){ S.settings.autoHideMin=c.settings.autoHideMin; S.settings.wakeWord=c.settings.wakeWord; S.settings.demo=!!c.settings.demo; S.settings.wakeAdded2=!!c.settings.wakeAdded2; S.settings.tcAdded=!!c.settings.tcAdded; }
+    if(c.settings){ S.settings.autoHideMin=c.settings.autoHideMin; S.settings.wakeWord=c.settings.wakeWord; S.settings.demo=!!c.settings.demo; S.settings.wakeAdded2=!!c.settings.wakeAdded2; S.settings.tcAdded=!!c.settings.tcAdded; S.settings.bbWake=!!c.settings.bbWake; }
     if(!branchById(S.deviceBranch)) S.deviceBranch=S.branches[0]&&S.branches[0].id;
     ensureWake();
     buildVocab();
@@ -893,6 +900,7 @@ kw('REPLACE',['thay','thay cho','thay vì','đổi']);
 kw('TAKE',['mang đi','mang về','gói','gói về','gói mang về','đóng hộp','mang','đem về','đem đi','cầm về','take away']);
 kw('EATIN',['ăn tại quán','tại quán','ăn ở đây','ngồi ăn','ăn tại chỗ','ở đây','ăn tại đây','tại đây','ăn tại bàn']);
 kw('ALL',['đều','tất cả','cả hai','cả ba','toàn bộ']);
+kw('DNOTE',['đá','nóng','lạnh','đường','ngọt','sữa','trân_châu']);
 kw('SIDE',['riêng','để riêng']);
 kw('OOPS',['nhầm','à nhầm','nhầm rồi','ấy nhầm','à không','ấy không','à không phải','nói lại']);
 kw('CANCEL',['hủy','huỷ','hủy bỏ','huỷ bỏ','xóa đơn','xoá đơn']);
@@ -1004,7 +1012,7 @@ function postQty(toks,big){
 /* phân tích một chuỗi token thành các dòng món */
 function parseItems(toks,ctx){
   ctx=ctx||{}; var date=ctx.date||Date.now(); toks=postQty(toks,ctx.group);
-  var pool=null, all=false, wait=[];
+  var pool=null, all=false, wait=[], dp=null;
   var items=[],orphan=[],last=ctx.last||null,pq=null,pn=null,mode=null,mq=null,kwAt=-1,take=false,eat=false,pprice=null,pn4=false;
   function applyPrice(l){ if(pprice!=null && l){ l.base=pprice; l.price=pprice; pprice=null; } }
   function skip(j){ while(j<toks.length && (is(toks[j],'FILL')||is(toks[j],'UNIT'))) j++; return j; }
@@ -1060,6 +1068,13 @@ function parseItems(toks,ctx){
       if(lm && lm.t==='mix' && pt2 && is(pt2,'TOP') && !(nt2 && (is(nt2,'TOP')||is(nt2,'NOODLE')||is(nt2,'UNK')))){ lm.t=mk; continue; } }
     if(mk){ if(pq!=null) split(); mode=mk; mq=null; kwAt=i; continue; }
     if(is(t,'FILL')||is(t,'UNIT')) continue;
+    if(is(t,'DNOTE')){ // "nâu đá", "cam ép không đường", "hai nâu, một đá một nóng"
+      var di=items[items.length-1]; if(!di) continue; var dn=cap(t.text.replace('_',' '));
+      if(mode){ var kl0=last; if(di.kind==='drink') last=di; addMod(dn,0); last=kl0; continue; }
+      if(di.kind!=='drink') continue;
+      var bk=i-1; while(bk>=0 && (is(toks[bk],'FILL')||is(toks[bk],'NUM')||is(toks[bk],'UNIT')||is(toks[bk],'SEP'))) bk--; if(bk>=0 && is(toks[bk],'UNK')) continue;
+      if(pq!=null && dp){ var dq=pq; pq=null; if(dp.qty>dq){ dp.qty-=dq; di=clone(dp); di.id=uid(); di.qty=dq; di.mods=[]; items.push(di); } else di=dp; }
+      di.mods.push({t:'mix',name:dn,price:0}); continue; }
     if(is(t,'UNK')){ // "thêm trứng", "không mỡ", "ít đá": không có trong menu → vẫn ghi chú đúng chữ cho bếp
       var pk=i-1; while(pk>=0 && is(toks[pk],'FILL')) pk--;
       if(mode && pk===kwAt && items.length){ var ph=t.text; while(toks[i+1] && is(toks[i+1],'UNK') && ph.split(' ').length<3) ph+=' '+toks[++i].text;
@@ -1112,7 +1127,7 @@ function parseItems(toks,ctx){
     }
     if(is(t,'DRINK')){
       var e=ent(t,'DRINK'), d=drinkById(e.ref); if(!d) continue;
-      var dl=makeDrink(d,pq||1,e.variant,date); applyPrice(dl); items.push(dl); pq=null; mode=null; continue;
+      var dl=makeDrink(d,pq||1,e.variant,date); applyPrice(dl); items.push(dl); dp=dl; pq=null; mode=null; continue;
     }
   }
   return {items:items,orphan:orphan,take:take,eat:eat};
@@ -1304,7 +1319,7 @@ var NEAR=[
 /* máy viết "không" thành số 0: "cá không một không hành" → "cá 010 hành"; "một không hành" → "10 hành" */
 function fixZero(s){
   var W=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'], w=s.split(' ');
-  function free(i){ return [w[i],w[i]+' '+(w[i+1]||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP' && !+(topById(z.ref)||{}).price; }); }); }
+  function free(i){ return !itemAt(w,i) && [w[i],w[i]+' '+(w[i+1]||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP' && !+(topById(z.ref)||{}).price; }); }); }
   for(var i=0;i<w.length;i++){
     if(/^0\d*$/.test(w[i])) w[i]=w[i].split('').map(function(c){ return W[+c]; }).join(' ');
     else if(/^[1-3]0$/.test(w[i]) && w[i+1] && free(i+1)) w[i]=W[+w[i][0]]+' không';
@@ -1373,7 +1388,50 @@ function fixUnit(s){
       ['DRINK','DISH'].some(function(ty){ if(e.some(function(z){return z.type===ty;}) && Object.prototype.hasOwnProperty.call(UNEAR[ty],x)){ w[i]=UNEAR[ty][x]; return true; } }); break; } }
   return w.join(' ');
 }
-function prep(raw){ var s=fixThapCam(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(fixZero(s)))))); return s; }
+/* Đồ uống: quán chỉ có 13 loại nên mọi cách nghe gần giống đều quy về đúng món.
+   Gồm cách gọi miền Bắc (nâu, đen, trà quất, chè), lẫn l/n kiểu Hải Phòng (lâu đá, chanh neo, nựu ép), ch/tr, s/x. Chạy TRƯỚC luật "10 cẩm". */
+var DRFIX=(function(){
+  var SUA='(?:sữa|xữa|sửa|sứa|xửa)', TRA='(?:trà|chà|chè|tra|trả|chả|cha)', E='(?= |$)';
+  return [
+    ['(?:cà phê|cà fê|cà phe|ca phê|cà phế|cà phề|cafe|café|cafê|cà phê\\.|coffee|caphe|cf)'+E,'cà phê'],
+    ['cà phê '+SUA+'(?! chua| tươi)'+E,'cà phê sữa'],
+    ['cà phê (?:rang|dang|giang|răng|sang) (?:xay|say|xây|sai)'+E,'cà phê rang xay'],
+    ['(?:cà phê )?(?:bạc|bạch|bác|bắc|bật|bạt|bặc) (?:sỉu|xỉu|xíu|síu|siu|xiu|sửu|xửu|siêu|xiêu|sĩu|xĩu|sịu|xịu|sỉ|xỉ|sìu|xìu|sỉa)'+E,'bạc sỉu'],
+    ['cà phê (?:nâu|lâu|nấu|lấu|nầu|lầu)'+E,'cà phê nâu'],
+    ['(?:nâu|lâu|nấu|lấu|nầu|lầu) (đá|nóng|lóng|lạnh)'+E,'nâu $1'],
+    ['(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|\\d+|cốc|ly) (?:lâu|nấu|lầu|nầu)'+E,'$1 nâu'],
+    ['(nâu|đen|sữa|sỉu|phê) lóng'+E,'$1 nóng'],
+    ['(?:'+TRA+' )?(?:việt|viết|viêt|vịt|viện|diệt|biệt) (?:quất|quốc|quýt|quắt|quật|quấc|quách|quớt|quấy)'+E,'trà việt quất'],
+    [TRA+' (?:tắc|tắt|tất|tấc|tác|tách|tắp|tắk|quất|quắt|quật)'+E,'trà tắc'],
+    ['(?:'+TRA+' (?:ổi|ơi|ôi|ối|ỏi|ồi|hổi|ới)(?: (?:hồng|hống|hộng|hòng))?|(?:ổi|ôi|ối|ồi) (?:hồng|hống|hộng|hòng))'+E,'trà ổi hồng'],
+    ['(?:me|mẹ|mé|mè|mẻ|mê|mế) (?:đá|đã|da)'+E,'me đá'],
+    ['(?:nước|lước) (?:me|mé|mẹ|mẻ)(?: đá)?'+E,'me đá'],
+    ['(?:(?:nước|lước) )?(?:chanh|tranh|chánh|chăn|trang|chang|chênh) (?:leo|neo|reo|lèo|néo|léo|nèo|lheo|dây|giây|zây)'+E,'nước chanh leo'],
+    ['(?:(?:nước|lước) )?(?:cam|cám|cảm|cầm|cẩm|cấm) (?:ép|ếp|hép|éc|ẹp|vắt|vắc)'+E,'nước cam'],
+    ['(?:nước|lước)(?: ép)? cam'+E,'nước cam'],['ép cam'+E,'nước cam'],
+    ['(?:(?:nước|lước) )?(?:lựu|lưu|nựu|lịu|liệu|lứu|lừu|lữu|lượu|rượu|niệu|lụ) (?:ép|ếp|hép|ẹp)'+E,'nước lựu'],
+    ['(?:nước|lước)(?: ép)? (?:lựu|lưu|nựu|lịu|liệu|lừu)'+E,'nước lựu'],['ép (?:lựu|lưu|nựu)'+E,'nước lựu'],
+    [SUA+' tươi(?: (?:có )?(?:trân|chân|trần|chần|chăn|trâm) (?:châu|trâu|chu|chầu|trầu))?(?: (?:đường|đừng|đương) đen)?'+E,'sữa tươi'],
+    ['(thêm|không|ít|nhiều|bỏ|bớt) (?:trân|chân) (?:châu|trâu)'+E,'$1 trân_châu'],
+    ['(?:sữa )?(?:trân|chân) (?:châu|trâu)(?: (?:đường|đừng) đen)?'+E,'sữa tươi'],['đường đen'+E,'sữa tươi'],
+    ['(?:sinh|xinh|xin|sin) (?:tố|tổ|tộ|tó|tối)(?: '+SUA+' chua)?'+E,'sinh tố'],
+    [SUA+' chua'+E,'sinh tố'],
+    ['(\\d)7 ?(?:up|úp|ắp)'+E,'$1 7up'],['(?:bảy|bẩy|7|seven|sê vần) ?(?:up|úp|ắp|ấp)'+E,'7up'],
+    ['(?:coca|cô ca|co ca|cô-ca|cocacola|côca|coke|cốc ca|cỏ ca)(?:[ -](?:cola|cô la|co la))?'+E,'coca'],
+    ['(?:pepsi|pép si|pép xi|bép si|bép xi|pepxi|pét si|pếp si|pếp xi|bếp si|bếp xi|bép xì|pép sỉ|pep si)'+E,'pepsi'],
+    ['(?:sting|xting|sờ ting|sờ tinh|sì tinh|xì tinh|xì ting|sì ting|xtinh|stinh|sinh tinh|s ting)'+E,'sting'],
+    ['(?:fanta|phanta|phan ta|fan ta|phăng ta|pha ta|van ta)'+E,'fanta'],
+    ['(?:bò húc|bò hút|bò hục|bò húp|bò cụng|bò hú|red ?bull|rét bun)'+E,'bò húc'],
+    ['(?:mirinda|mi rin đa|mirin đa|mi rin da|mi ranh đa|mi rinh đa|mi rinda)'+E,'mirinda']
+  ].map(function(r){ return [new RegExp('(^| )'+r[0],'g'),'$1'+r[1].replace(/\$1/g,'$2')]; });
+})();
+/* "Bắp ơi", "Bờm ơi" nghe lệch. KHÔNG nhận "bác ơi", "bà ơi", "bạn ơi" vì khách hay gọi nhau như vậy */
+function fixWake(s){
+  return (' '+s).replace(/ (bắp|bấp|bập|bặp|bạp|báp|bắt|bất|bát|bóp|pắp|bắp\.) (ơi|hơi|ời|ới|ôi|ơ|rơi|ơi\.)(?= |$)/g,' bắp ơi')
+    .replace(/ (bờm|bơm|bợm|bom|bồm|bòm|bôm|bườm|bươm|bướm|bờ|bởm|bớm) (ơi|hơi|ời|ới|ôi|ơ|rơi)(?= |$)/g,' bờm ơi').replace(/ ơi (bấp|bập|bặp|báp)(?= |$)/g,' ơi bắp').replace(/ ơi (bơm|bợm|bom|bồm|bườm)(?= |$)/g,' ơi bờm').trim();
+}
+function fixDrink(s){ DRFIX.forEach(function(r){ s=s.replace(r[0],r[1]); }); return s; }
+function prep(raw){ var s=fixThapCam(fixDrink(fixWake(norm(String(raw||'').replace(/(mươi|mười|chục|trăm|\d)\s*,\s+(?=\S)/gi,'$1 và ').replace(/(\d)[.,](?=\d{3}(?!\d))/g,'$1').replace(/(\d)\s*(đ|vnđ|vnd)(?![a-zà-ỹ])/gi,'$1 đồng'))))); if(VI_RE.test(s)) s=fixPrice(fixN4(fixUnit(fixNear(applyFix(fixZero(s)))))); return s; }
 function lev(a,b){
   if(Math.abs(a.length-b.length)>1) return 2; var d=[],i,j;
   for(i=0;i<=a.length;i++){ d[i]=[i]; } for(j=0;j<=b.length;j++) d[0][j]=j;
@@ -1385,6 +1443,7 @@ function wmatch(w,x){ if(w===x) return true; if(w==='oi') return OI_LIKE.indexOf
 /* thêm câu gọi "chị nghĩa ơi" vào dữ liệu cũ (chỉ thêm 1 lần; nếu chủ quán xoá trong Cài đặt thì thôi) */
 /* thêm món mới vào menu đang dùng (1 lần; chủ quán xoá trong Menu thì thôi) */
 function ensureMenu(){
+  if((S.menu.drinks||[]).some(function(d){ return /^(samdua|nuocloc|bia|ruou)$/.test(d.id); })) S.menu.drinks=clone(DEFAULT_MENU.drinks); // còn danh sách nước cũ → thay bằng menu nước của quán
   if((S.menu.toppings||[]).some(function(t){ return t.id==='chadai'||t.id==='cha'; })){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
     var fr=(S.menu.toppings||[]).filter(function(t){ return !+t.price || t.id==='tbun' || t.id==='tbanhda'; });
     S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); }
@@ -1394,6 +1453,7 @@ function ensureMenu(){
 }
 function ensureWake(){
   ensureMenu();
+  if(!S.settings.bbWake){ var w0=String(S.settings.wakeWord||''); if(!/bắp/i.test(w0)) S.settings.wakeWord='bắp ơi, bờm ơi, ơi bắp, ơi bờm'+(w0?', '+w0:''); S.settings.bbWake=true; } // từ gọi chính của quán, thêm 1 lần
   if(S.settings.wakeAdded2) return;
   var w=String(S.settings.wakeWord||'');
   if(!/ngh[iĩ]a/i.test(w)) S.settings.wakeWord=(w?w+', ':'')+'chị nghĩa ơi';
@@ -1403,10 +1463,11 @@ function wakeShow(){ return String(S.settings.wakeWord||'').split(',').map(funct
 function wakeList(){ return String(S.settings.wakeWord||'').split(',').map(function(p){ return stripD(norm(p)).split(' ').filter(Boolean); }).filter(function(a){return a.length;}); }
 /* tìm từ kích hoạt ở bất kỳ đâu trong câu, chấp nhận nghe hơi lệch (bếp/bết/bép, ơi/hơi/ời…).
    strict=false: chỉ nghe được chữ "bếp" ở đầu câu — chỉ lên đơn nếu câu khớp menu, không thì im lặng bỏ qua */
+function wm(x,y){ return (x==='bap'||x==='bom') ? x===y : wmatch(x,y); }
 function findWake(words){
   var K=words.map(stripD), L=wakeList(); if(!L.length) return {end:0,strict:true};
-  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wmatch(x,K[k+j]);})) return {end:k+w.length,strict:true}; }
-  for(var k2=0;k2<Math.min(2,K.length);k2++) for(var b=0;b<L.length;b++){ var core=L[b].slice().sort(function(x,y){return y.length-x.length;})[0]; if(core.length>=3 && wmatch(core,K[k2])) return {end:k2+1,strict:false}; }
+  for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) return {end:k+w.length,strict:true}; }
+  for(var k2=0;k2<Math.min(2,K.length);k2++) for(var b=0;b<L.length;b++){ var core=L[b].slice().sort(function(x,y){return y.length-x.length;})[0]; if(core.length>=3 && wm(core,K[k2])) return {end:k2+1,strict:false}; }
   return null;
 }
 function findTarget(toks){
@@ -1835,7 +1896,7 @@ function vkProgress(on,title,sub){
 }
 /* =====================================================================
    SONIOX — nhận diện trả phí qua mạng, được mớm sẵn menu của quán.
-   Chỉ gửi âm thanh lúc GIỮ NÚT (không nghe liên tục). Khóa API nằm ở Firestore config/soniox
+   Gửi âm thanh lúc GIỮ NÚT, hoặc lúc có tiếng nói khi bật nghe rảnh tay. Khóa API nằm ở Firestore config/soniox
    (phải đăng nhập tài khoản quán mới đọc được), KHÔNG BAO GIỜ để trong code. Lỗi mạng/khóa → tạm dùng bộ nhận diện của trình duyệt 1 phút.
    ===================================================================== */
 var SX_URL='wss://stt-rt.soniox.com/transcribe-websocket', SX_MODEL='stt-rt-v6', SX_KEYN='bapbom_soniox_key', SX_FMT=/^[A-Za-z0-9._~-]{10,}$/;
@@ -1850,16 +1911,17 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     S.menu.toppings.forEach(function(t){ add(t.name); (t.aliases||[]).forEach(add); if(+t.price>0) add('thêm '+t.name); });
     wakeShow().forEach(add);
     for(var pk=10;pk<=100;pk+=5) add(pk+'k');
-    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','dồi sụn'].forEach(add);
+    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'].forEach(add);
     ['bát','tô','suất','không hành','không rau','không giá','ít bún','nhiều rau','mang đi','mang về','ăn tại quán','bàn số','sửa thành','hủy đơn'].forEach(add);
     return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:'Bắp Bờm'}],
-      text:'Nhân viên đọc số lượng rồi tới món. Ví dụ: "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một lon Pepsi, một chai nước lọc." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
+      text:'Nhân viên đọc số lượng rồi tới món. Ví dụ: "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
       terms:Object.keys(T).slice(0,500)};
   },
   warm:null, warmTry:0, lastUse:0,
   connect:function(){ var w=new WebSocket(SX_URL,['soniox-api-key',sxKey()]); w.binaryType='arraybuffer'; return w; },
   tick:function(){ // giữ sẵn một đường nối khi đang ở màn bán hàng, bấm nút là gửi được ngay
-    var self=this, on=V===this && this.usable() && !document.hidden && $('#sales').classList.contains('on') && Date.now()-this.lastUse<15*60000, w=this.warm;
+    var self=this, on=V===this && this.usable() && !document.hidden && $('#sales').classList.contains('on') && (this.wantWake || Date.now()-this.lastUse<15*60000), w=this.warm;
+    if(V===this && this.wantWake && !this.stream && !this.act && !this.blocked && !document.hidden) this.openMic().then(function(){ micUI(); },function(){});
     if(!on){ this.drop(); return; }
     if(w){ if(w.readyState===1 && Date.now()-w.ka>20000){ w.ka=Date.now(); try{ w.send('{"type":"keepalive"}'); }catch(e){} } else if(w.readyState!==1 && Date.now()-w.t0>10000) this.drop(); return; }
     if(this.ses || Date.now()-this.warmTry<8000) return; this.warmTry=Date.now();
@@ -1871,20 +1933,40 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
   drop:function(){ var w=this.warm; this.warm=null; if(w){ w.onclose=w.onerror=w.onmessage=w.onopen=null; try{ w.close(); }catch(e){} } },
   take:function(){ var w=this.warm; if(w && w.readyState===1){ this.warm=null; w.onclose=w.onerror=w.onmessage=null; return w; } this.drop(); return this.connect(); },
   usable:function(){ return !!sxKey() && Date.now()>=this.badUntil; },
-  wake:function(){ this.wantWake=false; this.blocked=false; micUI(); },
+  /* Rảnh tay: mic mở tại máy, chỉ khi có tiếng nói mới gửi lên Soniox (đỡ tốn tiền), im hơn 1 giây thì chốt câu. Câu phải có từ gọi ("Bắp ơi") mới lên đơn. */
+  nf:0, hot:0, lastV:0, armed:0,
+  wake:function(on){ var self=this; this.wantWake=!!on; this.blocked=false; this.lastUse=Date.now();
+    if(!on){ if(this.ses && this.ses.auto){ var x=this.ses; this.ses=null; x.abort(); } micUI(); return; }
+    this.openMic().then(function(){ micUI(); },function(e){ if(e&&e.name==='NotAllowedError'){ self.wantWake=false; self.blocked=true; } micUI(); }); micUI(); },
+  vad:function(r){
+    var n=Date.now(), z=this.ses;
+    if(!this.wantWake || this.ptt || this.act){ this.hot=0; return; }
+    this.nf=this.nf?(r<this.nf?this.nf*.9+r*.1:this.nf*.995+r*.005):r; var thr=Math.max(.008,this.nf*2.2);
+    if(z){ if(!z.auto) return; if(r>thr*.7) this.lastV=n; if(n-this.lastV>1100 || n-z.t0>20000) z.end(); return; }
+    this.hot=r>thr?this.hot+1:Math.max(0,this.hot-1);
+    if(this.hot>=3 && this.usable() && $('#sales').classList.contains('on')){ this.hot=0; this.lastV=n; this.lastUse=n; var self=this;
+      this.ses=new SxSession(this,{auto:true,released:false,onDone:function(c){ self.heard(c[0]||''); }}); }
+  },
+  heard:function(t){ if(!t || !this.wantWake) return; lastEng='Soniox'; setTimeout(function(){ lastEng=''; });
+    var ws=prep(t).split(' '), w=findWake(ws);
+    if(w && w.strict && ws.slice(w.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ this.armed=Date.now()+8000; beep(true); chipMsg('Bắp nghe đây, mời gọi món…','live',8000); return; } // gọi "Bắp ơi" rồi ngừng: câu kế tiếp trong 8 giây khỏi gọi lại
+    if(!w && Date.now()<this.armed){ this.armed=0; handleUtterance(['bắp ơi '+t],'wake'); return; }
+    this.armed=0; handleUtterance([t],'wake'); },
   stop:function(){},
   openMic:function(){
     var self=this, a=ac(); if(this.stream && this.stream.getAudioTracks()[0].readyState==='live') return Promise.resolve();
-    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+    if(this.opening) return this.opening;
+    return this.opening=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
       self.stream=st; self.src=a.createMediaStreamSource(st); self.node=a.createScriptProcessor(2048,1,1); var mute=a.createGain(); mute.gain.value=0;
       var step=a.sampleRate>16000?a.sampleRate/16000:1, pos=0, acc=0, cnt=0; self.rate=Math.round(a.sampleRate/step); // hạ xuống 16kHz: nhẹ mạng 3 lần, đủ cho giọng nói
       self.node.onaudioprocess=function(e){ var f=e.inputBuffer.getChannelData(0), o=[], pk=0;
         for(var i=0;i<f.length;i++){ acc+=f[i]; cnt++; pos++; if(pos>=step){ pos-=step; var v=Math.max(-1,Math.min(1,acc/cnt)); acc=0; cnt=0; if(Math.abs(v)>pk) pk=Math.abs(v); o.push(v<0?v*32768:v*32767); } }
-        var b=new Int16Array(o);
+        var b=new Int16Array(o), sq=0; for(var q=0;q<f.length;q++) sq+=f[q]*f[q]; self.vad(Math.sqrt(sq/f.length));
         if(self.ses && self.ses.rec) self.ses.push(b,pk);
-        else { self.pre.push(b); self.preN+=b.length; while(self.preN-self.pre[0].length>self.rate*0.4) self.preN-=self.pre.shift().length; } }; // giữ 0,4s trước lúc bấm để không mất chữ đầu
+        else { self.pre.push(b); self.preN+=b.length; while(self.preN-self.pre[0].length>self.rate*(self.ses?3:self.wantWake?.9:.4)) self.preN-=self.pre.shift().length; } }; // giữ 0,4s trước lúc bấm để không mất chữ đầu
       self.src.connect(self.node); self.node.connect(mute); mute.connect(a.destination);
-    });
+      self.opening=null;
+    },function(e){ self.opening=null; throw e; });
   },
   closeMic:function(){
     this.drop();
@@ -1910,12 +1992,13 @@ var SX_ERR={401:'Khóa Soniox sai hoặc đã thu hồi',402:'Tài khoản Sonio
 function SxSession(X,p){
   var self=this, all=X.pre.slice(), peak=0, got=0, fin=[], non=[], ended=false, tail=false, done=false, tEnd=0,
       ws=null, open=false, sent=0, tries=0, everOpen=false, tAct=0, lastBuf=0, eos=false, retryT=null;
-  this.rec=true; X.pre=[]; X.preN=0;
+  this.rec=true; this.auto=!!p.auto; this.t0=Date.now(); X.pre=[]; X.preN=0;
   function text(){ return fin.concat(non).map(function(t){ return t.text; }).join('').replace(/\s+/g,' ').trim(); }
   function detach(){ if(ws){ ws.onopen=ws.onmessage=ws.onclose=ws.onerror=null; try{ ws.close(); }catch(e){} } ws=null; open=false; }
   function close(){ done=true; self.rec=false; clearInterval(dog); clearTimeout(cap); clearTimeout(retryT); detach(); if(X.ses===self) X.ses=null; if(X.ptt===p) X.ptt=null; X.lastUse=Date.now(); X.warmTry=0; setTimeout(function(){ X.tick(); },50); }
   function finish(err,ms){ if(done) return; var t=text(); close();
     if(!err && t){ p.onDone([t]); return; }
+    if(self.auto){ if(err && ms>=600000){ X.fail(err,ms); feedback('',NO(err)); } return; }   // nghe nền: im lặng khi lỗi vặt
     if((!got || peak<0.002) && ms!==600000){ X.closeMic(); if(!got){ try{ AC.close(); }catch(e){} AC=null; } overlay(false); feedback('(không có tiếng)',NO('Micro không có tiếng — giữ nút nói lại giúp')); return; }
     if(!err){ p.onDone([]); return; }
     if(ms) X.fail(err,ms); overlay(false); feedback(t||'(chưa nghe được)',NO(err+' — nói lại giúp'+(ms&&X.base.ok?' (tạm dùng '+brName()+')':''))); }
@@ -1951,7 +2034,7 @@ function applyEngine(){
   if(V===T){ engTag(); return; }
   if(V.ptt||hold){ setTimeout(applyEngine,1500); return; }
   var was=V.wantWake; if(was) V.wake(false); if(V.closeMic) V.closeMic();
-  V=T; if(was && V.engine!=='soniox') V.wake(true); micUI();
+  V=T; if(was) V.wake(true); micUI();
 }
 function brName(){ return /iP(hone|ad|od)|Macintosh.*Safari/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent) ? 'Safari' : 'trình duyệt'; }
 function engName(){ if(V.engine==='soniox') return V.usable()?'Soniox':brName(); return V.engine==='vosk'?'Vosk':brName(); }
@@ -1967,8 +2050,7 @@ function micUI(){
   if(!V.ok){ c.classList.add('warn'); tx.textContent='Máy này không nghe được giọng nói'; return; }
   if(V.loading){ c.classList.add('warn'); tx.textContent='Đang nạp bộ nhận diện…'; return; }
   if(V.blocked){ c.classList.add('warn'); tx.textContent='Micro bị chặn · bấm để thử lại'; return; }
-  if(V.engine==='soniox'){ tx.textContent='Giữ nút để nói'; return; }
-  if(V.wantWake){ c.classList.add('live'); tx.textContent='Đang nghe'; c.title='Gọi: '+wakeShow().join(' / '); }
+  if(V.wantWake){ c.classList.add('live'); tx.textContent='Gọi “'+(wakeShow()[0]||'')+'”'; c.title='Gọi: '+wakeShow().join(' / '); }
   else tx.textContent=isPhone()?'Bấm để nghe':'Mic tắt · bấm để bật';
 }
 
@@ -2414,7 +2496,7 @@ function admSettings(){
   '<div class="panel"><h3>Chi nhánh</h3><div class="hint" style="margin-bottom:8px">Mỗi máy bán hàng thuộc một chi nhánh; đơn bán ra được ghi theo chi nhánh đó. Bấm địa chỉ trên cùng để chọn chi nhánh khi xem báo cáo.</div><form id="brForm"><table class="t menu-t"><tr><th>Tên</th><th>Địa chỉ</th><th style="text-align:center">Máy này</th><th></th></tr>'+S.branches.map(function(b){ return '<tr data-bid="'+b.id+'"><td style="width:24%"><input data-bf="name" value="'+esc(b.name)+'"></td><td><input data-bf="address" value="'+esc(b.address)+'" placeholder="Số nhà, đường, phường…"></td><td style="text-align:center"><input type="radio" name="devbr" value="'+b.id+'" '+(b.id===S.deviceBranch?'checked':'')+' style="width:20px;height:20px"></td><td>'+(S.branches.length>1?'<button type="button" class="xbtn" data-delbr="'+b.id+'">✕</button>':'')+'</td></tr>'; }).join('')+'</table><div class="row" style="justify-content:flex-start"><button type="button" class="btn sm" data-act="addBranch">+ Thêm chi nhánh</button><button class="btn pri">Lưu chi nhánh</button></div></form></div>'+
   '<div class="panel"><h3>Nhận diện giọng nói</h3><div class="formrow"><label>Bộ nhận diện trên máy này<select class="inp" id="engSel" style="width:330px"><option value="auto"'+((st.voiceEngine||'auto')==='auto'?' selected':'')+'>Tự động (đang dùng: '+(voiceEngine()==='vosk'?'Vosk offline':voiceEngine()==='soniox'?'Soniox':'của trình duyệt')+')</option><option value="browser"'+(st.voiceEngine==='browser'?' selected':'')+(SR?'':' disabled')+'>Của trình duyệt (cần mạng, iPadOS 14.5+)</option><option value="vosk"'+(st.voiceEngine==='vosk'?' selected':'')+'>Vosk offline (chạy trên máy, máy cũ dùng được)</option><option value="soniox"'+(st.voiceEngine==='soniox'?' selected':'')+(SX.ok?'':' disabled')+'>Soniox (trả phí, cần mạng và khóa)</option></select></label><label>Gói tiếng Việt cho Vosk<select class="inp" id="voskSel" style="width:260px"><option value="lite"'+(st.voskFull?'':' selected')+'>Bản nhẹ 18MB — chỉ nghe từ trong menu</option><option value="full"'+(st.voskFull?' selected':'')+'>Bản đầy đủ 33MB — ghi đủ mọi từ</option></select></label></div><div class="hint">Vosk bản nhẹ ép mọi tiếng về từ có trong menu; bản đầy đủ ghi đúng những gì nghe được nhưng cần máy khỏe hơn. Lần đầu tải khoảng 40MB.'+(V.engine==='vosk'&&V.loadMs?' Lần nạp gần nhất: '+Math.round(V.loadMs/1000)+' giây.':'')+'</div></div>'+
   (FB.on?'<div class="panel"><h3>Máy nhân viên</h3><div class="hint" style="margin-bottom:8px">Nhân viên quét mã hoặc mở link là bán được ngay, không cần tài khoản. Mỗi máy chỉ làm một lần.</div><div class="row" style="justify-content:flex-start;margin-top:0;flex-wrap:wrap">'+S.branches.map(function(b){ return '<button class="btn pri" data-nvlink="'+esc(b.id)+'">Link / QR '+esc(b.name)+'</button>'; }).join('')+'<button class="btn dan" data-act="nvReset">Hủy link cũ, tạo link mới</button></div></div>':'')+
-  '<div class="panel"><h3>Khóa Soniox (dùng chung mọi máy)</h3><form id="sxForm"><div class="formrow"><label>'+(sxKey()?'Đã có khóa. Dán khóa mới nếu muốn thay':'Dán khóa API Soniox')+'<input class="inp" id="sxKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:330px"></label><button class="btn pri">Lưu khóa</button>'+(sxKey()?'<button type="button" class="btn" data-act="sxDel">Xóa khóa khỏi mọi máy</button>':'')+'</div></form><div class="hint">Dán một lần, các máy đã đăng nhập tài khoản quán tự nhận. Khóa nằm trong dữ liệu Firebase của quán, không nằm trong code. Có khóa thì chế độ “Tự động” dùng Soniox. Soniox chỉ nghe lúc giữ nút.</div></div>'+
+  '<div class="panel"><h3>Khóa Soniox (dùng chung mọi máy)</h3><form id="sxForm"><div class="formrow"><label>'+(sxKey()?'Đã có khóa. Dán khóa mới nếu muốn thay':'Dán khóa API Soniox')+'<input class="inp" id="sxKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:330px"></label><button class="btn pri">Lưu khóa</button>'+(sxKey()?'<button type="button" class="btn" data-act="sxDel">Xóa khóa khỏi mọi máy</button>':'')+'</div></form><div class="hint">Dán một lần, các máy đã đăng nhập tài khoản quán tự nhận. Khóa nằm trong dữ liệu Firebase của quán, không nằm trong code. Có khóa thì chế độ “Tự động” dùng Soniox. Ở chế độ rảnh tay, máy chỉ gửi âm thanh lên Soniox khi có tiếng nói.</div></div>'+
   '<div class="panel"><h3>Bảo mật</h3><button class="btn" data-act="changePw">Đổi mật khẩu Quản trị</button></div>'+
   '<div class="panel"><h3>Sao lưu / khôi phục</h3><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" data-act="backup">Tải file sao lưu (.json)</button><button class="btn" data-act="backupCopy">Sao chép dữ liệu</button><label class="btn" style="display:inline-block">Khôi phục từ file<input type="file" accept=".json,application/json" id="restoreFile" class="hide"></label></div><div class="hint" style="margin-top:6px">Khôi phục sẽ thay toàn bộ dữ liệu hiện tại. Bản chính thức sẽ sao lưu tự động qua Firebase.</div></div>'+
   '<div class="panel"><h3>Dữ liệu mẫu để xem thử báo cáo</h3><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn ok" data-act="genSample">Nạp dữ liệu mẫu 45 ngày</button>'+(sampleN?'<button class="btn" data-act="delSample">Xóa dữ liệu mẫu ('+sampleN+' đơn)</button>':'')+'<button class="btn dan" data-act="factory">Xóa sạch toàn bộ</button></div><div class="hint" style="margin-top:6px">Dữ liệu mẫu do máy sinh ngẫu nhiên, không phải số liệu thật của quán.</div></div>'+
@@ -2564,7 +2646,7 @@ document.addEventListener('click',function(e){
     case 'logout': renderStart(); show('start'); break;
     case 'branchPick': branchPicker(); break;
     case 'addBranch': S.branches.push({id:uid(),name:'Cơ sở '+(S.branches.length+1),address:''}); DB.save(); renderAdmin(); break;
-    case 'toggleMic': if(chipBusy){ clearTimeout(chipT); chipBusy=false; micUI(); break; } if(!V.ok){ toast('Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc gõ lệnh.'); break; } ac(); if(V.engine==='soniox') toast('Soniox chỉ nghe khi giữ nút GIỮ ĐỂ NÓI'); V.wake(!V.wantWake); break;
+    case 'toggleMic': if(chipBusy){ clearTimeout(chipT); chipBusy=false; micUI(); break; } if(!V.ok){ toast('Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc gõ lệnh.'); break; } ac(); V.wake(!V.wantWake); break;
     case 'undo': undo(); break;
     case 'toReport': admTab='report'; renderAdmin(); break;
     case 'repBack': rep.sel=null; renderAdmin(); break;
@@ -2619,7 +2701,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 17:40 · Bắp Bờm';
+var APP_VER='24/12 18:05 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();

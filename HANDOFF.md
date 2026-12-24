@@ -8,7 +8,9 @@
 > - Tên gọi: "cá lòng" = "cá dạ" = "dạ cá" = Lòng cá; "cá không"/"cá khô" = Cá rô (`fixNear`). "một bún + topping/từ lạ" = bát riêng, không bỏ rơi.
 > - Nghe nhầm: "24 + món" = 2 bún (24 thật: "hai mươi bốn", "24 bát") (`fixN4`); "10 cẩm", "210 cẩm" = thập cẩm; "ba rô" = cá rô.
 > - "không" nghe thành số 0: "cá 010 hành" = cá không, một không hành (`fixZero`). Topping miễn phí không bao giờ thành bát riêng.
-> - Còn thiếu: địa chỉ cơ sở, menu bát/đồ uống và giá.
+> - Nước: đúng 13 loại theo biển menu; `fixDrink`/`DRFIX` quy các cách gọi miền Bắc và nghe lệch về đúng món; đá/nóng/đường là ghi chú (`DNOTE`).
+> - Từ gọi: "Bắp ơi", "Bờm ơi" (`fixWake`), không nhận "bác ơi". Rảnh tay với Soniox: `SX.vad` chỉ gửi khi có tiếng nói; gọi rồi ngừng thì câu kế trong 8 giây khỏi gọi lại (`SX.heard`).
+> - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
 ---
