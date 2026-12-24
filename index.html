@@ -429,7 +429,12 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 .prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.prow .ptag{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .card.group .ghead .ptag{font-size:17px;font-weight:800;margin-left:auto}
 @media (max-width:760px){.prow .ptag{font-size:17px}}
-#updBar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:11px 18px;background:#f0a63a;color:#1b1205;font:800 15px inherit;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap}
+#updBar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:11px 18px;background:#f0a63a;color:#1b1205;font-family:inherit;font-weight:800;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap}
+#colL .card{touch-action:pan-y}
+#colL .card .cbody{-webkit-user-select:none;user-select:none}
+.btn-del{flex:none;width:0;padding:0;border:0;overflow:hidden;background:#d92d20;color:#fff;font-family:inherit;font-weight:900;font-size:19px;letter-spacing:.5px;cursor:pointer;transition:width .18s ease}
+.btn-del.drag{transition:none}.btn-del span{display:block;width:92px;text-align:center}
+.card.group .btn-del{font-size:16px}
 </style>
 </head>
 <body>
@@ -1003,6 +1008,7 @@ function postQty(toks,big){
   for(i=0;i<toks.length;i++){ var t=toks[i], nx=toks[i+1];
     if(is(t,'REPLACE')||is(t,'OOPS')||is(t,'EDIT')||is(t,'TO')) return toks;
     if(is(t,'NUM')){ if(t.price || (nx&&is(nx,'PRICEU')) || t.n>=1000) continue; var unit=nx&&is(nx,'UNIT'), af=toks[i+(unit?2:1)];
+      if(af && is(af,'NOODLE')) return toks;                       // "hai bún cá rô, một …": số đứng trước, không phải số nói sau
       if(af && !unit && is(af,'TOP') && !item(af)) continue;       // "thêm hai chả"
       if(af && (is(af,'NOODLE') || modKind(af))) return toks;      // "hai cá rô, một bát không hành"
       if(!unit && t.n>(big?300:10)) return toks; seq.push({n:1,i:i,unit:unit}); }
@@ -1332,6 +1338,9 @@ function fixZero(s){
   return w.join(' ');
 }
 function fixNear(s){
+  // quán không có chữ "công": nghe nhầm của "không". "cộng" chỉ đổi khi đứng trước hành/rau/ớt… (đồ miễn phí, không ai "cộng" cả)
+  s=(' '+s+' ').replace(/ (công|cong|cồng|cổng|cống|khong|hông|khôn|khồng|khổng|khống)(?= )/g,' không').replace(/ cộng(?= (\S+)( \S+)?)/g,function(m,a,b){
+    return [a,a+(b||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP'&&!+(topById(z.ref)||{}).price; }) && !(VOC.P[x]||[]).some(function(z){ return z.type==='DISH'||z.type==='DRINK'||z.type==='NOODLE'; }); })?' không':m; }).trim();
   // quán chỉ có một loại dồi: "dồi" = dồi sụn
   s=(' '+s+' ').replace(/ (dồi|giồi)(?= )(?! (sụn|sun|sung|xụn|sủn|sút))/g,' dồi sụn').replace(/ (thêm|không|nhiều|ít) (đồi|dối|dội|dôi|doi)(?= )(?! (sụn|sun|sung|xụn))/g,' $1 dồi sụn').trim();
   // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping. Quán không có cá lóc: "cá lóc/lọc/lốc" là nghe nhầm của cá lòng
@@ -2144,7 +2153,7 @@ function detailHTML(o){
 }
 function groupHTML(o,isNew){
   var n=o.people||bowlCount(o.lines), open=!!expanded[o.id];
-  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && o.lines.length?'<span class="ptag">'+money(orderTotal(o))+'</span><span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
+  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+delBtn(o)+'<div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && o.lines.length?'<span class="ptag">'+money(orderTotal(o))+'</span><span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
 }
 /* Cột ĐANG ĂN: thẻ gọn — chỉ loại món, số lượng, thành tiền (không bún/bánh đa, không ghi chú) */
@@ -2156,13 +2165,37 @@ function servedHTML(o,isNew){
   return '<div class="card served '+(o.takeaway?'tk':'di')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="sitems">'+items+'</div><div class="ptag">'+money(orderTotal(o))+(o.table?' <span class="tbl sm">BÀN '+o.table+'</span>':'')+'</div></div>'+
     '<button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
 }
+/* Vuốt thẻ "Đang lên đơn" sang phải → lộ nút XÓA; bấm là bỏ đơn (vào thùng rác 30 ngày, Hoàn tác được) */
+var SW={id:null,drag:null,eat:0,t:null,W:92};
+function delBtn(o){ return o.status==='pending'?'<button class="btn-del" data-swdel="'+o.id+'" aria-label="Xóa đơn"'+(SW.id===o.id?' style="width:'+SW.W+'px"':' tabindex="-1"')+'><span>XÓA</span></button>':''; }
+function swEl(id){ return document.querySelector('#colL .card[data-id="'+id+'"] .btn-del'); }
+function swSet(id){ if(SW.id && SW.id!==id){ var p=swEl(SW.id); if(p) p.style.width='0px'; } SW.id=id; clearTimeout(SW.t); if(id) SW.t=setTimeout(function(){ swSet(null); },8000); }
+function swDelete(id){
+  if(Date.now()<lockUntil) return; swSet(null);
+  var r=commit(function(){ var o=S.orders.filter(function(x){ return x.id===id; })[0]; if(!o || o.status!=='pending' || o.deletedAt) return NO('Đơn không còn ở mục Đang lên đơn'); o.deletedAt=Date.now(); return OK('Đã xóa đơn'); });
+  renderSales(); toast(r.ok?'Đã xóa đơn · bấm nhầm thì chọn Hoàn tác ở trên':r.msg,r.ok?'':'err');
+}
+document.addEventListener('pointerdown',function(e){
+  if(e.button>0) return; var c=e.target.closest('#colL .card[data-id]'), id=c&&c.getAttribute('data-id');
+  if(SW.id && !e.target.closest('.btn-del')){ var was=SW.id; if(id!==was){ swSet(null); } }
+  if(!c || e.target.closest('button') || !c.querySelector('.btn-del')) return;
+  SW.drag={id:id,x:e.clientX,y:e.clientY,w0:SW.id===id?SW.W:0,on:false,pid:e.pointerId};
+});
+document.addEventListener('pointermove',function(e){
+  var d=SW.drag; if(!d || e.pointerId!==d.pid) return; var dx=e.clientX-d.x, dy=e.clientY-d.y;
+  if(!d.on){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ SW.drag=null; return; } if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.3) return; d.on=true; }
+  var b=swEl(d.id); if(!b) return; d.w=Math.max(0,Math.min(SW.W+18,d.w0+dx)); b.classList.add('drag'); b.style.width=d.w+'px';
+});
+function swEnd(e){ var d=SW.drag; if(!d || e.pointerId!==d.pid) return; SW.drag=null; if(!d.on) return; SW.eat=Date.now();
+  var b=swEl(d.id), open=e.type==='pointercancel'?d.w0>0:(d.w0?d.w>SW.W*.6:d.w>SW.W*.4); swSet(open?d.id:null); if(b){ b.classList.remove('drag'); b.style.width=open?SW.W+'px':'0px'; } }
+document.addEventListener('pointerup',swEnd); document.addEventListener('pointercancel',swEnd);
 function cardHTML(o){
   var isNew=!seenCards[o.id+o.status]; seenCards[o.id+o.status]=1;
   if(o.group) return groupHTML(o,isNew);
   if(o.status==='served') return servedHTML(o,isNew);
   if(o.addon){ var par=S.orders.filter(function(x){return x.id===o.parentId;})[0]; if(par) o.takeaway=par.takeaway; }
   var bd=(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+(o.addon?'<span class="bdg ad">GỌI THÊM</span>':'');
-  return '<div class="card '+(o.takeaway?'tk':'di')+(o.addon?' addon':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+
+  return '<div class="card '+(o.takeaway?'tk':'di')+(o.addon?' addon':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+delBtn(o)+
     '<div class="cbody">'+(bd?'<div class="bdgs">'+bd+'</div>':'')+o.lines.map(lineHTML).join('')+(o.table||!expanded[o.id]?'<div class="prow">'+(expanded[o.id]?'':'<span class="ptag">'+money(orderTotal(o))+'</span>')+(o.table?'<span class="tbl">BÀN '+o.table+'</span>':'')+'</div>':'')+(expanded[o.id]?detailHTML(o):(o.miss&&o.miss.length?saidHTML(o):''))+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'" title="Giữ để nói lệnh sửa, thả tay ra là xong">Sửa</button>'+
     '<button class="btn-ok" data-ok="'+o.id+'" title="'+(o.status==='pending'?'Đã làm xong':'Khách đã thanh toán')+'">Xong</button></div>';
@@ -2622,7 +2655,8 @@ function goAdmin(){
 
 document.addEventListener('click',function(e){
   var t=e.target, a=t.closest('[data-act]'), act=a&&a.getAttribute('data-act');
-  var cb=t.closest('#sales .card[data-id] .cbody'); if(cb && !t.closest('button')){ toggleExpand(cb.parentNode.getAttribute('data-id')); return; }
+  var sd=t.closest('[data-swdel]'); if(sd){ swDelete(sd.getAttribute('data-swdel')); return; }
+  var cb=t.closest('#sales .card[data-id] .cbody'); if(cb && !t.closest('button')){ if(Date.now()-SW.eat<250) return; if(SW.id===cb.parentNode.getAttribute('data-id')){ var sb=swEl(SW.id); if(sb) sb.style.width='0px'; swSet(null); return; } toggleExpand(cb.parentNode.getAttribute('data-id')); return; }
   if(t.closest('[data-ok]')){ if(Date.now()<lockUntil) return; var okid=t.closest('[data-ok]').getAttribute('data-ok'), og=S.orders.filter(function(x){return x.id===okid;})[0];
     if(og && og.group && og.status==='pending'){ modal('<h3>Đã phục vụ đoàn xong?</h3><p style="margin-top:0">'+esc(og.lines.map(lineText).join(', '))+'</p><div class="row"><button class="btn" data-close>Chưa</button><button class="btn" id="gDone" style="background:#7c3aed;color:#fff">OK, đã xong</button></div>',function(bg,close){ bg.querySelector('#gDone').addEventListener('click',function(){ close(); markOk(okid); }); }); return; }
     markOk(okid); return; }
@@ -2712,7 +2746,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 18:45 · Bắp Bờm';
+var APP_VER='24/12 19:00 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
@@ -2720,7 +2754,7 @@ if(FB.on) FB.boot(); else afterReady();
 var UPD={ver:null,last:0,at:Date.now(),busy:false,K:'bapbom_upd'};
 ['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e,function(){ UPD.last=Date.now(); },{passive:true,capture:true}); });
 function updIdle(){
-  if($('#modalRoot').children.length || hold || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
+  if($('#modalRoot').children.length || hold || SW.id || SW.drag || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
   if(!$('#sales').classList.contains('on') && UPD.last) return false;   // đang ở Quản trị / đăng nhập thì để yên
   var f=document.activeElement; if(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.value) return false;
   return !UPD.last || Date.now()-UPD.last>20000;

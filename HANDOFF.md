@@ -13,6 +13,7 @@
 > - Thẻ "Đang lên đơn" (cả thẻ đoàn) hiện tổng tiền `.ptag` trong `.prow`; chạm thẻ mở chi tiết giá từng món, tự đóng sau 10 giây. Test: `dev-tests/gia-tren-the.test.js`.
 > - Tự cập nhật (`UPD`): so `APP_VER` với bản trên trang chính, tải lại khi máy rảnh. **Mỗi lần push phải đổi `APP_VER`**. Test: `dev-tests/tu-cap-nhat.test.js`.
 > - Đơn chỉ thành ĐOÀN khi câu có chữ "đoàn". Trên 10 bát không có chữ đoàn: hỏi lại, đồng ý thì là đơn thường. "24 bún/bánh đa + món" = 2.
+> - "công/cong/hông…" = "không"; "cộng" + đồ miễn phí = "không". Vuốt thẻ Đang lên đơn sang phải (`SW`) → XÓA, vào thùng rác 30 ngày, Hoàn tác được. Test: `dev-tests/vuot-xoa.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
