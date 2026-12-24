@@ -1312,10 +1312,10 @@ function fixZero(s){
   return w.join(' ');
 }
 function fixNear(s){
-  // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping
-  s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|nòng|dạ|da|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
+  // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping. Quán không có cá lóc: "cá lóc/lọc/lốc" là nghe nhầm của cá lòng
+  s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|lông|lỏng|lóng|nòng|nóng|lóc|lọc|lốc|lộc|loc|nóc|nọc|lòn|lùng|lung|dạ|da|dà|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
   // "cá không" (hay nghe thành "cá khô") = cá rô; trừ khi "không" đi với ghi chú: "cá không hành", "cá không lấy rau"
-  s=(' '+s+' ').replace(/ cá (không|khô|kho|khộ|khổ|khống)(?= )(?=( \S+)?( \S+)?)/g,function(m,k,a,b){
+  s=(' '+s+' ').replace(/ cá (không|khô|kho|khộ|khổ|khống|khóc|khung|khong|hông)(?= )(?=( \S+)?( \S+)?)/g,function(m,k,a,b){
     if(k==='không' && a){ var w1=a.trim(), w2=w1+(b||''); if(/^(lấy|cho|ăn|có|bỏ|cần)$/.test(w1)) return m;
       if([w1,w2].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP'&&!+(topById(z.ref)||{}).price; }) && !(VOC.P[x]||[]).some(function(z){ return z.type==='DISH'||z.type==='DRINK'; }); })) return m; }
     return ' cá rô'; }).trim();
@@ -2619,7 +2619,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 17:35 · Bắp Bờm';
+var APP_VER='24/12 17:40 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
