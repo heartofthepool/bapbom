@@ -594,7 +594,14 @@ function defaults(){
 
 /* ---------------- cấu hình Firebase ----------------
    Dán đoạn firebaseConfig của project vào đây. Để null = chạy một mình trên máy (không đồng bộ). */
-var FIREBASE_CONFIG = window.FIREBASE_CONFIG || null; // TODO: dán cấu hình Firebase RIÊNG của bapbom (không dùng chung với quán khác)
+var FIREBASE_CONFIG = window.FIREBASE_CONFIG || (window.FIREBASE_CONFIG===null ? null : {
+  apiKey: "AIzaSyCIVNZTcF-JnF6hgLniNyjTi1m9xe7F6uA",
+  authDomain: "bapbom.firebaseapp.com",
+  projectId: "bapbom",
+  storageBucket: "bapbom.firebasestorage.app",
+  messagingSenderId: "60859092083",
+  appId: "1:60859092083:web:89bf26dde28cf6572bae06"
+});
 /* Trang xem trước trên claude.ai không gọi được Firebase → chạy một mình */
 if(/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname) && !window.FIREBASE_CONFIG) FIREBASE_CONFIG=null;
 
@@ -1337,9 +1344,9 @@ function wmatch(w,x){ if(w===x) return true; if(w==='oi') return OI_LIKE.indexOf
 /* thêm câu gọi "chị nghĩa ơi" vào dữ liệu cũ (chỉ thêm 1 lần; nếu chủ quán xoá trong Cài đặt thì thôi) */
 /* thêm món mới vào menu đang dùng (1 lần; chủ quán xoá trong Menu thì thôi) */
 function ensureMenu(){
-  if(!S.settings.bbTop){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
+  if((S.menu.toppings||[]).some(function(t){ return t.id==='chadai'||t.id==='cha'; })){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
     var fr=(S.menu.toppings||[]).filter(function(t){ return !+t.price || t.id==='tbun' || t.id==='tbanhda'; });
-    S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); S.settings.bbTop=true; }
+    S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); }
   if(S.settings.tcAdded) return;
   if(!S.menu.bowls.some(function(b){return b.id==='thapcam';})){ var ci=S.menu.bowls.map(function(b){return b.id;}).indexOf('custom'); var tc=clone(DEFAULT_MENU.bowls.filter(function(b){return b.id==='thapcam';})[0]); S.menu.bowls.splice(ci<0?S.menu.bowls.length:ci,0,tc); }
   S.settings.tcAdded=true;
@@ -2571,7 +2578,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='24/12 16:35 · Bắp Bờm';
+var APP_VER='24/12 16:50 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
