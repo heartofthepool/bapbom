@@ -19,6 +19,7 @@
 > - Loa đọc đơn mới (`SPK`, nút `#spkBtn`, chỉ iPad/máy tính): giọng vi-VN có sẵn của máy, bật/tắt từng máy (`bapbom_loa`), đang đọc thì ngừng nghe rảnh tay, đơn đổi món đọc "Sửa đơn". iOS cần một lần chạm sau khi mở app. Test: `dev-tests/loa.test.js` (giọng giả lập).
 > - Chống đơn đôi: `DONE` (trình duyệt gửi lại nguyên câu), `createOrder` bỏ đơn nghe rảnh tay y hệt trong 10 giây, `dropTwins` khi hai máy cùng nghe. Từ gọi: `WAKE_RE`, "bắp/bờm + số" không cần "ơi", gọi rồi ngừng thì chờ 8 giây (`ARM`). `fixBun`: "ai cũng" = hai bún. Test: `dev-tests/don-doi.test.js`.
 > - `fixCay`: "bún cá cay/chay" = cá rô, "cay" không phải topping (chỉ giữ không/ít/nhiều cay).
+> - Loa đọc bằng đoạn thu sẵn `loa.bin` (940 cụm, `PK`), trễ ~0,25 giây, đã nén + tăng âm. Món/topping mới thêm vào menu chưa có đoạn thu → cả đơn đó đọc bằng giọng của máy; thu lại: `dev-tests/loa-cum-tu.js` + `lam-loa.py`, rồi tăng `?v=` trong `PK.URL`. Test: `loa-thu-san.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
