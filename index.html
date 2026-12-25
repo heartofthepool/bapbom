@@ -2924,7 +2924,8 @@ function ccRender(){
   var w=$('#ccGridWrap'), x=w?w.scrollLeft:null, y=w?w.scrollTop:0, B=$('#ccBody'), by=CC.shown===CC.tab?B.scrollTop:0; CC.shown=CC.tab; B.classList.toggle('grid',CC.tab==='grid');
   if(CC.payDraw) CC.payDraw();
   $('#ccBody').innerHTML=CC.tab==='grid'?ccGrid():CC.tab==='stat'?ccStat():CC.tab==='slip'?ccSlips():ccPeople(); if(CC.tab==='grid'&&CC.hv) ccHover(CC.hv[0],CC.hv[1]);
-  w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t){ w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; } } else if(x!==null) w.scrollLeft=x; w.scrollTop=y; } else B.scrollTop=by;
+  w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t) w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; }   // tháng cũ không có cột hôm nay: vẫn phải tắt first, không thì mỗi lần bấm lại nhảy về ngày 1
+    else if(x!==null) w.scrollLeft=x; w.scrollTop=y; } else B.scrollTop=by;
 }
 function ccEmpty(){ return '<div class="ccempty"><b>'+(ccCloud()&&!CC.got?'Đang tải…':'Chưa có nhân viên')+'</b>'+(ccCloud()&&!CC.got?'':'<p>Thêm tên, giờ vào ca, giờ ra ca và lương theo giờ của từng bạn, rồi chấm công ở đây.</p><button class="btn ok" data-cc="add">+ Thêm nhân viên</button>')+'</div>'; }
 function ccShift1(k){ return {s:'sáng',c:'chiều',n:'cả ngày',bv:''}[ccCaOf(k)]; }   // ô chấm luôn ghi rõ ca để đối chiếu
@@ -3639,7 +3640,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 21:20 · Bắp Bờm';
+var APP_VER='25/12 21:30 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
