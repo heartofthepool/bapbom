@@ -41,6 +41,7 @@
 > - **Phạt** (25/12 22:40): tick nhỏ trong hộp chấm công, `cc-YYYY-MM.f.{id}.dNN={t}` (`CC.fn`), KHÔNG trừ tiền; in ở chân phiếu với ô trống “Mức trừ”, quá 4 dòng thì sang tờ sau (`ccFinePage`). Phiếu lương (xem và in) + bảng lương in KHÔNG ghi chữ “Bảo vệ” (chủ quán yêu cầu). Test `phat.test.js`.
 > - **Khóa theo loại máy** (25/12 23:00, `LK`, `devKind`): laptop tự đăng xuất Quản trị/Chấm công sau 5 phút không dùng, khi máy ngủ (đồng hồ 1s bị hụt >20s) hoặc đóng tab; iPad không có đường vào Quản trị/Chấm công, không có nút ⌂; điện thoại lên đơn không mật khẩu, mỗi lần vào Quản trị/Chấm công đều hỏi. `authIn` = phiên đăng nhập (vào màn), `authFresh` = vừa gõ mật khẩu (thao tác nguy hiểm). Test `khoa-may.test.js`; test nào nhảy ngày giờ thì đặt `LK.MAX=LK.GAP=1e15`.
 > - **In trên Safari máy Mac** (`CC_SAF`, 25/12 23:20): không gọi `window.print` của trang chính (chậm, nghi do Safari chờ kết nối đồng bộ), mà in từ iframe `.prf` chứa ảnh trang đã xoay cho khổ dọc (`ccPrintFrame`, `ccTurn`); có nút Tải PDF dự phòng. Chưa thử trên Safari thật. Test `in-mac.test.js`.
+> - Form nhân viên có tick **Trách nhiệm** (`trk`): bỏ tick = `am[tháng này].tr=0`, phiếu ẩn hẳn dòng này (`z.al.tr.none`). Test `trach-nhiem.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
