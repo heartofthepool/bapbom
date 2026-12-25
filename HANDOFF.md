@@ -38,6 +38,7 @@
 > - Ô chấm luôn ghi ca (`ccShift1`). Form nhân viên có tick `rs` đổi hàng loạt ngày đang chấm ca khác; `ccSpan` chia lại ca kéo dài (chiều 5h30–21h → cả ngày) để không cộng buổi sáng hai lần. Test `ca-lam.test.js`.
 > - **Quán nghỉ đặt tay** (25/12 21:20, chủ quán xin lại): `cc-YYYY-MM.q.{cơSở}.dNN` = n/s/c, đặt trong hộp bấm giữ (`ccQBox`), áp dụng cả cột (đang lọc cơ sở nào thì chỉ cơ sở đó). Mọi phép tính đọc công qua `ccMark` (đã trừ quán nghỉ), KHÔNG đọc thẳng `CC.marks`; `ccFree` = không tính vắng. Màu ô: xanh đủ, đỏ muộn ngày thường, cam muộn trong ngày quán nghỉ 1 ca (chủ quán chốt), vàng quán nghỉ 1 ca, xám quán nghỉ; về sớm = xanh viền vàng. Test `quan-nghi.test.js`.
 > - **Lương thử việc** (25/12 22:15): `CC_TV` 25.000đ/giờ, 7 ngày CÔNG đầu từ `staff.start` (không khai ngày thì không có), riêng từng người `staff.tv={r,n}`, n=0 = tắt. Áp lúc tính trong `ccMark` (k.tv, k.r), KHÔNG ghi vào ô; ô gốc đọc bằng `ccMark0`. Chỉ xét `CC_TVW`=30 ngày lịch từ ngày vào làm. Bảo vệ không áp dụng. Test `thu-viec.test.js`.
+> - **Phạt** (25/12 22:40): tick nhỏ trong hộp chấm công, `cc-YYYY-MM.f.{id}.dNN={t}` (`CC.fn`), KHÔNG trừ tiền; in ở chân phiếu với ô trống “Mức trừ”, quá 4 dòng thì sang tờ sau (`ccFinePage`). Phiếu lương (xem và in) + bảng lương in KHÔNG ghi chữ “Bảo vệ” (chủ quán yêu cầu). Test `phat.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
