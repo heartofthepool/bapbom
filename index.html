@@ -501,7 +501,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccs dl{display:grid;gap:8px;margin:0;padding:12px 14px;border-radius:14px;background:#18202a}.ccs dt{font-size:12px;color:var(--mut)}.ccs dd{margin:2px 0 0;font-weight:800;font-size:15px;white-space:nowrap}.ccs small{font-size:12px;color:var(--mut)}.ccs .warn dd,.ccd .w{color:#ffb84d}
 .ccd{padding:0 16px 18px}.ccd h4{margin:18px 0 4px}.ccd small{display:block;font-size:12px}
 .late,.late small,.ccs .lated dd,.ccs .lated small,#cham table.t small.late,#cham table.t .late small{color:#ff6b6b}.late{font-weight:700}.ccr .late{color:#c81e1e}
-.ccc.lt{background:#3a1a1e;border-color:#ff6b6b;color:#ff7b7b}.cchint u.lt{background:#3a1a1e;color:#ff7b7b;box-shadow:inset 0 0 0 1px #ff6b6b}.ccc.q1{background:#f7d84a;border-color:#f7d84a;color:#2b2300}.ccc.q1 u,.ccc.q1 i:not(.sh){color:#5a4500}.ccc.q0,.ccc.q0:disabled{background:rgba(247,216,74,.2);border-color:#c9ad35;color:#f7d84a;opacity:1}.ccc.q0.vg::after{color:#f7d84a}.ccc.qn,.ccc.qn:disabled{background:#596374;border-color:#596374;color:#e8edf5;opacity:1}.ccc.qn em{font-size:11.5px;line-height:1.2}.ccg thead th.shut{background:#454e5d}.cchint u.q1{background:#f7d84a;color:#2b2300}.cchint u.qn{background:#596374}
+.ccc.lt{background:#3a1a1e;border-color:#ff6b6b;color:#ff7b7b}.cchint u.lt{background:#3a1a1e;color:#ff7b7b;box-shadow:inset 0 0 0 1px #ff6b6b}.ccc.ql{background:#f0801f;border-color:#f0801f;color:#231200}.ccc.ql u{color:#231200}.cchint u.ql{background:#f0801f;color:#231200}.ccc.q1{background:#f7d84a;border-color:#f7d84a;color:#2b2300}.ccc.q1 u,.ccc.q1 i:not(.sh){color:#5a4500}.ccc.q0,.ccc.q0:disabled{background:rgba(247,216,74,.2);border-color:#c9ad35;color:#f7d84a;opacity:1}.ccc.q0.vg::after{color:#f7d84a}.ccc.qn,.ccc.qn:disabled{background:#596374;border-color:#596374;color:#e8edf5;opacity:1}.ccc.qn em{font-size:11.5px;line-height:1.2}.ccg thead th.shut{background:#454e5d}.cchint u.q1{background:#f7d84a;color:#2b2300}.cchint u.qn{background:#596374}
 .ccg .nm button{display:block;width:100%;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left}.ccg .nm i{display:block;line-height:1.35}
 
 #cham table.t tr.cur td{background:#232d3a}#cham table.t small{color:var(--mut)}
@@ -2945,9 +2945,10 @@ function ccGrid(){
     h+='<tr><th class="nm" scope="row"><div class="ccnm">'+ccAva(s,'sm')+'<button data-cc-edit="'+s.id+'" aria-label="Sửa ca và lương của '+esc(s.name)+'"><b>'+esc(s.name)+'</b><i>'+z.days+' công'+(ccBV(s,m)?' · vắng '+ccAbs(m,s).n:' · '+ccDur(z.work))+'</i></button></div></th>'+D.map(function(q){ var k=ccMark(m,s,q.d), qn=ccQ(s.br,m,q.d), c=k&&ccCalc(k,s), cls='', tx='', al='chưa chấm', wy=!k&&qn!=='n'&&ccWhy(m,s.id,q.d); if(!k&&!ccFree(m,s,q.d)&&!q.fut&&!q.today&&!(s.start&&q.ds<s.start)&&!(s.off&&s.offAt&&q.ds>s.offAt)){ cls='vg'; al='vắng mặt'; }
       if(wy){ cls='off'; tx='<em>nghỉ</em><i>'+esc(ccWhyShort(wy))+'</i>'; al='nghỉ, '+(wy.t||'')+' '+(wy.n||''); }
       if(k){ var full=ccFull(k); cls=c.late?'lt':c.early?'part':'full'; var sh=ccShift1(k), nt=full?'':c.late?'muộn':c.early?'về sớm':c.work>c.std?'+'+ccDur(c.work-c.std):''; tx='<em>'+(full?'✓':c.lateAt||c.earlyAt||'✓')+'</em>'+(nt?'<i>'+nt+'</i>':'')+(sh?'<i class="sh">'+sh+'</i>':''); if(nt&&k.tg) cls+=' x4'; al=full?'đủ công '+CC_CA[ccCaOf(k)].toLowerCase():k.a+' đến '+k.b; if(k.tg){ tx+='<u>+'+ccK(k.tg)+'</u>'; al+=', thưởng '+money(k.tg); } }
-      if(qn==='n'){ cls='qn'; tx='<em>quán</em><em>nghỉ</em>'; al='quán nghỉ cả ngày'; } else if(qn){ if(!k&&!wy&&cls!=='vg'){ tx='<i>nghỉ</i><i>'+(qn==='s'?'sáng':'chiều')+'</i>'; } al+=', quán '+CC_QN[qn].toLowerCase(); if(cls.split(' ')[0]!=='lt') cls=(k?'q1 ':'q0 ')+cls; }
+      if(qn==='n'){ cls='qn'; tx='<em>quán</em><em>nghỉ</em>'; al='quán nghỉ cả ngày'; } else if(qn){ if(!k&&!wy&&cls!=='vg'){ tx='<i>nghỉ</i><i>'+(qn==='s'?'sáng':'chiều')+'</i>'; } al+=', quán '+CC_QN[qn].toLowerCase(); cls=(cls.split(' ')[0]==='lt'?'ql ':k?'q1 ':'q0 ')+cls; }   // ngày quán nghỉ 1 ca: đủ ca vàng, muộn cam (ngày thường muộn đỏ)
+     
       return '<td class="'+(q.today?'today':'')+(q.wd===0?' sun':'')+'"><button class="ccc '+cls+'" data-d="'+q.d+'" data-cc-cell="'+s.id+'|'+q.d+'"'+(q.fut?' disabled':'')+' aria-label="'+esc(s.name)+' ngày '+q.d+': '+al+'">'+tx+'</button></td>'; }).join('')+'</tr>'; });
-  return h+'</tbody></table><div class="cchint"><span><u class="full">✓</u>Đủ công</span><span><u class="lt">6:15</u>Đi muộn</span><span><u class="q1">✓</u>Quán nghỉ 1 ca</span><span><u class="qn">nghỉ</u>Quán nghỉ</span><span><u class="vgk">vắng</u>Không chấm</span><span class="w"><b>Bấm</b> để chấm hoặc bỏ chấm. <b>Bấm giữ</b> để sửa giờ, ghi lý do, thưởng, đặt quán nghỉ.</span></div></div>';
+  return h+'</tbody></table><div class="cchint"><span><u class="full">✓</u>Đủ công</span><span><u class="lt">6:15</u>Đi muộn</span><span><u class="q1">✓</u><u class="ql">muộn</u>Quán nghỉ 1 ca</span><span><u class="qn">nghỉ</u>Quán nghỉ</span><span><u class="vgk">vắng</u>Không chấm</span><span class="w"><b>Bấm</b> để chấm hoặc bỏ chấm. <b>Bấm giữ</b> để sửa giờ, ghi lý do, thưởng, đặt quán nghỉ.</span></div></div>';
 }
 function ccOffList(m,s){ var W=(CC.why[m]||{})[s.id]||{}, K=Object.keys(W).sort(); return '<h4>Ngày nghỉ có ghi lý do</h4>'+(K.length?'<table class="t">'+K.map(function(k){ return '<tr><td>'+(+k.slice(1))+'/'+(+m.slice(5))+'</td><td>'+esc([W[k].t,W[k].n].filter(Boolean).join(': ')||'Nghỉ')+'</td></tr>'; }).join('')+'</table>':'<p>Không có.</p>'); }
 function ccStat(){ // CHỈ số liệu chung cả tháng; từng người nằm ở tab Phiếu lương
@@ -3640,7 +3641,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 21:40 · Bắp Bờm';
+var APP_VER='25/12 21:50 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
