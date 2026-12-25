@@ -447,7 +447,7 @@ table.ov tr.sub td:first-child{padding-left:28px;color:#b8c0cc}
 .spk{display:inline-flex;align-items:center;gap:7px;flex:none;border:0;border-radius:99px;padding:8px 14px 8px 11px;background:var(--panel2);color:#9aa6b8;font-family:inherit;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer}
 .spk .w{display:none}.spk.on{background:#1f7a4a;color:#fff}.spk.on .w{display:inline}.spk.on .x,.spk.wait .x{display:none}
 .spk.wait{background:#f0a63a;color:#1b1205}.spk.wait .w{display:inline}.spk.talk{background:#2f8f5b;box-shadow:0 0 0 3px rgba(80,200,130,.35)}
-body.phone .spk{display:none}
+body.phone .spk{display:none}body.tablet [data-act=salesHome]{display:none}
 @media (max-width:1180px){body:not(.phone) #sales .top .micchip{max-width:34vw}}
 @media (max-width:900px){body:not(.phone) .spk:not(.wait) #spkTxt{display:none}body:not(.phone) .spk:not(.wait){padding:8px 11px}body:not(.phone) #sales .top .micchip{max-width:26vw}}
 body:not(.phone) #sales .top{flex-wrap:nowrap}
@@ -582,7 +582,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 <!-- ============ SALES ============ -->
 <div id="sales" class="screen">
   <header class="top">
-    <button class="hbtn" data-act="salesHome" title="Về màn hình chính (cần mật khẩu)">⌂</button>
+    <button class="hbtn" data-act="salesHome" title="Về màn hình chính">⌂</button>
     <button class="brand salesaddr" data-act="pickSalesBranch" title="Đổi cơ sở"><span class="pin">📍</span><span id="salesBr"></span><span class="car">▾</span></button>
     <div id="micchip" class="micchip" data-act="toggleMic"><i class="dot"></i><span id="micText">Mic tắt</span></div>
     <button id="spkBtn" class="spk" data-act="spk" aria-pressed="false" title="Đọc to đơn mới"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="spkTxt">Loa tắt</span></button>
@@ -996,7 +996,7 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 window.addEventListener('pagehide',function(){ if(V.wantWake) V.wake(false); if(V.closeMic) V.closeMic(); });
-function markPhone(){ document.body.classList.toggle('phone',isPhone()); }
+function markPhone(){ document.body.classList.toggle('phone',isPhone()); document.body.classList.toggle('tablet',devKind()==='tablet'); }
 window.addEventListener('resize',markPhone);
 /* ---------------- LOA: đọc to đơn mới (iPad) ----------------
    Giọng đọc có sẵn trong máy (speechSynthesis, vi-VN), không tốn tiền. Bật/tắt riêng từng máy.
@@ -2463,8 +2463,8 @@ function modal(html,mount){
   var f=bg.querySelector('input,textarea'); if(f && f.type!=='time' && !f.hasAttribute('data-nofocus')) setTimeout(function(){ f.focus(); },50);
   return close;
 }
-function askPassword(title,desc,onOK,btnLabel,btnCls){
-  if(authFresh()){ onOK(); return; }
+function askPassword(title,desc,onOK,btnLabel,btnCls,entry){ // entry: vào Quản trị/Chấm công, theo phiên đăng nhập (authIn) chứ không theo giờ gõ mật khẩu
+  if(entry?authIn():authFresh()){ onOK(); return; }
   modal('<h3>'+esc(title)+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'<form><input class="inp" type="password" placeholder="Mật khẩu Quản trị" autocomplete="current-password"><div class="row"><button type="button" class="btn" data-close>Thôi</button><button class="btn '+(btnCls||'dan')+'">'+(btnLabel||'Xác nhận')+'</button></div></form>',function(bg,close){
     bg.querySelector('form').addEventListener('submit',function(e){ e.preventDefault(); var v=bg.querySelector('input').value; checkPw(v).then(function(ok){ if(ok){ close(); onOK(); } else { toast('Sai mật khẩu','err'); bg.querySelector('input').select(); } }); });
   });
@@ -2479,7 +2479,25 @@ function hashPw(p){
 function checkPw(p){ var ok0=!S.pw.hash ? Promise.resolve(p==='1234') : hashPw(p).then(function(h){ return h===S.pw.hash; }); return ok0.then(function(ok){ if(ok) markAuth(); return ok; }); }
 /* nhập đúng mật khẩu Quản trị 1 lần → 5 phút sau không phải nhập lại (trên máy này) */
 var AUTH_MS=5*60000;
-function markAuth(){ try{ localStorage.setItem('bapbom_auth',String(Date.now())); }catch(e){} window.__auth=Date.now(); }
+/* ---- Khóa Quản trị + Chấm công theo loại máy (25/12, chủ quán yêu cầu) ----
+   laptop: vào bằng mật khẩu; 5 phút không dùng, hoặc gập máy (JS bị dừng), hoặc đóng tab → tự khóa.
+   điện thoại: lên đơn không cần mật khẩu; mỗi lần vào Quản trị/Chấm công đều hỏi, thoát ra là khóa; bỏ không 5 phút cũng khóa.
+   iPad: chỉ có màn hình đơn, không có đường vào Quản trị/Chấm công. */
+function devKind(){ var u=navigator.userAgent, t=navigator.maxTouchPoints||0; if(Math.min(screen.width,screen.height)<600) return 'phone'; if(/iPad/.test(u)||(/Mac/.test(navigator.platform||'')&&t>1)||(/Android/.test(u)&&!/Mobile/.test(u))) return 'tablet'; return 'laptop'; }
+var LK={on:false,act:0,tick:Date.now(),MAX:5*60000,GAP:20000,K:'bapbom_in'};
+function lkSave(){ if(devKind()==='laptop') try{ LK.on?sessionStorage.setItem(LK.K,String(LK.act)):sessionStorage.removeItem(LK.K); }catch(e){} }   // giữ qua lần tự cập nhật, mất khi đóng tab
+function lkTouch(){ if(!LK.on) return; var n=Date.now(); lkCheck(); if(LK.on && n-LK.act>2000){ LK.act=n; lkSave(); } }
+function authIn(){ if(!LK.on) try{ var t=+sessionStorage.getItem(LK.K)||0; if(t&&devKind()==='laptop'){ LK.on=true; LK.act=t; } }catch(e){} lkCheck(); return LK.on; }
+function lkOut(){ LK.on=false; lkSave(); }
+function lkLock(why){ // khóa ngay: đóng mọi bảng đang mở, về màn hình chính
+  lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} var A=$('#admin').classList.contains('on'), C=$('#cham').classList.contains('on'); if(!A&&!C) return;
+  $('#modalRoot').innerHTML=''; var p=$('#prt'); if(p) p.remove(); if(C) ccStop(); $('#ccBody').innerHTML=''; renderStart(); show('start'); toast(why); }
+function lkCheck(){ var n=Date.now(), gap=n-LK.tick; LK.tick=n; if(!LK.on) return; if(devKind()==='laptop'&&gap>LK.GAP) lkLock('Máy vừa ngủ nên đã tự đăng xuất'); else if(n-LK.act>LK.MAX) lkLock('Lâu không dùng nên đã tự đăng xuất'); }
+function lkBusy(){ LK.tick=Date.now(); if(LK.on) LK.act=LK.tick; }   // hộp in của máy làm JS đứng lại: không phải máy ngủ
+setInterval(lkCheck,1000); ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(e){ document.addEventListener(e,lkTouch,{passive:true,capture:true}); });
+document.addEventListener('visibilitychange',lkCheck); window.addEventListener('focus',lkCheck); window.addEventListener('afterprint',lkBusy);
+function noAdmin(){ if(devKind()!=='tablet') return false; toast('iPad chỉ dùng để xem và lên đơn. Quản trị, Chấm công mở trên điện thoại hoặc laptop.','err'); return true; }
+function markAuth(){ LK.on=true; LK.act=LK.tick=Date.now(); lkSave(); try{ localStorage.setItem('bapbom_auth',String(Date.now())); }catch(e){} window.__auth=Date.now(); }
 function authFresh(){ var t=window.__auth||0; try{ t=Math.max(t,+localStorage.getItem('bapbom_auth')||0); }catch(e){} if(!t) return false; if(isPhone()) return ymd(t)===ymd(Date.now()); return Date.now()-t<AUTH_MS; } // điện thoại: 1 lần/ngày; iPad: 5 phút
 function setPw(p){ return hashPw(p).then(function(h){ S.pw={hash:h,mustChange:false}; DB.save(); }); }
 function changePwDialog(forced){
@@ -2927,9 +2945,9 @@ function ccPutStaff(id,s){
   ccRender();
 }
 /* ---- vào / ra ---- */
-function goCham(tab){ askPassword('Chấm công','Cần mật khẩu Quản trị vì có tiền lương.',function(){ if(V.wantWake) V.wake(false); CC.month=ccMonthOf(Date.now()); CC.tab=tab||'grid'; CC.from=tab?'admin':'start'; CC.first=true; CC.open=null; show('cham'); ccWatch(); if(CC.tab==='stat'||CC.tab==='slip') ccLoadAll(); ccRender(); if(S.pw.mustChange) changePwDialog(true); },'Vào','pri'); }
+function goCham(tab){ if(noAdmin()) return; askPassword('Chấm công','Cần mật khẩu Quản trị vì có tiền lương.',function(){ if(V.wantWake) V.wake(false); CC.month=ccMonthOf(Date.now()); CC.tab=tab||'grid'; CC.from=tab?'admin':'start'; CC.first=true; CC.open=null; show('cham'); ccWatch(); if(CC.tab==='stat'||CC.tab==='slip') ccLoadAll(); ccRender(); if(S.pw.mustChange) changePwDialog(true); },'Vào','pri',true); }
 setInterval(function(){ if($('#cham').classList.contains('on') && ccCloud() && !CC.un.staff) ccWatch(); },2000);   // vào lúc mất mạng: có mạng thì tải
-function ccLeave(){ ccStop(); if(CC.from==='admin'){ show('admin'); renderAdmin(); return; } renderStart(); show('start'); }
+function ccLeave(){ ccStop(); if(CC.from==='admin'){ show('admin'); renderAdmin(); return; } toStart(); }
 /* ---- vẽ ---- */
 var CC_WD=['CN','T2','T3','T4','T5','T6','T7'];
 function ccRender(){
@@ -3103,7 +3121,7 @@ function ccPreview(what){
   var box=document.createElement('div'); box.id='prt'; box.innerHTML='<div class="pbar"><button type="button" class="btn" data-pr="close">Đóng</button><span>Đang chuẩn bị…</span><button type="button" class="btn ok" data-pr="go" disabled>In</button></div><div class="pgs"></div>'; document.body.appendChild(box);
   var W=box.querySelector('.pgs'), out=null, plain=false, fname=(what==='all'?'Bảng lương':L.length===1?'Phiếu lương '+L[0].name:'Phiếu lương')+' '+m.split('-').reverse().join('-'); function fit(){ if(CC_IOS){ W.style.width=plain?'':'min(100% - 24px,297mm)'; if(!plain) return; } var k=Math.min(1,(box.clientWidth-24)/(297*96/25.4)); W.style.zoom=k; } window.addEventListener('resize',fit);
   function close(){ window.removeEventListener('resize',fit); box.remove(); if(out) out.urls.forEach(function(u){ URL.revokeObjectURL(u); }); }
-  function go(){ if(!out){ window.print(); return; } var f=new File([out.pdf],fname.normalize('NFC').replace(/[\\/:*?"<>|]/g,' ')+'.pdf',{type:'application/pdf'}), open=function(){ var u=URL.createObjectURL(out.pdf); out.urls.push(u); if(!window.open(u,'_blank')) location.href=u; };
+  function go(){ if(!out){ window.print(); lkBusy(); return; } var f=new File([out.pdf],fname.normalize('NFC').replace(/[\\/:*?"<>|]/g,' ')+'.pdf',{type:'application/pdf'}), open=function(){ var u=URL.createObjectURL(out.pdf); out.urls.push(u); if(!window.open(u,'_blank')) location.href=u; };
     if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(function(e){ if(e&&e.name!=='AbortError'&&e.name!=='InvalidStateError') open(); }); else open(); }
   box.addEventListener('click',function(e){ var b=e.target.closest('[data-pr]'); if(!b) return; if(b.getAttribute('data-pr')==='close') close(); else go(); });
   var imgs=what==='all'?Promise.resolve({}):Promise.all(L.map(function(s){ return !s.av?null:Promise.race([ccGetPhoto(s.id),new Promise(function(r){ setTimeout(r,4000); })]).catch(function(){}).then(function(j){ return j||s.av; }); })).then(function(A){ var o={}; A.forEach(function(a,i){ o[L[i].id]=a; }); return o; });
@@ -3519,9 +3537,9 @@ function exportCsv(){
 function show(id){ Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(s){ s.classList.toggle('on',s.id===id); }); }
 function rerender(){ renderSales(); renderAdmin(); }
 function renderStart(){
-  $('#startTiles').innerHTML=S.branches.map(function(b){ return '<button class="tile" data-gosales="'+b.id+'"><b>'+esc(b.name)+'</b><span>'+esc(b.address||'')+'</span><i>›</i></button>'; }).join('')+
+  $('#startTiles').innerHTML=S.branches.map(function(b){ return '<button class="tile" data-gosales="'+b.id+'"><b>'+esc(b.name)+'</b><span>'+esc(b.address||'')+'</span><i>›</i></button>'; }).join('')+(devKind()==='tablet'?'':
     '<button class="tile admin" data-act="goAdmin"><b>Quản Trị</b><span>Báo cáo, menu, cài đặt</span><i>›</i></button>'+
-    '<button class="tile admin" data-act="goCham"><b>Chấm công</b><span>Giờ làm, tiền công nhân viên</span><i>›</i></button>';
+    '<button class="tile admin" data-act="goCham"><b>Chấm công</b><span>Giờ làm, tiền công nhân viên</span><i>›</i></button>');
 }
 function enterSales(bid){
   S.deviceBranch=bid; S.settings.kiosk=bid; DB.save();
@@ -3567,12 +3585,11 @@ function todayReport(){
     bg.querySelector('#tdRev').addEventListener('click',function(){ var on=this.classList.contains('mask'); this.classList.toggle('mask',!on); this.textContent=on?money(ag.rev):'••••••'; });
   });
 }
-function leaveSales(){
-  askPassword('Thoát màn hình bán hàng?','Nhập mật khẩu Quản trị để về màn hình chính.',function(){ S.settings.kiosk=null; DB.save(); if(V.wantWake) V.wake(false); renderStart(); show('start'); },'Thoát','pri');
-}
+function toStart(){ if(devKind()==='phone') lkOut(); renderStart(); show('start'); }   // điện thoại: rời Quản trị/Chấm công là phải nhập lại mật khẩu
+function leaveSales(){ if(devKind()==='tablet') return; S.settings.kiosk=null; DB.save(); if(V.wantWake) V.wake(false); toStart(); }   // iPad ở quán đứng yên ở màn hình đơn
 function enterAdmin(){ if(V.wantWake) V.wake(false); show('admin'); admTab='overview'; renderAdmin(); FB.loadHistory(renderAdmin); if(S.pw.mustChange) changePwDialog(true); }
 function goAdmin(){
-  if(authFresh()){ enterAdmin(); return; }
+  if(noAdmin()) return; if(authIn()){ enterAdmin(); return; }
   modal('<h3>Đăng nhập Quản trị</h3><form><input class="inp" type="password" placeholder="Mật khẩu" autocomplete="current-password">'+(S.pw.hash?'':'<div class="hint" style="margin-top:6px">Mật khẩu mặc định của bản demo: <b>1234</b></div>')+'<div class="row"><button type="button" class="btn" data-close>Thôi</button><button class="btn pri">Vào</button></div></form>',function(bg,close){
     bg.querySelector('form').addEventListener('submit',function(e){ e.preventDefault(); checkPw(bg.querySelector('input').value).then(function(ok){ if(!ok){ toast('Sai mật khẩu','err'); return; } close(); enterAdmin(); }); });
   });
@@ -3606,7 +3623,7 @@ document.addEventListener('click',function(e){
   switch(act){
     case 'goAdmin': goAdmin(); break;
     case 'goCham': goCham(a.getAttribute('data-cham')); break;
-    case 'home': renderStart(); show('start'); break;
+    case 'home': toStart(); break;
     case 'salesHome': leaveSales(); break;
     case 'pickSalesBranch': pickSalesBranch(); break;
     case 'hidden': hiddenDialog(); break;
@@ -3615,7 +3632,7 @@ document.addEventListener('click',function(e){
     case 'sxDel': FB.saveSx('').then(function(ok){ try{ localStorage.removeItem(SX_KEYN); }catch(x){} toast(ok||!FB.on?'Đã xóa khóa Soniox':'Mới xóa trên máy này — chưa kết nối dữ liệu quán'); applyEngine(); renderAdmin(); },function(){ toast('Chưa xóa được — kiểm tra mạng rồi thử lại','err'); }); break;
     case 'vkSkip': vkProgress(false); V.wantWake=false; micUI(); toast('Đã bỏ qua. Vẫn bán được bằng tay; vào Quản trị → Cài đặt để đổi bộ nhận diện.'); break;
 
-    case 'logout': renderStart(); show('start'); break;
+    case 'logout': lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} toStart(); break;
     case 'branchPick': branchPicker(); break;
     case 'addBranch': S.branches.push({id:uid(),name:'Cơ sở '+(S.branches.length+1),address:''}); DB.save(); renderAdmin(); break;
     case 'toggleMic': if(chipBusy){ clearTimeout(chipT); chipBusy=false; micUI(); break; } if(!V.ok){ toast('Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc gõ lệnh.'); break; } ac(); V.wake(!V.wantWake); break;
@@ -3674,8 +3691,8 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 22:40 · Bắp Bờm';
-$('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
+var APP_VER='25/12 23:00 · Bắp Bờm';
+$('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
 /* Tự cập nhật: 5 phút một lần và mỗi khi mở lại app, so phiên bản với trang chính; có bản mới thì tải lại lúc máy đang rảnh. */

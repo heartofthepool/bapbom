@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const assert=require('assert');
 (async()=>{ const b=await chromium.launch(), errs=[]; const c=await b.newContext({viewport:{width:1024,height:900},hasTouch:true,locale:'vi-VN',timezoneId:'Asia/Ho_Chi_Minh'}), p=await c.newPage(); p.on('pageerror',e=>{ errs.push(e.message); console.log('LỖI',e.message); });
  await p.clock.setFixedTime(new Date('2026-12-25T16:00:00+07:00')); await p.addInitScript(()=>{ window.FIREBASE_CONFIG=null; }); await p.goto('file://'+require('path').resolve(__dirname,'../index.html')); await p.waitForTimeout(300);
- await p.evaluate(()=>{ S.pw.mustChange=false; markAuth(); const t={v:2,s:{a:'05:00',b:'13:00'},c:{a:'16:00',b:'21:00'}}, mk=(n,o)=>Object.assign({name:n,br:'cs1',ca:'s',t,ss:'05:00',se:'13:00',rate:25000,ord:1},o);
+ await p.evaluate(()=>{ S.pw.mustChange=false; LK.MAX=LK.GAP=1e15; markAuth(); const t={v:2,s:{a:'05:00',b:'13:00'},c:{a:'16:00',b:'21:00'}}, mk=(n,o)=>Object.assign({name:n,br:'cs1',ca:'s',t,ss:'05:00',se:'13:00',rate:25000,ord:1},o);
   CC.staff={lan:mk('Lan',{start:'2024-05-10'}),minh:mk('Minh',{ord:2,start:'2026-01-05'}),huong:mk('Hương',{ord:3}),tu:mk('Tú',{ord:4,start:'2025-12-26'}),moi:mk('Mới',{ord:5,start:'2026-12-10'})}; const D=(id,skip,from=1)=>{ const o={}; for(let d=from;d<=24;d++) if(!skip.includes(d)) o['d'+pad(d)]=ccNew(CC.staff[id]); return o; };
   CC.marks={'2026-11':{lan:{d30:ccNew(CC.staff.lan)},huong:{d30:ccNew(CC.staff.huong)}},'2026-12':{lan:D('lan',[]),minh:D('minh',[3,4,5]),huong:D('huong',[3,4]),tu:D('tu',[3,4,5,6,7]),moi:D('moi',[],10)}}; ccLocalSave(); goCham('slip'); });
  const A=(id,m='2026-12')=>p.evaluate(([id,m])=>{ const s=CC.staff[id]; s.id=id; const a=ccAllow(m,s); return [a.abs,a.cc.v,a.tn.v,a.tr.v].join(' '); },[id,m]);
