@@ -457,6 +457,15 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .micchip .dot{flex:none}
 /* ---- chấm công ---- */
 .tile.admin{padding:15px 22px}
+button.logo-card{border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button.logo-card:active{transform:scale(.97)}
+#qrs{background:#fff;color:#1b1f27;overflow:auto}.qrtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}.qrtop .btn{white-space:nowrap}
+.qrseg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#efece4}.qrseg:empty{display:none}.qrseg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:800;color:#5d6470}.qrseg button.on{background:var(--org);color:#2a1a05}
+.qrmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:6px 14px 26px;text-align:center}.qrmid h2{margin:0;font-size:clamp(24px,4.4vmin,40px)}.qrmid p{margin:0;max-width:520px;font-size:17px;line-height:1.45;color:#4a515d}.qrbig{width:min(94vw,calc(100dvh - 250px),900px);min-width:250px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#6b7280}@supports not (height:100dvh){.qrbig{width:min(94vw,66vh)}}.qrbig svg{display:block;width:100%;height:100%}
+.opbox{width:min(400px,100%);margin:auto}.opbox img{display:block;width:150px;height:150px;margin:0 auto 20px;padding:8px;border-radius:32px;background:#fff;object-fit:contain}.opbox h2{margin:0 0 6px;font-size:27px}.opbox p{margin:0 0 18px;font-size:17px;line-height:1.45;color:#aeb7c5}.opbox .inp{width:100%;min-height:58px;font-size:21px;text-align:center}.opbox .btn.pri{background:var(--org);color:#2a1a05;width:100%;min-height:58px;margin-top:12px;font-size:19px}.opown{margin-top:34px;padding:12px;border:0;background:none;color:#8b95a5;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#opNight{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:#10141b}#opNight[hidden]{display:none}#opNight img{width:min(56vw,280px);height:auto;padding:14px;border-radius:44px;background:#fff}
+body.op [data-act=salesHome],body.op .todaybtn{display:none!important}.opwho{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 13px;border:0;border-radius:99px;background:#2a3340;color:#e8ebf0;font-size:14px;font-weight:700}.opwho[hidden]{display:none}@media (max-width:760px){#sales .top .opwho{order:2}body.op #sales .top .salesaddr{flex:1 0 100%}}
+.by{font-size:11px;font-weight:600;line-height:1.2;color:#5b6472;opacity:.85;letter-spacing:0;white-space:nowrap}.prow .by,.ghead .by{margin-left:auto}.card.served .ptag .by{margin-left:6px}.detail .by{display:block;margin-top:6px;white-space:normal}.card.group .ghead .ptag .by{display:block;margin:0;text-align:right;font-size:10.5px;line-height:1}
+.lgr{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #262f3b}.lgr:first-of-type{border-top:0}.lgr .i{flex:1;min-width:0}.lgr b{font-size:17px;overflow-wrap:anywhere}.lgr small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:#9aa4b4}.lgr .tagx{margin-left:6px}
 .hdlink{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 18px;border-radius:99px;color:#e9c08a;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 #tc.on{display:flex;flex-direction:column;height:100%;overflow:hidden}#tc>.top,#tcNav,#tcBar{flex:none}#tcBar[hidden]{display:none}#tcBar[hidden]+.ccbody{padding-top:14px}
 .tcadd{display:block;width:100%;min-height:64px;border-radius:18px;background:#d95926;color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 0 #8f3512}.tcadd:active{transform:translateY(3px);box-shadow:0 1px 0 #8f3512}.tcnew{width:100%;min-height:52px;margin-bottom:14px;font-size:16.5px}
@@ -590,12 +599,21 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 
 <!-- ============ START ============ -->
 <div id="start" class="screen start on">
-  <div class="logo-card" role="img" aria-label="Bắp Bờm"><img class="logo-img" src="logo.png?v=2" alt=""></div>
+  <button type="button" class="logo-card" data-act="qr" aria-label="Bắp Bờm. Mở mã QR cho nhân viên order"><img class="logo-img" src="logo.png?v=2" alt=""></button>
   <p class="sub">Gọi món bằng giọng nói</p>
   <div class="tiles" id="startTiles"></div>
   <p class="note" id="startNote"></p>
   <a class="hdlink" href="huong-dan.html">Hướng dẫn sử dụng</a>
 </div>
+
+<!-- ============ MÃ QR ORDER (chạm logo) ============ -->
+<div id="qrs" class="screen">
+  <div class="qrtop"><button class="btn" data-act="home" aria-label="Về trang chủ">‹ Về</button><div class="qrseg" id="qrSeg"></div><button class="btn" data-act="qrPrint" id="qrPr" disabled>In mã</button></div>
+  <div class="qrmid"><h2 id="qrT"></h2><div class="qrbig" id="qrBox"></div><p id="qrH"></p></div>
+</div>
+<!-- ============ MÁY ORDER CỦA NHÂN VIÊN: điền tên / đã thu hồi ============ -->
+<div id="op" class="screen start"><div class="opbox" id="opBox"></div></div>
+<div id="opNight" hidden><img src="logo.png?v=2" alt="Bún cá cay Bắp Bờm"></div>
 
 <!-- ============ SALES ============ -->
 <div id="sales" class="screen">
@@ -605,6 +623,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
     <div id="micchip" class="micchip" data-act="toggleMic"><i class="dot"></i><span id="micText">Mic tắt</span></div>
     <button id="spkBtn" class="spk" data-act="spk" aria-pressed="false" title="Đọc to đơn mới"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="spkTxt">Loa tắt</span></button>
     <button class="todaybtn" data-act="today">Báo cáo hôm nay</button>
+    <button class="opwho" id="opWho" data-act="opWho" hidden></button>
     <div id="syncChip" class="syncchip hide"></div>
     <div id="banners" style="display:flex;gap:6px"></div>
     <div class="sp-flex"></div>
@@ -655,6 +674,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
     <button data-tab="special">Lịch đặc biệt</button>
     <button data-act="goCham" data-cham="staff">Nhân viên</button>
     <button data-act="goCham" data-cham="slip">Phiếu lương</button>
+    <button data-tab="login">Đăng nhập</button>
     <button data-tab="settings">Cài đặt</button>
     <button data-tab="trash">Thùng rác</button>
   </nav>
@@ -898,6 +918,7 @@ var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:nul
     },function(err){ console.warn(err); if(first){ first=false; toast('Không đọc được dữ liệu quán: '+(err&&err.code||''),'err'); done(); } });
     // khóa Soniox dùng chung: chỉ máy đã đăng nhập tài khoản quán mới đọc được, không nằm trong code
     this.unsubSx=this.db.collection('config').doc('soniox').onSnapshot(function(d){ if(!d.exists) return; var k=String(d.data().key||''); if(k!==sxKey() && (!k||SX_FMT.test(k))){ try{ k?localStorage.setItem(SX_KEYN,k):localStorage.removeItem(SX_KEYN); }catch(e){} SX.badUntil=0; applyEngine(); } },function(err){ console.warn(err); });
+    this.unsubDn=this.db.collection('config').doc('dangnhap').onSnapshot(opSnap,function(err){ console.warn(err); });
     var since=new Date(); since.setHours(0,0,0,0); since=since.getTime()-DAY;
     this.unsubOrd=this.db.collection('orders').where('createdAt','>=',since).onSnapshot({includeMetadataChanges:true},function(snap){
       self.online=!snap.metadata.fromCache; syncUI();
@@ -906,7 +927,7 @@ var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:nul
   },
   saveSx:function(k){ if(!this.db||!this.ready) return Promise.resolve(false); var b=this.db.batch(); b.set(this.db.collection('config').doc('soniox'),{key:k,updatedAt:Date.now()}); return b.commit().then(function(){ return true; }); },
   retryLater:function(acc){ var self=this; window.addEventListener('online',function once(){ window.removeEventListener('online',once); self.silentTried=false; self.auth.signInWithEmailAndPassword(acc.e,acc.p).catch(function(){}); }); },
-  stop:function(){ TC.un.forEach(function(f){ f(); }); TC.un=[]; ccStop(); if(this.unsubCfg) this.unsubCfg(); if(this.unsubOrd) this.unsubOrd(); if(this.unsubSx) this.unsubSx(); this.started=false; this.ready=false; },
+  stop:function(){ TC.un.forEach(function(f){ f(); }); TC.un=[]; ccStop(); if(this.unsubCfg) this.unsubCfg(); if(this.unsubOrd) this.unsubOrd(); if(this.unsubSx) this.unsubSx(); if(this.unsubDn) this.unsubDn(); this.started=false; this.ready=false; },
   applyOrders:function(snap){
     var self=this, ch=snap.docChanges(); if(!ch.length) return;
     var idx={}; S.orders.forEach(function(o,i){ idx[o.id]=i; });
@@ -962,9 +983,93 @@ var staffLink=null;
 function useStaffLink(){
   var o=staffLink=readStaffHash(); if(!o||!FB.on) return; var a=savedAcc();
   if(!a || /^nv-/.test(a.e)) saveAcc(o.e,o.p);                    // máy chủ quán đang đăng nhập thì giữ nguyên
+  if(o.o){ opFromLink(o); return; }
   if(o.b && branchById(o.b) && !S.settings.kiosk){ S.deviceBranch=o.b; S.settings.kiosk=o.b; }
 }
 window.addEventListener('hashchange',function(){ if(readStaffHash()) location.reload(); });
+/* ---- MÁY ORDER CỦA NHÂN VIÊN: quét mã QR treo ở quán → điền tên → chỉ dùng được màn lên đơn.
+   Mã QR = link nhân viên có thêm o:1 (cố định tới khi chủ quán đổi mã). Mỗi máy là một phiên {id,n tên,b cơ sở,e tài khoản trong mã,at lúc vào,rv thu hồi}
+   giữ ở localStorage + trong link; danh sách phiên ở Firestore config/dangnhap {l:{id:{n,b,dev,at,seen,out,rv,rs}}}. rs = tài khoản mới khi đổi mã: máy nào quét đúng mã mới (e===rs) thì tự mở lại. ---- */
+var OP={K:'bapbom_op',s:null,L:{},seen:0,night:false,qr:null,qb:null};
+function opLoad(){ try{ return JSON.parse(localStorage.getItem(OP.K)||'null'); }catch(e){ return null; } }
+function opSave(){ if(OP.s) try{ localStorage.setItem(OP.K,JSON.stringify(OP.s)); }catch(e){} }
+function opOn(){ return !!OP.s; }
+function opHash(){ var a=staffLink&&staffLink.o?staffLink:savedAcc(); if(!a||!OP.s) return; try{ history.replaceState(null,'',location.pathname+location.search+staffHash({e:a.e,p:a.p,b:OP.s.b,o:1,d:OP.s.id,n:OP.s.n||''})); }catch(e){} }
+function opFromLink(o){
+  var s=opLoad(); if(!s) s={id:o.d||uid(),n:o.d?String(o.n||''):'',b:o.b,e:o.e};
+  s.e=o.e;
+  if(o.b && branchById(o.b)) s.b=o.b; if(!branchById(s.b)) s.b=S.deviceBranch;
+  OP.s=s; S.deviceBranch=s.b; S.settings.kiosk=s.b; opSave(); if(s.n) opHash();
+}
+function opBoot(){ if(!FB.on) return; if(!OP.s && !staffLink){ var a=savedAcc(), s=opLoad(); if(s && a && /^nv-/.test(a.e)) OP.s=s; }   // máy của chủ quán chỉ vào chế độ này khi mở đúng link QR
+  if(OP.s){ document.body.classList.add('op'); opNight(); setInterval(opNight,5000); document.addEventListener('visibilitychange',function(){ if(!document.hidden){ opNight(); opSeen(); } }); setInterval(function(){ if(!document.hidden&&!OP.night) opSeen(); },900000); } }
+function opDev(){ var u=navigator.userAgent; return /iPhone/.test(u)?'iPhone':devKind()==='tablet'?'Máy tính bảng':/Android/.test(u)?'Android':/Mac/.test(u)?'Máy Mac':/Windows/.test(u)?'Máy Windows':'Máy khác'; }
+function opSet(id,v){ if(!FB.db||!FB.started) return Promise.reject(new Error('offline')); var l={}; l[id]=v; return FB.db.collection('config').doc('dangnhap').set({l:l},{merge:true}); }
+function opReg(){ var s=OP.s; if(!s||!s.n||s.rv||!FB.started) return; OP.seen=Date.now(); var v={n:s.n,b:s.b,dev:opDev(),seen:OP.seen}; if(s.at) v.at=s.at; opSet(s.id,v).catch(function(e){ console.warn('đăng nhập',e); }); }
+function opSeen(){ if(Date.now()-OP.seen>600000) opReg(); }
+function opSnap(d){ var c=!!(d.metadata&&d.metadata.fromCache); OP.L=d.exists&&d.data().l||{};
+  var s=OP.s, m=s&&OP.L[s.id];
+  if(s&&s.n){
+    if(m&&m.rv&&m.rs&&m.rs===s.e&&!c){ s.rv=0; opSet(s.id,{rv:0,rs:0}).catch(function(){}); opSave(); opReg(); opGo(); }   // vừa quét mã mới
+    else if(m&&m.rv){ s.rv=m.rv; s.rs=m.rs||0; opSave(); opGo(); }
+    else if(s.rv&&!c){ s.rv=0; opSave(); opReg(); opGo(); }
+    else if(!OP.seen) opReg();
+  }
+  if($('#admin').classList.contains('on')&&admTab==='login') renderAdmin(); }
+function opQuiet(){ hold=null; overlay(false); if(V.wantWake) V.wake(false); if(V.ptt) V.ptt=null; if(V.closeMic) V.closeMic(); if(SPK.en) spkStop(true); }
+/* 21h30 → 4h00 (giờ Việt Nam): che kín, chỉ còn logo */
+function opNightAt(t){ var x=new Date(t+7*36e5), m=x.getUTCHours()*60+x.getUTCMinutes(); return m>=1290||m<240; }
+function opNight(){ if(!OP.s) return; var n=opNightAt(Date.now()); if(n===OP.night) return; OP.night=n; $('#opNight').hidden=!n; if(n){ opQuiet(); $('#modalRoot').innerHTML=''; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } else { if(afterReadyDone){ if($('#sales').classList.contains('on')) autoMic(); else opGo(); } updCheck(); } }
+function opGo(){ var s=OP.s, w=$('#opWho'); if(!s) return; w.hidden=!s.n; w.textContent=s.n||'';
+  if(s.rv){ opQuiet(); $('#modalRoot').innerHTML=''; opScr(s.rs?'old':'rv'); } else if(!s.n) opScr('name'); else if(!$('#sales').classList.contains('on')){ enterSales(s.b); autoMic(); } }
+function opScr(k){ var b=branchById(OP.s.b), h='<img src="logo.png?v=2" alt="Bún cá cay Bắp Bờm">';
+  if(k==='name') h+='<h2>Bạn tên gì?</h2><p>Tên sẽ hiện trên các đơn bạn lên'+(b?' ở <b>'+esc(b.name)+'</b>':'')+'.</p><form id="opForm"><input class="inp" id="opName" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Tên của bạn" aria-label="Tên của bạn" value="'+esc(OP.s.last||'')+'"><button class="btn pri">Bắt đầu order</button></form>';
+  else if(k==='rv') h+='<h2>Máy này đã bị thu hồi quyền order</h2><p>Cần dùng lại thì hỏi chủ quán.</p>';
+  else h+='<h2>Mã QR đã đổi</h2><p>Quét lại mã mới treo ở quán để order tiếp.</p>';
+  $('#opBox').innerHTML=h+'<button class="opown" data-act="opExit">Dành cho chủ quán</button>'; show('op'); }
+function opStart(n){ n=String(n||'').replace(/\s+/g,' ').trim().slice(0,20); if(!n){ toast('Điền tên trước đã','err'); return; } var s=OP.s; s.n=n; s.at=Date.now(); delete s.last; opSave(); opHash(); opReg(); opGo(); }
+function opWhoDlg(){ var s=OP.s; modal('<h3>Đang order: '+esc(s.n)+'</h3><p style="margin-top:0">Các đơn lên từ máy này được ghi tên '+esc(s.n)+'.</p><div class="row"><button class="btn" data-close>Đóng</button><button class="btn pri" id="opChg">Người khác order</button></div><button class="opown" data-act="opExit" style="margin-top:14px">Dành cho chủ quán</button>',function(bg,close){
+  bg.querySelector('#opChg').addEventListener('click',function(){ close(); opSet(s.id,{out:Date.now()}).catch(function(){}); OP.s={id:uid(),n:'',b:s.b,e:s.e}; OP.seen=0; opSave(); opHash(); opGo(); }); }); }
+function opExit(){ if(!S.pw.hash&&!FB.ready){ toast('Chưa kết nối dữ liệu quán','err'); return; } askPassword('Thoát chế độ order?','Nhập mật khẩu Quản trị để mở lại trang chủ trên máy này.',function(){ var s=OP.s; if(s&&s.n&&!s.rv) opSet(s.id,{out:Date.now()}).catch(function(){}); OP.s=null; try{ localStorage.removeItem(OP.K); }catch(e){} S.settings.kiosk=null; DB.save(); lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} history.replaceState(null,'',location.pathname); setTimeout(function(){ location.reload(); },400); },'Thoát','pri'); }
+/* tên người order: chữ nhỏ trên thẻ; ai sửa đơn của người khác thì ghi thêm */
+function opTag(o){ if(OP.s){ o.by=OP.s.n; o.byId=OP.s.id; } return o; }
+function opEdit(o){ var w=OP.s?OP.s.n:devKind()==='tablet'?'iPad':'máy quán'; if(OP.s?o.byId===OP.s.id:!o.by) return; o.ed=w; }
+function byTx(o){ return (o.by||'')+(o.ed?(o.by?' · ':'')+'sửa: '+o.ed:''); }
+function byHTML(o){ var t=byTx(o); return t?'<span class="by">'+esc(t)+'</span>':''; }
+/* ---- trang mã QR lớn + bản in A4 ---- */
+function qrShow(){ if(!FB.on||!FB.ready){ toast('Cần kết nối dữ liệu quán mới hiện được mã QR','err'); return; } if(!branchById(OP.qb)) OP.qb=S.deviceBranch; show('qrs'); qrDraw(); }
+function qrDraw(){ var br=branchById(OP.qb), box=$('#qrBox'), bid=OP.qb; OP.qr=null; $('#qrPr').disabled=true;
+  $('#qrSeg').innerHTML=S.branches.length>1?S.branches.map(function(b){ return '<button data-qb="'+esc(b.id)+'" class="'+(b.id===bid?'on':'')+'">'+esc(b.name)+'</button>'; }).join(''):'';
+  $('#qrT').textContent='Quét mã để order · '+br.name; $('#qrH').textContent='Mở camera điện thoại, quét mã, điền tên là lên đơn được.'; box.textContent='Đang tạo mã…';
+  Promise.all([staffAcc(false),loadQR()]).then(function(r){ if(OP.qb!==bid) return; if(!r[1]) throw new Error('qr');
+    var q=qrcode(0,'M'); q.addData(location.origin+location.pathname+staffHash({e:r[0].e,p:r[0].p,b:bid,o:1})); q.make(); box.innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});
+    return qrPoster(q,br).then(function(x){ if(OP.qb!==bid) return; OP.qr=x; $('#qrPr').disabled=false; });
+  }).catch(function(e){ box.textContent='Chưa tạo được mã QR'; staffErr(e); }); }
+function qrPoster(q,br){ return new Promise(function(ok){ var im=new Image(); im.onload=im.onerror=function(){ ok(im); }; im.src='logo.png?v=2'; }).then(function(im){
+  var W=1654, H=2339, c=document.createElement('canvas'), g=c.getContext('2d'), n=q.getModuleCount(), z=Math.floor(1200/n), Q=z*n, x=(W-Q)/2, y=700, F='-apple-system,"Segoe UI",Roboto,Arial,sans-serif'; c.width=W; c.height=H; g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  if(im.naturalWidth){ var k=Math.min(400/im.naturalWidth,360/im.naturalHeight); g.drawImage(im,(W-im.naturalWidth*k)/2,90,im.naturalWidth*k,im.naturalHeight*k); }
+  g.fillStyle='#000'; g.textAlign='center'; function t(s,yy,px,w){ do{ g.font=w+' '+px+'px '+F; px-=4; }while(g.measureText(s).width>W-160&&px>24); g.fillText(s,W/2,yy); }
+  t('Quét mã để order',570,104,800); t(br.name+(br.address?' · '+br.address:''),646,50,600);
+  for(var i=0;i<n;i++) for(var j=0;j<n;j++) if(q.isDark(i,j)) g.fillRect(x+j*z,y+i*z,z,z);
+  y+=Q; t('1. Mở camera điện thoại, quét mã này',y+130,54,600); t('2. Điền tên của bạn',y+210,54,600); t('3. Giữ nút cam và nói món',y+290,54,600); g.fillStyle='#444'; t('Dùng được từ 4h00 đến 21h30',y+384,42,500);
+  return ccJpg(c,.95).then(function(b){ return new Response(b).arrayBuffer().then(function(a){ return {url:URL.createObjectURL(b),pdf:ccPdf([{b:new Uint8Array(a),w:W,h:H,p:1}]),name:'Mã QR order '+br.name}; }); }); }); }
+function qrPrint(){ var x=OP.qr; if(!x) return; function win(u){ if(!window.open(u,'_blank')) location.href=u; }
+  if(!CC_IOS){ if(!ccPrintWin([x.url],x.name)) win(URL.createObjectURL(x.pdf)); return; }
+  var f=new File([x.pdf],x.name.normalize('NFC').replace(/[\\/:*?"<>|]/g,' ')+'.pdf',{type:'application/pdf'}); if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(function(e){ if(e&&e.name!=='AbortError'&&e.name!=='InvalidStateError') win(URL.createObjectURL(x.pdf)); }); else win(URL.createObjectURL(x.pdf)); }
+/* ---- Quản trị → Đăng nhập ---- */
+function opAgo(t){ if(!t) return '—'; var m=Math.round((Date.now()-t)/60000); return m<2?'vừa xong':m<60?m+' phút trước':m<1440&&ymd(t)===ymd(Date.now())?'hôm nay '+hm(t):hm(t)+' ngày '+ccDate(ymd(t)); }
+function admLogin(){
+  var L=Object.keys(OP.L).map(function(id){ var x=OP.L[id]; return {id:id,n:x.n||'Chưa rõ tên',b:x.b,dev:x.dev||'',at:x.at,seen:x.seen||0,out:x.out,rv:x.rv,rs:x.rs}; }).sort(function(a,b){ return b.seen-a.seen; }), td=ymd(Date.now()), cnt={};
+  S.orders.forEach(function(o){ if(o.byId&&!o.deletedAt&&ymd(o.createdAt)===td) cnt[o.byId]=(cnt[o.byId]||0)+1; });
+  var A=L.filter(function(x){ return !x.rv&&!x.out; }), Z=L.filter(function(x){ return x.rv&&!x.rs; }).sort(function(a,b){ return b.rv-a.rv; });
+  function row(x,z){ var b=branchById(x.b); return '<div class="lgr"><div class="i"><b>'+esc(x.n)+'</b>'+(b?'<span class="tagx">'+esc(b.name)+'</span>':'')+'<small>'+esc(x.dev)+(x.at?' · vào từ '+hm(x.at)+' ngày '+ccDate(ymd(x.at)):'')+'<br>'+(z?'Thu hồi '+opAgo(x.rv):'Dùng gần nhất: '+opAgo(x.seen)+' · hôm nay '+(cnt[x.id]||0)+' đơn')+'</small></div>'+(z?'<button class="btn sm" data-oprs="'+esc(x.id)+'">Cho dùng lại</button>':'<button class="btn sm dan" data-oprv="'+esc(x.id)+'">Thu hồi</button>')+'</div>'; }
+  if(!FB.on) return '<div class="sec-h"><h2>Đăng nhập</h2></div><div class="panel"><p>Cần kết nối dữ liệu quán.</p></div>';
+  return '<div class="sec-h"><h2>Đăng nhập</h2></div><div class="panel"><h3>Máy nhân viên đang order được ('+A.length+')</h3>'+(A.length?A.map(function(x){ return row(x); }).join(''):'<div class="hint">Chưa có ai quét mã. Chạm logo ở trang chủ để mở mã QR.</div>')+'</div>'+
+    (Z.length?'<div class="panel"><h3>Đã thu hồi ('+Z.length+')</h3>'+Z.map(function(x){ return row(x,1); }).join('')+'</div>':'')+
+    '<div class="panel"><h3>Mã QR order</h3><div class="hint" style="margin-bottom:8px">Mã không hết hạn, in một lần dùng mãi. Chỉ đổi mã khi mã bị lộ ra ngoài: mọi máy nhân viên và iPad kết nối bằng link sẽ bị ngắt, phải in và quét mã mới.</div><div class="row" style="justify-content:flex-start;margin-top:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="qr">Mở mã QR</button><button class="btn dan" data-act="nvReset">Đổi mã QR</button></div></div>'+
+    '<div class="panel"><h3>Link cho iPad của quán</h3><div class="hint" style="margin-bottom:8px">Để kết nối iPad đặt cố định ở quán, không cần điền tên. Đừng gửi link này cho nhân viên.</div><div class="row" style="justify-content:flex-start;margin-top:0;display:flex;gap:8px;flex-wrap:wrap">'+S.branches.map(function(b){ return '<button class="btn" data-nvlink="'+esc(b.id)+'">Link iPad '+esc(b.name)+'</button>'; }).join('')+'</div></div>'; }
+function opRevoke(id){ var x=OP.L[id]; if(!x) return; modal('<h3>Thu hồi quyền order của '+esc(x.n)+'?</h3><p style="margin-top:0">Máy này ('+esc(x.dev||'')+') bị khóa ngay, quét lại mã cũng không vào được. Đơn đã lên vẫn giữ nguyên.</p><div class="row"><button class="btn" data-close>Thôi</button><button class="btn dan" id="opRvOk">Thu hồi</button></div>',function(bg,close){ bg.querySelector('#opRvOk').addEventListener('click',function(){ close(); opSet(id,{rv:Date.now(),rs:0}).then(function(){ toast('Đã thu hồi máy của '+x.n); },function(){ toast('Chưa thu hồi được, kiểm tra mạng rồi thử lại','err'); }); }); }); }
+function opResetAll(e){ var t=Date.now(), l={}, n=0; Object.keys(OP.L).forEach(function(id){ if(!OP.L[id].rv){ l[id]={rv:t,rs:e}; n++; } }); return n?FB.db.collection('config').doc('dangnhap').set({l:l},{merge:true}):Promise.resolve(); }
 function rnd(n){ var a=new Uint8Array(n), c='abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.prototype.map.call(a,function(x){ return c[x%32]; }).join(''); }
 function staffApp(){ try{ return firebase.app('nv'); }catch(e){ return firebase.initializeApp(FIREBASE_CONFIG,'nv'); } } // app phụ: tạo/xóa tài khoản mà không làm máy này bị đăng xuất
 function staffAcc(fresh){
@@ -985,13 +1090,15 @@ function staffDialog(bid,fresh){
   Promise.all([staffAcc(fresh),loadQR()]).then(function(r){
     var url=location.origin+location.pathname+staffHash({e:r[0].e,p:r[0].p,b:bid}), svg='';
     if(r[1]) try{ var q=qrcode(0,'M'); q.addData(url); q.make(); svg='<div class="qr">'+q.createSvgTag({cellSize:4,margin:8,scalable:true})+'</div>'; }catch(e){}
-    modal('<h3>Máy nhân viên · '+esc(br.name)+'</h3><p style="margin-top:0">Quét mã hoặc mở link là vào thẳng màn bán hàng.</p>'+svg+'<div class="hint">Ai có link này đều vào được, chỉ gửi cho nhân viên.</div><div class="row"><button class="btn" data-close>Đóng</button>'+(navigator.share?'<button class="btn" id="nvShare">Gửi link</button>':'')+'<button class="btn pri" id="nvCopy">Sao chép link</button></div>',function(bg){
+    modal('<h3>iPad của quán · '+esc(br.name)+'</h3><p style="margin-top:0">Quét mã hoặc mở link là vào thẳng màn bán hàng.</p>'+svg+'<div class="hint">Ai có link này đều vào được, chỉ dùng cho iPad đặt ở quán.</div><div class="row"><button class="btn" data-close>Đóng</button>'+(navigator.share?'<button class="btn" id="nvShare">Gửi link</button>':'')+'<button class="btn pri" id="nvCopy">Sao chép link</button></div>',function(bg){
       bg.querySelector('#nvCopy').addEventListener('click',function(){ (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){ toast('Đã sao chép link'); },function(){ window.prompt('Chép link này:',url); }); });
       var sh=bg.querySelector('#nvShare'); if(sh) sh.addEventListener('click',function(){ navigator.share({url:url}).catch(function(){}); });
     });
-  }).catch(function(e){ var c=e&&e.code||'';
-    if(/admin-restricted|operation-not-allowed/.test(c)) modal('<h3>Firebase đang khóa tạo tài khoản</h3><p>Vào Firebase → Authentication → Settings → User actions, bật cho phép tạo tài khoản, tạo link này, rồi tắt lại. Chỉ cần làm một lần.</p><div class="row"><button class="btn pri" data-close>Đã hiểu</button></div>');
-    else toast('Chưa tạo được link: '+(c||'lỗi mạng'),'err'); });
+  }).catch(staffErr);
+}
+function staffErr(e){ var c=e&&e.code||'';
+    if(/admin-restricted|operation-not-allowed/.test(c)) modal('<h3>Firebase đang khóa tạo tài khoản</h3><p>Vào Firebase → Authentication → Settings → User actions, bật cho phép tạo tài khoản, thử lại ở đây, rồi tắt đi. Chỉ cần làm một lần.</p><div class="row"><button class="btn pri" data-close>Đã hiểu</button></div>');
+    else toast('Chưa tạo được: '+(c||'lỗi mạng'),'err');
 }
 function forgetAcc(){ try{ localStorage.removeItem('bapbom_acc'); }catch(e){} }
 function syncUI(){
@@ -1001,6 +1108,7 @@ function syncUI(){
 }
 window.addEventListener('online',syncUI); window.addEventListener('offline',function(){ FB.online=false; syncUI(); });
 function fbScreen(mode){
+  if(mode==='login' && opOn()){ opScr('old'); return; }
   show('fbLogin');
   $('#fbLoading').classList.toggle('hide',mode!=='loading');
   $('#fbForm').classList.toggle('hide',mode!=='login');
@@ -1138,7 +1246,7 @@ if(SPK.ok){ try{ speechSynthesis.getVoices(); }catch(e){}
   if(SPK.en) setTimeout(function(){ PK.load(); },1200);
   setInterval(spkTick,150); document.addEventListener('visibilitychange',function(){ if(document.hidden) spkStop(true); }); }
 function autoMic(){
-  if(!V.ok) return;
+  if(!V.ok || (OP.s && (OP.night || OP.s.rv || !OP.s.n))) return;
   if(isPhone()){ micUI(); return; } // điện thoại: mặc định tắt, bấm vào ô 'Mic tắt' mới nghe
   V.quiet=true; setTimeout(function(){ V.quiet=false; },4000);
   try{ ac(); V.wake(true); }catch(e){}
@@ -1155,6 +1263,7 @@ function autoMic(){
 function afterReady(){
   if(afterReadyDone) return; afterReadyDone=true;
   renderStart(); syncUI();
+  if(opOn()){ opGo(); return; }
   if(S.settings.kiosk && branchById(S.settings.kiosk)){ enterSales(S.settings.kiosk); autoMic(); }
   else show('start');
 }
@@ -1502,7 +1611,7 @@ function doAdd(o,toks){
   if(kitchen.length){
     var ex=S.orders.filter(function(a){ return a.addon && a.parentId===o.id && a.status==='pending' && !a.deletedAt; })[0];
     if(ex) kitchen.forEach(function(l){ ex.lines.push(l); });
-    else S.orders.push({id:uid(),num:o.num,addon:true,parentId:o.id,branchId:o.branchId,createdAt:Date.now(),status:'pending',takeaway:o.takeaway,lines:kitchen,demo:o.demo});
+    else S.orders.push(opTag({id:uid(),num:o.num,addon:true,parentId:o.id,branchId:o.branchId,createdAt:Date.now(),status:'pending',takeaway:o.takeaway,lines:kitchen,demo:o.demo}));
     msg+=' → bếp có thanh “Gọi thêm”';
   }
   return OK(msg);
@@ -1923,6 +2032,7 @@ var lastEng='';
 var lastUtt={t:'',at:0};
 function sameUtt(a,b){ a=prep(a).replace(/\s/g,''); b=prep(b).replace(/\s/g,''); return a && b && (a===b || a.indexOf(b)>=0 || b.indexOf(a)>=0); }
 function handleUtterance(cands,src,seg){
+  if(OP.s && (OP.night || OP.s.rv || !OP.s.n)) return;
   cands=[].concat(cands).filter(function(c){return String(c||'').trim();}); if(!cands.length) return;
   if(src==='wake' && spkMuted()) return;   // tiếng loa của chính máy này
   if(src==='wake'){ // gọi "Bắp ơi" rồi ngừng: báo đã nghe, câu kế tiếp trong 8 giây khỏi gọi lại
@@ -2038,10 +2148,10 @@ function createOrder(raw,a,extra){
   var res2=commit(function(){ o={id:uid(),num:nextNum(),createdAt:Date.now(),status:'pending',takeaway:a.r.take,lines:a.r.items,demo:!!S.settings.demo,branchId:S.deviceBranch};
     if(a.time) o.time=a.time; if(a.table) o.table=a.table; if(extra) for(var k in extra) o[k]=extra[k];
     if(o.people===undefined) delete o.people; if(lastUtt.src==='wake'){ o.wk=1; o.dev=DEV; }
-    setSaid(o,raw,a);
+    setSaid(o,raw,a); opTag(o);
     S.orders.push(o); return OK((o.group?(o.people?'Đoàn '+o.people+' người':'Đoàn nhiều người')+(o.lines.length?': ':''):'Lên đơn: ')+o.lines.map(lineText).join(', ')+(o.takeaway?' · MANG ĐI':'')+(o.time?' · '+o.time:'')+(o.table?' · bàn '+o.table:'')+missMsg(a)); });
   ARM=0; if(lastUtt.src==='wake'){ lastUtt.oid=o.id; lastUtt.sig=orderSig(o); }
-  feedback(raw,res2); renderSales();
+  feedback(raw,res2); renderSales(); if(OP.s) opSeen();
 }
 function confirmBig(raw,a,nb){
   beep(false);
@@ -2054,7 +2164,7 @@ function editByText(orderId,cands){
   cands=[].concat(cands).filter(function(c){return String(c||'').trim();});
   if(!cands.length){ feedback('(không nghe thấy gì)',NO('Không nghe thấy gì')); return; }
   var first=null;
-  for(var i=0;i<cands.length;i++){ var r=editOne(orderId,cands[i]); if(r.res.ok){ var eo=S.orders.filter(function(x){return x.id===orderId;})[0]; if(eo){ eo.said=(eo.said?eo.said+' → ':'')+'Sửa: '+cands[i]; DB.save(); } feedback(cands[i],r.res); renderSales(); return; } if(!first) first=r; }
+  for(var i=0;i<cands.length;i++){ var r=editOne(orderId,cands[i]); if(r.res.ok){ var eo=S.orders.filter(function(x){return x.id===orderId;})[0]; if(eo){ eo.said=(eo.said?eo.said+' → ':'')+'Sửa: '+cands[i]; opEdit(eo); DB.save(); } feedback(cands[i],r.res); renderSales(); return; } if(!first) first=r; }
   feedback(cands[0],first.res); renderSales();
 }
 function editOne(orderId,raw){
@@ -2491,7 +2601,7 @@ function modal(html,mount){
   return close;
 }
 function askPassword(title,desc,onOK,btnLabel,btnCls,entry){ // entry: vào Quản trị/Chấm công, theo phiên đăng nhập (authIn) chứ không theo giờ gõ mật khẩu
-  if(entry?authIn():authFresh()){ onOK(); return; }
+  if(!OP.s && (entry?authIn():authFresh())){ onOK(); return; }
   modal('<h3>'+esc(title)+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'<form><input class="inp" type="password" placeholder="Mật khẩu Quản trị" autocomplete="current-password"><div class="row"><button type="button" class="btn" data-close>Thôi</button><button class="btn '+(btnCls||'dan')+'">'+(btnLabel||'Xác nhận')+'</button></div></form>',function(bg,close){
     bg.querySelector('form').addEventListener('submit',function(e){ e.preventDefault(); var v=bg.querySelector('input').value; checkPw(v).then(function(ok){ if(ok){ close(); onOK(); } else { toast('Sai mật khẩu','err'); bg.querySelector('input').select(); } }); });
   });
@@ -2523,7 +2633,7 @@ function lkCheck(){ var n=Date.now(), gap=n-LK.tick; LK.tick=n; if(LK.pr){ LK.pr
 function lkBusy(){ LK.tick=Date.now(); LK.pr=false; if(LK.on) LK.act=LK.tick; }   // hộp in của máy làm JS đứng lại: không phải máy ngủ
 setInterval(lkCheck,1000); ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(e){ document.addEventListener(e,lkTouch,{passive:true,capture:true}); });
 document.addEventListener('visibilitychange',lkCheck); window.addEventListener('focus',lkCheck); window.addEventListener('afterprint',lkBusy);
-function noAdmin(){ if(devKind()!=='tablet') return false; toast('iPad chỉ dùng để xem và lên đơn. Quản trị, Chấm công mở trên điện thoại hoặc laptop.','err'); return true; }
+function noAdmin(){ if(opOn()) return true; if(devKind()!=='tablet') return false; toast('iPad chỉ dùng để xem và lên đơn. Quản trị, Chấm công mở trên điện thoại hoặc laptop.','err'); return true; }
 function markAuth(){ LK.on=true; LK.act=LK.tick=Date.now(); lkSave(); try{ localStorage.setItem('bapbom_auth',String(Date.now())); }catch(e){} window.__auth=Date.now(); }
 function authFresh(){ var t=window.__auth||0; try{ t=Math.max(t,+localStorage.getItem('bapbom_auth')||0); }catch(e){} if(!t) return false; if(isPhone()) return ymd(t)===ymd(Date.now()); return Date.now()-t<AUTH_MS; } // điện thoại: 1 lần/ngày; iPad: 5 phút
 function setPw(p){ return hashPw(p).then(function(h){ S.pw={hash:h,mustChange:false}; DB.save(); }); }
@@ -2556,11 +2666,11 @@ function detailHTML(o){
     return '<tr><td class="dq">'+l.qty+'×</td><td>'+esc(name)+(note?'<div class="dn">'+esc(note)+'</div>':'')+'</td><td class="dp">'+money(lineTotal(l))+'</td></tr>';
   }).join('');
   var nb=bowlCount(o.lines), nd=o.lines.filter(function(l){return l.kind==='drink';}).reduce(function(s,l){return s+l.qty;},0);
-  return '<div class="detail"><table>'+rows+'</table><div class="dsum">'+nb+' bát'+(nd?' · '+nd+' đồ uống':'')+(o.takeaway?' · mang đi':'')+(o.time?' · '+esc(o.time):'')+(o.table?' · bàn '+o.table:'')+'<b>'+money(orderTotal(o))+'</b></div>'+saidHTML(o)+'</div>';
+  return '<div class="detail"><table>'+rows+'</table><div class="dsum">'+nb+' bát'+(nd?' · '+nd+' đồ uống':'')+(o.takeaway?' · mang đi':'')+(o.time?' · '+esc(o.time):'')+(o.table?' · bàn '+o.table:'')+'<b>'+money(orderTotal(o))+'</b></div>'+saidHTML(o)+(byTx(o)?'<span class="by">Order: '+esc(byTx(o))+'</span>':'')+'</div>';
 }
 function groupHTML(o,isNew){
   var n=o.people||bowlCount(o.lines), open=!!expanded[o.id];
-  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+delBtn(o)+'<div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && o.lines.length?'<span class="ptag">'+money(orderTotal(o))+'</span><span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
+  return '<div class="card group'+(open?' open':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+delBtn(o)+'<div class="cbody"><div class="ghead"><span class="gtag">ĐOÀN'+(n?' '+n:'')+'</span>'+(o.time?'<span class="gtime">'+esc(o.time)+'</span>':'')+(o.table?'<span class="tbl sm">BÀN '+o.table+'</span>':'')+(!open && !o.lines.length?byHTML(o):'')+(!open && o.lines.length?'<span class="ptag">'+money(orderTotal(o))+byHTML(o)+'</span><span class="gmore">▾</span>':'')+'</div>'+(open?(o.lines.length?detailHTML(o):'<div class="detail dn">Chưa có món — bấm giữ Sửa để thêm</div>'):'')+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
 }
 /* Cột ĐANG ĂN: thẻ gọn — chỉ loại món, số lượng, thành tiền (không bún/bánh đa, không ghi chú) */
@@ -2569,7 +2679,7 @@ function servedHTML(o,isNew){
   o.lines.forEach(function(l){ var k=l.kind==='drink'?drinkLabel(l):(l.kind==='bowl'?shortName(l):l.name); if(l.price) k+=' '+kmoney(l.price); if(!(k in agg)){ agg[k]=0; order.push(k); } agg[k]+=l.qty; });
   var items=order.map(function(k){ return '<span class="si"><b>'+agg[k]+'</b> '+esc(k)+'</span>'; }).join('');
   if(expanded[o.id]) return '<div class="card served open '+(o.takeaway?'tk':'di')+'" data-id="'+o.id+'"><div class="cbody">'+detailHTML(o)+'</div><button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
-  return '<div class="card served '+(o.takeaway?'tk':'di')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="sitems">'+items+'</div><div class="ptag">'+money(orderTotal(o))+(o.table?' <span class="tbl sm">BÀN '+o.table+'</span>':'')+'</div></div>'+
+  return '<div class="card served '+(o.takeaway?'tk':'di')+(isNew?' new':'')+'" data-id="'+o.id+'"><div class="cbody"><div class="sitems">'+items+'</div><div class="ptag">'+money(orderTotal(o))+(o.table?' <span class="tbl sm">BÀN '+o.table+'</span>':'')+byHTML(o)+'</div></div>'+
     '<button class="btn-pen" data-pen="'+o.id+'">Sửa</button><button class="btn-ok" data-ok="'+o.id+'">Xong</button></div>';
 }
 /* Vuốt thẻ "Đang lên đơn" sang phải → lộ nút XÓA; bấm là bỏ đơn (vào thùng rác 30 ngày, Hoàn tác được) */
@@ -2603,7 +2713,7 @@ function cardHTML(o){
   if(o.addon){ var par=S.orders.filter(function(x){return x.id===o.parentId;})[0]; if(par) o.takeaway=par.takeaway; }
   var bd=(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+(o.addon?'<span class="bdg ad">GỌI THÊM</span>':'');
   return '<div class="card '+(o.takeaway?'tk':'di')+(o.addon?' addon':'')+(isNew?' new':'')+'" data-id="'+o.id+'">'+delBtn(o)+
-    '<div class="cbody">'+(bd?'<div class="bdgs">'+bd+'</div>':'')+o.lines.map(lineHTML).join('')+(o.table||!expanded[o.id]?'<div class="prow">'+(expanded[o.id]?'':'<span class="ptag">'+money(orderTotal(o))+'</span>')+(o.table?'<span class="tbl">BÀN '+o.table+'</span>':'')+'</div>':'')+(expanded[o.id]?detailHTML(o):(o.miss&&o.miss.length?saidHTML(o):''))+'</div>'+
+    '<div class="cbody">'+(bd?'<div class="bdgs">'+bd+'</div>':'')+o.lines.map(lineHTML).join('')+(o.table||!expanded[o.id]?'<div class="prow">'+(expanded[o.id]?'':'<span class="ptag">'+money(orderTotal(o))+'</span>')+(o.table?'<span class="tbl">BÀN '+o.table+'</span>':'')+(expanded[o.id]?'':byHTML(o))+'</div>':'')+(expanded[o.id]?detailHTML(o):(o.miss&&o.miss.length?saidHTML(o):''))+'</div>'+
     '<button class="btn-pen" data-pen="'+o.id+'" title="Giữ để nói lệnh sửa, thả tay ra là xong">Sửa</button>'+
     '<button class="btn-ok" data-ok="'+o.id+'" title="'+(o.status==='pending'?'Đã làm xong':'Khách đã thanh toán')+'">Xong</button></div>';
 }
@@ -2673,7 +2783,7 @@ function renderSales(){
 var rS={browsing:false,timer:null,prog:false};
 function pastHTML(o){
   var t=o.status==='cancelled'?'ĐÃ HỦY':(o.autoHidden?'TỰ ẨN':'ĐÃ TRẢ'), at=o.paidAt||o.cancelledAt||o.servedAt||o.createdAt;
-  return '<div class="card past '+(o.takeaway?'tk':'di')+'"><div class="cbody"><div class="bdgs"><span class="bdg gray">'+t+' '+hm(at)+'</span>'+(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+'</div>'+o.lines.map(lineHTML).join('')+'<div class="ptag">'+money(orderTotal(o))+'</div></div><button class="btn-re" data-reopen="'+o.id+'">MỞ<br>LẠI</button></div>';
+  return '<div class="card past '+(o.takeaway?'tk':'di')+'"><div class="cbody"><div class="bdgs"><span class="bdg gray">'+t+' '+hm(at)+'</span>'+(o.takeaway?'<span class="bdg">MANG ĐI</span>':'')+'</div>'+o.lines.map(lineHTML).join('')+'<div class="ptag">'+money(orderTotal(o))+' '+byHTML(o)+'</div></div><button class="btn-re" data-reopen="'+o.id+'">MỞ<br>LẠI</button></div>';
 }
 /* đơn đã xóa hôm nay ở cơ sở này: thẻ xám nhỏ nằm dưới cột Đang ăn, chạm để xem chi tiết + khôi phục */
 function goneToday(){ var d=ymd(Date.now()); return S.orders.filter(function(o){ return o.deletedAt && !o.dup && o.status==='pending' && brOf(o)===S.deviceBranch && ymd(o.deletedAt)===d; }).sort(function(a,b){ return b.deletedAt-a.deletedAt; }); }
@@ -3143,7 +3253,7 @@ function ccPaint(pg,cv,K){ // vẽ một .pg (đã dàn trang ở cỡ thật) l
 function ccPdf(J){ // J=[{b:Uint8Array JPEG,w,h}] → PDF, mỗi ảnh ngang nằm xoay trên một trang A4 dọc
   var P=[], len=0, X=[], enc=new TextEncoder(), N=2+J.length*3; function put(x){ if(typeof x==='string') x=enc.encode(x); P.push(x); len+=x.length; } function obj(i,x){ X[i]=len; put(i+' 0 obj\n'+x+'\nendobj\n'); }
   put('%PDF-1.4\n'); obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,'<</Type/Pages/Count '+J.length+'/Kids['+J.map(function(_,i){ return (3+i*3)+' 0 R'; }).join(' ')+']>>');
-  J.forEach(function(j,i){ var a=3+i*3, c='q 0 841.89 -595.28 0 595.28 0 cm /I Do Q'; obj(a,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I '+(a+2)+' 0 R>>>>/Contents '+(a+1)+' 0 R>>'); obj(a+1,'<</Length '+c.length+'>>stream\n'+c+'\nendstream');
+  J.forEach(function(j,i){ var a=3+i*3, c=j.p?'q 595.28 0 0 841.89 0 0 cm /I Do Q':'q 0 841.89 -595.28 0 595.28 0 cm /I Do Q'; obj(a,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I '+(a+2)+' 0 R>>>>/Contents '+(a+1)+' 0 R>>'); obj(a+1,'<</Length '+c.length+'>>stream\n'+c+'\nendstream');
     X[a+2]=len; put((a+2)+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+j.w+'/Height '+j.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.b.length+'>>stream\n'); put(j.b); put('\nendstream\nendobj\n'); });
   var x0=len; put('xref\n0 '+(N+1)+'\n0000000000 65535 f \n'); for(var i=1;i<=N;i++) put(('0000000000'+X[i]).slice(-10)+' 00000 n \n'); put('trailer\n<</Size '+(N+1)+'/Root 1 0 R>>\nstartxref\n'+x0+'\n%%EOF'); return new Blob(P,{type:'application/pdf'});
 }
@@ -3411,7 +3521,7 @@ function renderAdmin(){
   $('#admBanners').innerHTML=bn;
   var vb=viewBranch(), br=branchById(vb);
   $('#addrBtn').innerHTML='<span class="pin">📍</span><span class="at"><small>'+(vb==='all'?'Đang xem':'Đang xem · '+esc(br?br.name:''))+'</small>'+(vb==='all'?'Tất cả chi nhánh':esc(br?br.address:'—'))+'</span><span class="car">▾</span>';
-  var f={overview:admOverview,report:admReport,menu:admMenu,special:admSpecial,settings:admSettings,trash:admTrash}[admTab];
+  var f={overview:admOverview,report:admReport,menu:admMenu,special:admSpecial,login:admLogin,settings:admSettings,trash:admTrash}[admTab];
   $('#adm').innerHTML=f();
   if(admTab==='special') specialFormSync();
 }
@@ -3453,7 +3563,7 @@ function dayDetail(k,os){
   return '<div style="margin-bottom:10px"><button class="btn sm" data-act="repBack">← Danh sách ngày</button></div><div class="sec-h" style="margin-top:4px"><h2>'+dayLabel(k)+'</h2>'+(sp?'<span class="pill">'+esc(sp.name)+'</span>':'')+'<div class="sp-flex"></div><button class="btn sm dan" data-delday="'+k+'">Xóa cả ngày</button></div>'+
     statsCards(ag)+'<div class="panel"><h3>Giờ cao điểm</h3>'+hoursHTML(os)+'</div>'+
     '<div class="panel"><h3>Các đơn ('+os.length+')</h3><table class="t"><tr><th>Giờ</th><th>Số</th><th>Nội dung</th><th class="num">Chờ</th><th class="num">Tiền</th><th></th></tr>'+
-    os.map(function(o){ return '<tr><td>'+hm(o.createdAt)+'</td><td><b>#'+o.num+'</b>'+(o.addon?' <span class="tagx">gọi thêm</span>':'')+(o.takeaway?' <span class="tagx">mang đi</span>':'')+(o.autoHidden?' <span class="tagx org">tự ẩn</span>':'')+(o.sample?' <span class="tagx">mẫu</span>':'')+'</td><td>'+esc(o.lines.map(lineText).join(', '))+'</td><td class="num">'+(o.servedAt?Math.round((o.servedAt-o.createdAt)/60000)+'′':'—')+'</td><td class="num">'+money(orderTotal(o))+'</td><td><button class="xbtn" data-delorder="'+o.id+'" title="Xóa đơn">🗑</button></td></tr>'; }).join('')+'</table></div>';
+    os.map(function(o){ return '<tr><td>'+hm(o.createdAt)+'</td><td><b>#'+o.num+'</b>'+(o.addon?' <span class="tagx">gọi thêm</span>':'')+(o.takeaway?' <span class="tagx">mang đi</span>':'')+(o.autoHidden?' <span class="tagx org">tự ẩn</span>':'')+(o.sample?' <span class="tagx">mẫu</span>':'')+'</td><td>'+(byTx(o)?'<small class="hint" style="float:right;margin-left:8px">'+esc(byTx(o))+'</small>':'')+esc(o.lines.map(lineText).join(', '))+'</td><td class="num">'+(o.servedAt?Math.round((o.servedAt-o.createdAt)/60000)+'′':'—')+'</td><td class="num">'+money(orderTotal(o))+'</td><td><button class="xbtn" data-delorder="'+o.id+'" title="Xóa đơn">🗑</button></td></tr>'; }).join('')+'</table></div>';
 }
 function softDelete(ids){ var now=Date.now(); S.orders.forEach(function(o){ if(ids.indexOf(o.id)>=0) o.deletedAt=now; }); DB.save(); }
 function admTrash(){
@@ -3526,7 +3636,6 @@ function admSettings(){
   '<div style="margin-top:14px"><label class="switch"><input type="checkbox" data-act="demoToggle" '+(st.demo?'checked':'')+'> Chế độ demo — đơn mới không tính vào báo cáo</label></div></div>'+
   '<div class="panel"><h3>Chi nhánh</h3><div class="hint" style="margin-bottom:8px">Mỗi máy bán hàng thuộc một chi nhánh; đơn bán ra được ghi theo chi nhánh đó. Bấm địa chỉ trên cùng để chọn chi nhánh khi xem báo cáo.</div><form id="brForm"><table class="t menu-t"><tr><th>Tên</th><th>Địa chỉ</th><th style="text-align:center">Máy này</th><th></th></tr>'+S.branches.map(function(b){ return '<tr data-bid="'+b.id+'"><td style="width:24%"><input data-bf="name" value="'+esc(b.name)+'"></td><td><input data-bf="address" value="'+esc(b.address)+'" placeholder="Số nhà, đường, phường…"></td><td style="text-align:center"><input type="radio" name="devbr" value="'+b.id+'" '+(b.id===S.deviceBranch?'checked':'')+' style="width:20px;height:20px"></td><td>'+(S.branches.length>1?'<button type="button" class="xbtn" data-delbr="'+b.id+'">✕</button>':'')+'</td></tr>'; }).join('')+'</table><div class="row" style="justify-content:flex-start"><button type="button" class="btn sm" data-act="addBranch">+ Thêm chi nhánh</button><button class="btn pri">Lưu chi nhánh</button></div></form></div>'+
   '<div class="panel"><h3>Nhận diện giọng nói</h3><div class="formrow"><label>Bộ nhận diện trên máy này<select class="inp" id="engSel" style="width:330px"><option value="auto"'+((st.voiceEngine||'auto')==='auto'?' selected':'')+'>Tự động (đang dùng: '+(voiceEngine()==='vosk'?'Vosk offline':voiceEngine()==='soniox'?'Soniox':'của trình duyệt')+')</option><option value="browser"'+(st.voiceEngine==='browser'?' selected':'')+(SR?'':' disabled')+'>Của trình duyệt (cần mạng, iPadOS 14.5+)</option><option value="vosk"'+(st.voiceEngine==='vosk'?' selected':'')+'>Vosk offline (chạy trên máy, máy cũ dùng được)</option><option value="soniox"'+(st.voiceEngine==='soniox'?' selected':'')+(SX.ok?'':' disabled')+'>Soniox (trả phí, cần mạng và khóa)</option></select></label><label>Gói tiếng Việt cho Vosk<select class="inp" id="voskSel" style="width:260px"><option value="lite"'+(st.voskFull?'':' selected')+'>Bản nhẹ 18MB — chỉ nghe từ trong menu</option><option value="full"'+(st.voskFull?' selected':'')+'>Bản đầy đủ 33MB — ghi đủ mọi từ</option></select></label></div><div class="hint">Vosk bản nhẹ ép mọi tiếng về từ có trong menu; bản đầy đủ ghi đúng những gì nghe được nhưng cần máy khỏe hơn. Lần đầu tải khoảng 40MB.'+(V.engine==='vosk'&&V.loadMs?' Lần nạp gần nhất: '+Math.round(V.loadMs/1000)+' giây.':'')+'</div></div>'+
-  (FB.on?'<div class="panel"><h3>Máy nhân viên</h3><div class="hint" style="margin-bottom:8px">Nhân viên quét mã hoặc mở link là bán được ngay, không cần tài khoản. Mỗi máy chỉ làm một lần.</div><div class="row" style="justify-content:flex-start;margin-top:0;flex-wrap:wrap">'+S.branches.map(function(b){ return '<button class="btn pri" data-nvlink="'+esc(b.id)+'">Link / QR '+esc(b.name)+'</button>'; }).join('')+'<button class="btn dan" data-act="nvReset">Hủy link cũ, tạo link mới</button></div></div>':'')+
   '<div class="panel"><h3>Khóa Soniox (dùng chung mọi máy)</h3><form id="sxForm"><div class="formrow"><label>'+(sxKey()?'Đã có khóa. Dán khóa mới nếu muốn thay':'Dán khóa API Soniox')+'<input class="inp" id="sxKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:330px"></label><button class="btn pri">Lưu khóa</button>'+(sxKey()?'<button type="button" class="btn" data-act="sxDel">Xóa khóa khỏi mọi máy</button>':'')+'</div></form><div class="hint">Dán một lần, các máy đã đăng nhập tài khoản quán tự nhận. Khóa nằm trong dữ liệu Firebase của quán, không nằm trong code. Có khóa thì chế độ “Tự động” dùng Soniox. Ở chế độ rảnh tay, máy chỉ gửi âm thanh lên Soniox khi có tiếng nói.</div></div>'+
   '<div class="panel"><h3>Bảo mật</h3><button class="btn" data-act="changePw">Đổi mật khẩu Quản trị</button></div>'+
   '<div class="panel"><h3>Sao lưu / khôi phục</h3><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" data-act="backup">Tải file sao lưu (.json)</button><button class="btn" data-act="backupCopy">Sao chép dữ liệu</button><label class="btn" style="display:inline-block">Khôi phục từ file<input type="file" accept=".json,application/json" id="restoreFile" class="hide"></label></div><div class="hint" style="margin-top:6px">Khôi phục sẽ thay toàn bộ dữ liệu hiện tại. Bản chính thức sẽ sao lưu tự động qua Firebase.</div></div>'+
@@ -3579,7 +3688,7 @@ function exportCsv(){
 /* =====================================================================
    navigation & events
    ===================================================================== */
-function show(id){ Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(s){ s.classList.toggle('on',s.id===id); }); }
+function show(id){ if(opOn() && id!=='sales' && id!=='op' && id!=='fbLogin'){ opGo(); return; } Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(s){ s.classList.toggle('on',s.id===id); }); }
 function rerender(){ renderSales(); renderAdmin(); if(TC.on&&TC.tab!=='chi'&&TC.tab!=='dm') tcRender(); }
 function renderStart(){
   $('#startTiles').innerHTML=S.branches.map(function(b){ return '<button class="tile" data-gosales="'+b.id+'"><b>'+esc(b.name)+'</b><span>'+esc(b.address||'')+'</span><i>›</i></button>'; }).join('')+(devKind()==='tablet'?'':
@@ -3601,10 +3710,10 @@ function pickSalesBranch(){
     var cur=S.deviceBranch;
     modal('<h3>Chọn cơ sở</h3><div class="brlist">'+S.branches.map(function(b){ return '<button class="bropt'+(b.id===cur?' on':'')+'" data-sbr="'+b.id+'"><b>'+esc(b.name)+'</b><span>'+esc(b.address||'')+'</span></button>'; }).join('')+'</div><div class="row"><button class="btn" data-close>Đóng</button></div>',function(bg,close){
       bg.addEventListener('click',function(e){ var x=e.target.closest('[data-sbr]'); if(!x) return; var id=x.getAttribute('data-sbr'); close();
-        if(id!==S.deviceBranch){ rS.browsing=false; enterSales(id); var b=branchById(id); toast('Đã chuyển sang '+(b?b.name+': '+b.address:'')); } });
+        if(id!==S.deviceBranch){ rS.browsing=false; enterSales(id); if(OP.s){ OP.s.b=id; opSave(); opHash(); opReg(); } var b=branchById(id); toast('Đã chuyển sang '+(b?b.name+': '+b.address:'')); } });
     });
   }
-  if(isPhone()) open();
+  if(isPhone() && !opOn()) open();
   else askPassword('Đổi cơ sở cho máy này?','Nhập mật khẩu Quản trị để chuyển máy sang cơ sở khác.',open,'Tiếp tục','pri');
 }
 /* Báo cáo nhanh hôm nay (chỉ trên điện thoại): từ 00:00 đến bây giờ, cơ sở đang chọn. Doanh thu ẩn, bấm "Xem" mới hiện. */
@@ -3671,7 +3780,7 @@ function tcMem(){ try{ localStorage.setItem(TC_BK,JSON.stringify({br:TC.br,wb:TC
 function tcMemGet(){ try{ var j=JSON.parse(localStorage.getItem(TC_BK)||'{}'); TC.br=j.br&&branchById(j.br)?j.br:'all'; TC.wb=j.wb&&branchById(j.wb)?j.wb:''; }catch(e){ TC.br='all'; TC.wb=''; } }
 function tcMove(id,m){ var e=(TC.ex[m]||{})[id]; if(!e) return; modal('<h3>'+esc(tcName(e))+' · '+money(e.t)+'</h3><p style="margin:0 0 4px">Khoản chi này của cơ sở nào?</p><div class="tcmv">'+tcBrOpts().map(function(b){ return '<button type="button" data-b="'+b+'" aria-pressed="'+(b===(e.br||''))+'" style="--c:'+tcBrC(b)+'">'+esc(b?tcBrN(b):'Chung cả quán')+'</button>'; }).join('')+'</div><div class="row"><button type="button" class="btn" data-close>Thôi</button></div>',function(bg,close){
   bg.addEventListener('click',function(x){ var b=x.target.closest('[data-b]'); if(!b||!tcOk()) return; var v=b.getAttribute('data-b'); close(); if(v===(e.br||'')) return; var n=clone(e); n.br=v; tcSaveEx(id,n,m); tcRender(); toast('Đã chuyển '+tcName(e)+' sang '+(v?tcBrN(v):'chung cả quán'),'ok'); }); }); }
-function goThuChi(){ if(devKind()==='tablet') return; if(V.wantWake) V.wake(false); TC.month=ymd(Date.now()).slice(0,7); TC.tab='chi'; tcMemGet(); TC.on=true; show('tc'); CC.month=TC.month; ccWatch(); tcWatch(); tcRender(); }
+function goThuChi(){ if(devKind()==='tablet'||opOn()) return; if(V.wantWake) V.wake(false); TC.month=ymd(Date.now()).slice(0,7); TC.tab='chi'; tcMemGet(); TC.on=true; show('tc'); CC.month=TC.month; ccWatch(); tcWatch(); tcRender(); }
 function tcLeave(){ TC.un.forEach(function(f){ f(); }); TC.un=[]; TC.on=false; ccStop(); toStart(); }
 function tcWatch(){
   if(!tcCloud()){ try{ var j=JSON.parse(localStorage.getItem(TC.LS)||'null'); if(j){ TC.cats=j.cats||{}; TC.ex=j.ex||{}; TC.v=j.v; TC.us=j.us||{}; } }catch(e){} if(!TC.v) tcSeed(); TC.got=true; return; }
@@ -3820,6 +3929,9 @@ document.addEventListener('click',function(e){
     commit(function(){ var o=S.orders.filter(function(x){return x.id===rid;})[0]; if(o.status==='cancelled'){ o.status='pending'; delete o.cancelledAt; } else { o.status='served'; delete o.paidAt; delete o.autoHidden; o.servedAt=o.servedAt||Date.now(); } return OK(''); });
     rS.browsing=false; renderSales(); toast('Đã mở lại đơn'); return; }
   var gs=t.closest('[data-gosales]'); if(gs){ goSales(gs.getAttribute('data-gosales')); return; }
+  var qb=t.closest('[data-qb]'); if(qb){ OP.qb=qb.getAttribute('data-qb'); qrDraw(); return; }
+  var orv=t.closest('[data-oprv]'); if(orv){ opRevoke(orv.getAttribute('data-oprv')); return; }
+  var ors=t.closest('[data-oprs]'); if(ors){ opSet(ors.getAttribute('data-oprs'),{rv:0,rs:0}).then(function(){ toast('Đã cho dùng lại'); },function(){ toast('Chưa được, kiểm tra mạng rồi thử lại','err'); }); return; }
   var tab=t.closest('[data-tab]'); if(tab){ admTab=tab.getAttribute('data-tab'); rep.sel=null; renderAdmin(); return; }
   var rt=t.closest('[data-rtab]'); if(rt){ rep.tab=rt.getAttribute('data-rtab'); rep.sel=null; renderAdmin(); return; }
   var dd=t.closest('[data-delday]'); if(dd){ e.stopPropagation(); var k=dd.getAttribute('data-delday'); var ids=validOrders().filter(function(o){return ymd(o.createdAt)===k;}).map(function(o){return o.id;});
@@ -3842,7 +3954,11 @@ document.addEventListener('click',function(e){
     case 'pickSalesBranch': pickSalesBranch(); break;
     case 'hidden': hiddenDialog(); break;
     case 'today': todayReport(); break;
-    case 'nvReset': askPassword('Hủy link nhân viên cũ?','Mọi máy nhân viên sẽ phải mở link mới mới dùng tiếp được.',function(){ staffDialog(S.deviceBranch,true); },'Hủy link cũ','dan'); break;
+    case 'nvReset': askPassword('Đổi mã QR?','Mã đã in sẽ hết dùng. Mọi máy nhân viên và iPad kết nối bằng link phải quét mã mới.',function(){ toast('Đang đổi mã…'); staffAcc(true).then(function(a){ return opResetAll(a.e); }).then(function(){ toast('Đã đổi mã. In lại mã mới để treo'); qrShow(); }).catch(staffErr); },'Đổi mã','dan'); break;
+    case 'qr': qrShow(); break;
+    case 'qrPrint': qrPrint(); break;
+    case 'opWho': opWhoDlg(); break;
+    case 'opExit': opExit(); break;
     case 'sxDel': FB.saveSx('').then(function(ok){ try{ localStorage.removeItem(SX_KEYN); }catch(x){} toast(ok||!FB.on?'Đã xóa khóa Soniox':'Mới xóa trên máy này — chưa kết nối dữ liệu quán'); applyEngine(); renderAdmin(); },function(){ toast('Chưa xóa được — kiểm tra mạng rồi thử lại','err'); }); break;
     case 'vkSkip': vkProgress(false); V.wantWake=false; micUI(); toast('Đã bỏ qua. Vẫn bán được bằng tay; vào Quản trị → Cài đặt để đổi bộ nhận diện.'); break;
 
@@ -3869,6 +3985,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('submit',function(e){
   var f=e.target;
+  if(f.id==='opForm'){ e.preventDefault(); opStart($('#opName').value); return; }
   if(f.id==='testForm'){ e.preventDefault(); $('#testOut').innerHTML=testHTML($('#testIn').value); return; }
   if(f.id==='fbForm'){ e.preventDefault(); $('#fbErr').textContent='Đang kết nối…';
     var em=$('#fbEmail').value.trim(), pw=$('#fbPass').value;
@@ -3901,11 +4018,11 @@ document.addEventListener('change',function(e){
   L.addEventListener('wheel',rTouch,{passive:true});
   window.addEventListener('resize',function(){ if($('#sales').classList.contains('on')) renderSales(); });
 })();
-DB.load(); useStaffLink(); buildVocab();
+DB.load(); useStaffLink(); opBoot(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='26/12 02:10 · Bắp Bờm';
+var APP_VER='26/12 03:20 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
