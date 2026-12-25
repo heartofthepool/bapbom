@@ -564,7 +564,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .cal strong{width:-webkit-fit-content;width:fit-content;margin:.5mm 0;padding:0 1.5mm;border-radius:2mm;background:#111;color:#fff;line-height:1.35}.cal.r6>div{line-height:1.13}.cal.r6 strong{margin:.2mm 0;line-height:1.2}.cal .qn{font-weight:700;margin-top:2mm!important;text-align:center;font-size:8.5pt}.cal .tv{display:inline-block;margin-left:.8mm;padding:0 .8mm;border-radius:1.2mm;background:#c4161c;color:#fff;font-size:5.6pt;line-height:2.7mm;vertical-align:.5mm;white-space:nowrap}.cal i.ly{text-align:left;font-style:italic}.cal u{color:#9a5200;font-weight:700}.cal ins{color:#12663a;font-weight:700}.cal .ok{background:#eef7f0}.cal .lt{background:#fdecec}.cal .er{background:#fff4e0}.cal .ab{background:#ddd}.cal .ab span{font-weight:700;margin-top:2mm;text-align:center;font-size:8.5pt}.cal .no{background:#f6f6f6}.cal .fu{color:#888}
 .sheet table{width:100%;margin-top:4mm;border-collapse:collapse;font-size:8.4pt}.sheet th,.sheet td{border:.25mm solid #666;padding:1mm 1.2mm;height:8.6mm;vertical-align:middle;font-variant-numeric:tabular-nums}.sheet th{background:#222;color:#fff;font-size:7.8pt;line-height:1.15;text-align:center}.sheet td:first-child{text-align:center}.sheet .nm{text-align:left;min-width:36mm}.sheet td b{font-size:9.4pt}.sheet .r{text-align:right;white-space:nowrap}.sheet .c{text-align:center;white-space:nowrap}.sheet .tot{font-weight:700;font-size:9.6pt;background:#f3f3f3}.sheet .ky{width:26mm}
 .sheet tr.sum td{background:#e6e6e6;font-weight:700;border-top:.6mm solid #111}.sheet .wd{margin:3mm 0 0;font-size:10pt}
-.pgl{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;-webkit-text-size-adjust:none;text-size-adjust:none}.pgi{display:block;width:100%;aspect-ratio:297/209.5;margin:0 0 14px;background:#fff}.pbar span small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.prf{position:fixed;left:-3000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none}.pgl{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;-webkit-text-size-adjust:none;text-size-adjust:none}.pgi{display:block;width:100%;aspect-ratio:297/209.5;margin:0 0 14px;background:#fff}.pbar span small{display:block;font-size:12px;font-weight:500;opacity:.8}
 @page{size:A4 landscape;margin:0}
 @media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}#prt{position:static;overflow:visible;background:#fff}.pbar{display:none}.pgs{margin:0;zoom:1!important}.pg{margin:0;break-after:page;page-break-after:always;break-inside:avoid}.pg:last-child{break-after:auto;page-break-after:auto}}
 </style>
@@ -2492,8 +2492,8 @@ function lkOut(){ LK.on=false; lkSave(); }
 function lkLock(why){ // khóa ngay: đóng mọi bảng đang mở, về màn hình chính
   lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} var A=$('#admin').classList.contains('on'), C=$('#cham').classList.contains('on'); if(!A&&!C) return;
   $('#modalRoot').innerHTML=''; var p=$('#prt'); if(p) p.remove(); if(C) ccStop(); $('#ccBody').innerHTML=''; renderStart(); show('start'); toast(why); }
-function lkCheck(){ var n=Date.now(), gap=n-LK.tick; LK.tick=n; if(!LK.on) return; if(devKind()==='laptop'&&gap>LK.GAP) lkLock('Máy vừa ngủ nên đã tự đăng xuất'); else if(n-LK.act>LK.MAX) lkLock('Lâu không dùng nên đã tự đăng xuất'); }
-function lkBusy(){ LK.tick=Date.now(); if(LK.on) LK.act=LK.tick; }   // hộp in của máy làm JS đứng lại: không phải máy ngủ
+function lkCheck(){ var n=Date.now(), gap=n-LK.tick; LK.tick=n; if(LK.pr){ LK.pr=false; LK.act=n; gap=0; } if(!LK.on) return; if(devKind()==='laptop'&&gap>LK.GAP) lkLock('Máy vừa ngủ nên đã tự đăng xuất'); else if(n-LK.act>LK.MAX) lkLock('Lâu không dùng nên đã tự đăng xuất'); }
+function lkBusy(){ LK.tick=Date.now(); LK.pr=false; if(LK.on) LK.act=LK.tick; }   // hộp in của máy làm JS đứng lại: không phải máy ngủ
 setInterval(lkCheck,1000); ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(e){ document.addEventListener(e,lkTouch,{passive:true,capture:true}); });
 document.addEventListener('visibilitychange',lkCheck); window.addEventListener('focus',lkCheck); window.addEventListener('afterprint',lkBusy);
 function noAdmin(){ if(devKind()!=='tablet') return false; toast('iPad chỉ dùng để xem và lên đơn. Quản trị, Chấm công mở trên điện thoại hoặc laptop.','err'); return true; }
@@ -3079,6 +3079,12 @@ function ccPrintStaff(m){ return ccStaff(m).filter(function(s){ return !s.gone; 
 /* iPhone/iPad: in trang web thì Safari tự chèn địa chỉ trang + chừa lề, phải chờ dựng lại cả app, và `zoom` làm chữ xem trước phình to.
    Nên vẽ sẵn từng trang ra ảnh rồi gói thành PDF (khổ DỌC, nội dung xoay 90° → để nguyên chế độ dọc vẫn ra tờ ngang), bấm In là đưa PDF cho iOS */
 var CC_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* Safari trên máy Mac: window.print() của trang chính phải chờ trang "tải xong", mà kết nối đồng bộ đơn thì luôn mở nên hộp in ra rất chậm.
+   Vì vậy in từ một khung riêng chỉ chứa ảnh các trang (đã xoay sẵn cho khổ dọc), dựng xong từ lúc xem trước */
+var CC_SAF=!CC_IOS&&/Mac/.test(navigator.platform||'')&&/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox/.test(navigator.userAgent), CC_PDF=CC_IOS||CC_SAF;
+function ccPrintFrame(box,rot){ // khung ẩn, trả về khi mọi ảnh đã sẵn sàng
+  return new Promise(function(ok,no){ var f=document.createElement('iframe'); f.className='prf'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1; box.appendChild(f); var d=f.contentDocument; d.open(); d.write('<!DOCTYPE html><html><head><title> </title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:96%;height:auto;margin:0 auto;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body></body></html>'); d.close();
+    Promise.all(rot.map(function(u){ return new Promise(function(r,e){ var i=d.createElement('img'); i.onload=r; i.onerror=e; i.src=u; d.body.appendChild(i); }); })).then(function(){ f.contentWindow.addEventListener('afterprint',lkBusy); ok(f); },no); }); }
 function ccPaint(pg,cv,K){ // vẽ một .pg (đã dàn trang ở cỡ thật) lên canvas, K = điểm ảnh / px
   var o=pg.getBoundingClientRect(), g=cv.getContext('2d'); cv.width=Math.round(o.width*K); cv.height=Math.round(o.height*K); g.setTransform(K,0,0,K,-o.left*K,-o.top*K); g.fillStyle='#fff'; g.fillRect(o.left,o.top,o.width,o.height); g.textBaseline='alphabetic';
   var px=parseFloat, clear=function(c){ return !c||c==='transparent'||/, ?0\)$/.test(c); };
@@ -3108,26 +3114,29 @@ function ccPdf(J){ // J=[{b:Uint8Array JPEG,w,h}] → PDF, mỗi ảnh ngang n�
   var x0=len; put('xref\n0 '+(N+1)+'\n0000000000 65535 f \n'); for(var i=1;i<=N;i++) put(('0000000000'+X[i]).slice(-10)+' 00000 n \n'); put('trailer\n<</Size '+(N+1)+'/Root 1 0 R>>\nstartxref\n'+x0+'\n%%EOF'); return new Blob(P,{type:'application/pdf'});
 }
 function ccJpg(cv,q){ return new Promise(function(ok,no){ cv.toBlob(function(b){ b?ok(b):no(new Error('toBlob')); },'image/jpeg',q); }); }
+function ccTurn(cv){ var t=document.createElement('canvas'), g; t.width=cv.height; t.height=cv.width; g=t.getContext('2d'); g.translate(0,cv.width); g.rotate(-Math.PI/2); g.drawImage(cv,0,0); return ccJpg(t,.9).then(function(b){ t.width=t.height=1; return b; }); }
 function ccToPdf(lay,W,alive,step){ // dựng lần lượt từng trang, hiện ảnh xem trước ngay khi xong
-  var G=lay.querySelectorAll('.pg'), cv=document.createElement('canvas'), sm=document.createElement('canvas'), J=[], U=[], i=0;
-  function next(){ if(!alive()){ U.forEach(URL.revokeObjectURL); return null; } if(i>=G.length){ cv.width=cv.height=sm.width=sm.height=1; return {pdf:ccPdf(J),urls:U}; } step(i+1,G.length); ccPaint(G[i],cv,2.6); i++;
+  var G=lay.querySelectorAll('.pg'), cv=document.createElement('canvas'), sm=document.createElement('canvas'), J=[], U=[], T=[], i=0;
+  function next(){ if(!alive()){ U.forEach(URL.revokeObjectURL); return null; } if(i>=G.length){ cv.width=cv.height=sm.width=sm.height=1; return {pdf:ccPdf(J),urls:U,rot:T}; } step(i+1,G.length); ccPaint(G[i],cv,2.6); i++;
     sm.width=1200; sm.height=Math.round(1200*cv.height/cv.width); var g=sm.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(cv,0,0,sm.width,sm.height);
-    var w=cv.width, h=cv.height; return Promise.all([ccJpg(cv,.9).then(function(b){ return new Response(b).arrayBuffer(); }),ccJpg(sm,.88)]).then(function(A){ J.push({b:new Uint8Array(A[0]),w:w,h:h}); var u=URL.createObjectURL(A[1]), im=new Image(); U.push(u); im.className='pgi'; im.alt='Trang '+i; im.src=u; W.appendChild(im); return new Promise(function(r){ setTimeout(r,0); }); }).then(next); }
+    var w=cv.width, h=cv.height; return Promise.all([ccJpg(cv,.9).then(function(b){ return new Response(b).arrayBuffer(); }),ccJpg(sm,.88),CC_SAF?ccTurn(cv):null]).then(function(A){ J.push({b:new Uint8Array(A[0]),w:w,h:h}); if(A[2]){ var ru=URL.createObjectURL(A[2]); U.push(ru); T.push(ru); } var u=URL.createObjectURL(A[1]), im=new Image(); U.push(u); im.className='pgi'; im.alt='Trang '+i; im.src=u; W.appendChild(im); return new Promise(function(r){ setTimeout(r,0); }); }).then(next); }
   return Promise.resolve().then(next);
 }
 /* mở màn xem trước. what='all' = bảng cả quán; mảng id = phiếu từng người */
 function ccPreview(what){
   var m=CC.month, L=ccPrintStaff(m), old=$('#prt'); if(old) old.remove(); if(what!=='all') L=L.filter(function(s){ return what.indexOf(s.id)>=0; }); if(!L.length){ toast('Tháng này chưa có nhân viên để in','err'); return; }
   var box=document.createElement('div'); box.id='prt'; box.innerHTML='<div class="pbar"><button type="button" class="btn" data-pr="close">Đóng</button><span>Đang chuẩn bị…</span><button type="button" class="btn ok" data-pr="go" disabled>In</button></div><div class="pgs"></div>'; document.body.appendChild(box);
-  var W=box.querySelector('.pgs'), out=null, plain=false, fname=(what==='all'?'Bảng lương':L.length===1?'Phiếu lương '+L[0].name:'Phiếu lương')+' '+m.split('-').reverse().join('-'); function fit(){ if(CC_IOS){ W.style.width=plain?'':'min(100% - 24px,297mm)'; if(!plain) return; } var k=Math.min(1,(box.clientWidth-24)/(297*96/25.4)); W.style.zoom=k; } window.addEventListener('resize',fit);
+  var W=box.querySelector('.pgs'), out=null, frame=null, plain=false, fname=(what==='all'?'Bảng lương':L.length===1?'Phiếu lương '+L[0].name:'Phiếu lương')+' '+m.split('-').reverse().join('-'); function fit(){ if(CC_PDF){ W.style.width=plain?'':'min(100% - 24px,297mm)'; if(!plain) return; } var k=Math.min(1,(box.clientWidth-24)/(297*96/25.4)); W.style.zoom=k; } window.addEventListener('resize',fit);
   function close(){ window.removeEventListener('resize',fit); box.remove(); if(out) out.urls.forEach(function(u){ URL.revokeObjectURL(u); }); }
-  function go(){ if(!out){ window.print(); lkBusy(); return; } var f=new File([out.pdf],fname.normalize('NFC').replace(/[\\/:*?"<>|]/g,' ')+'.pdf',{type:'application/pdf'}), open=function(){ var u=URL.createObjectURL(out.pdf); out.urls.push(u); if(!window.open(u,'_blank')) location.href=u; };
+  function go(){ if(!out||frame){ LK.pr=true; var w=frame?frame.contentWindow:window; try{ if(frame) w.focus(); w.print(); }catch(e){ window.print(); } lkBusy(); return; } send(); }
+  function send(){ var f=new File([out.pdf],fname.normalize('NFC').replace(/[\\/:*?"<>|]/g,' ')+'.pdf',{type:'application/pdf'}), open=function(){ var u=URL.createObjectURL(out.pdf); out.urls.push(u); if(!window.open(u,'_blank')) location.href=u; };
     if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(function(e){ if(e&&e.name!=='AbortError'&&e.name!=='InvalidStateError') open(); }); else open(); }
-  box.addEventListener('click',function(e){ var b=e.target.closest('[data-pr]'); if(!b) return; if(b.getAttribute('data-pr')==='close') close(); else go(); });
+  box.addEventListener('click',function(e){ var b=e.target.closest('[data-pr]'); if(!b) return; if(b.getAttribute('data-pr')==='close') close(); else if(b.getAttribute('data-pr')==='pdf'){ if(out){ var a=document.createElement('a'), u=URL.createObjectURL(out.pdf); out.urls.push(u); a.href=u; a.download=fname.normalize('NFC')+'.pdf'; a.click(); } } else go(); });
   var imgs=what==='all'?Promise.resolve({}):Promise.all(L.map(function(s){ return !s.av?null:Promise.race([ccGetPhoto(s.id),new Promise(function(r){ setTimeout(r,4000); })]).catch(function(){}).then(function(j){ return j||s.av; }); })).then(function(A){ var o={}; A.forEach(function(a,i){ o[L[i].id]=a; }); return o; });
-  return imgs.then(function(I){ if(!box.isConnected) return; var H=what==='all'?ccSheet(m,L):L.map(function(s){ return ccSlip(m,s,I[s.id]); }).join(''), lay=W, tx=box.querySelector('.pbar span'), bt=box.querySelector('[data-pr=go]'); if(CC_IOS){ lay=document.createElement('div'); lay.className='pgl'; box.appendChild(lay); } lay.innerHTML=H; fit();
-    return Promise.all(Array.prototype.map.call(lay.querySelectorAll('img'),function(i){ return i.decode?i.decode().catch(function(){}):0; })).then(function(){ var n=lay.querySelectorAll('.pg').length, ok=function(){ tx.textContent=n+' trang A4 ngang'; bt.disabled=false; }; if(!CC_IOS){ ok(); return; }
-      return ccToPdf(lay,W,function(){ return box.isConnected; },function(i,t){ if(t>1) tx.textContent='Đang dựng trang '+i+'/'+t; }).then(function(r){ if(!r) return; out=r; lay.remove(); ok(); tx.insertAdjacentHTML('beforeend','<small>Bấm In, rồi chọn “In” lần nữa</small>'); }).catch(function(e){ console.warn('pdf',e); if(!box.isConnected) return; plain=true; lay.remove(); W.innerHTML=H; fit(); ok(); }); }); });
+  return imgs.then(function(I){ if(!box.isConnected) return; var H=what==='all'?ccSheet(m,L):L.map(function(s){ return ccSlip(m,s,I[s.id]); }).join(''), lay=W, tx=box.querySelector('.pbar span'), bt=box.querySelector('[data-pr=go]'); if(CC_PDF){ lay=document.createElement('div'); lay.className='pgl'; box.appendChild(lay); } lay.innerHTML=H; fit();
+    return Promise.all(Array.prototype.map.call(lay.querySelectorAll('img'),function(i){ return i.decode?i.decode().catch(function(){}):0; })).then(function(){ var n=lay.querySelectorAll('.pg').length, ok=function(){ tx.textContent=n+' trang A4 ngang'; bt.disabled=false; }; if(!CC_PDF){ ok(); return; }
+      return ccToPdf(lay,W,function(){ return box.isConnected; },function(i,t){ if(t>1) tx.textContent='Đang dựng trang '+i+'/'+t; }).then(function(r){ if(!r) return; lay.remove(); if(CC_SAF) return ccPrintFrame(box,r.rot).then(function(fr){ out=r; frame=fr; ok(); bt.insertAdjacentHTML('beforebegin','<button type="button" class="btn" data-pr="pdf">Tải PDF</button>'); });
+        out=r; ok(); tx.insertAdjacentHTML('beforeend','<small>Bấm In, rồi chọn “In” lần nữa</small>'); }).catch(function(e){ console.warn('pdf',e); if(!box.isConnected) return; plain=true; lay.remove(); W.innerHTML=H; fit(); ok(); }); }); });
 }
 /* ---- thanh toán lương: chỉ ghi nhớ đã trả ai, bao nhiêu (p.<id>.paid = {a,t}). Lương đã giữ hiện riêng, không cộng vào ---- */
 function ccPaid(m,sid){ return ((CC.over[m]||{})[sid]||{}).paid||null; }
@@ -3691,7 +3700,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 23:00 · Bắp Bờm';
+var APP_VER='25/12 23:20 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
