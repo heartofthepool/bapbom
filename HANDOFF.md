@@ -34,6 +34,7 @@
 > - **Không còn “quán nghỉ”** (25/12, chủ quán yêu cầu): ngày đã qua mà không tích = **vắng mặt**, trừ chuyên cần/trách nhiệm như nghỉ. Chỉ miễn cho ngày trước `staff.start` và sau `offAt`. Trường `x` cũ trong `cc-YYYY-MM` không dùng nữa. Phiếu in: “muộn” là viên thuốc đen chữ trắng.
 > - **13h–16h luôn bị trừ** (`CC_NT`, `ccRest` trong `ccCalc`) kể cả khi chấm một ca kéo qua trưa; chỉ miễn phần nằm trong giờ ca đã xếp của bạn đó.
 > - **Lý do**: đi muộn lưu ở ô ngày `ly:{t,n}` (mẫu `CC_LY`), chỉ hiện khi có muộn; nghỉ dùng `ccGuardDay` + `w` cho mọi nhân viên (nút “Nghỉ, ghi lý do”). Hiện ở Thống kê và phiếu in (cắt ngắn bằng `ccCut`). Test `ly-do.test.js`.
+> - **Bố cục Chấm công 4 tab** (25/12 20:40): Chấm công · Phiếu lương (`slip`, `ccSlips`/`ccDetail`, mở một người một lúc qua `CC.open`, đáy `#ccFoot` có In phiếu độc lập `pall` + In tổng `psum`) · Thống kê (`ccStat`, chỉ số chung, KHÔNG liệt kê từng người) · Nhân viên (có nút Mức phụ cấp). Bỏ `ccPrintDialog`, `ccPay`. Rê chuột trên lưới: `ccHover`. Test `phieu-luong.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
