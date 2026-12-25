@@ -501,7 +501,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccs dl{display:grid;gap:8px;margin:0;padding:12px 14px;border-radius:14px;background:#18202a}.ccs dt{font-size:12px;color:var(--mut)}.ccs dd{margin:2px 0 0;font-weight:800;font-size:15px;white-space:nowrap}.ccs small{font-size:12px;color:var(--mut)}.ccs .warn dd,.ccd .w{color:#ffb84d}
 .ccd{padding:0 16px 18px}.ccd h4{margin:18px 0 4px}.ccd small{display:block;font-size:12px}
 .late,.late small,.ccs .lated dd,.ccs .lated small,#cham table.t small.late,#cham table.t .late small{color:#ff6b6b}.late{font-weight:700}.ccr .late{color:#c81e1e}
-.ccc.lt{background:#f0801f;border-color:#f0801f;color:#231200}.ccc.lt u{color:#231200}.cchint u.lt{background:#f0801f;color:#231200}.ccc.q1{background:#f7d84a;border-color:#f7d84a;color:#2b2300}.ccc.q1 u,.ccc.q1 i:not(.sh){color:#5a4500}.ccc.q0,.ccc.q0:disabled{background:rgba(247,216,74,.2);border-color:#c9ad35;color:#f7d84a;opacity:1}.ccc.q0.vg::after{color:#f7d84a}.ccc.qn,.ccc.qn:disabled{background:#596374;border-color:#596374;color:#e8edf5;opacity:1}.ccc.qn em{font-size:11.5px;line-height:1.2}.ccg thead th.shut{background:#454e5d}.cchint u.q1{background:#f7d84a;color:#2b2300}.cchint u.qn{background:#596374}
+.ccc.lt{background:#3a1a1e;border-color:#ff6b6b;color:#ff7b7b}.cchint u.lt{background:#3a1a1e;color:#ff7b7b;box-shadow:inset 0 0 0 1px #ff6b6b}.ccc.q1{background:#f7d84a;border-color:#f7d84a;color:#2b2300}.ccc.q1 u,.ccc.q1 i:not(.sh){color:#5a4500}.ccc.q0,.ccc.q0:disabled{background:rgba(247,216,74,.2);border-color:#c9ad35;color:#f7d84a;opacity:1}.ccc.q0.vg::after{color:#f7d84a}.ccc.qn,.ccc.qn:disabled{background:#596374;border-color:#596374;color:#e8edf5;opacity:1}.ccc.qn em{font-size:11.5px;line-height:1.2}.ccg thead th.shut{background:#454e5d}.cchint u.q1{background:#f7d84a;color:#2b2300}.cchint u.qn{background:#596374}
 .ccg .nm button{display:block;width:100%;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left}.ccg .nm i{display:block;line-height:1.35}
 
 #cham table.t tr.cur td{background:#232d3a}#cham table.t small{color:var(--mut)}
@@ -3640,7 +3640,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 21:30 · Bắp Bờm';
+var APP_VER='25/12 21:40 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
