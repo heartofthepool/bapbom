@@ -23,6 +23,7 @@
 > - Chấm công (`CC`, màn hình `#cham`, ô dưới Quản Trị, cần mật khẩu): Firestore `config/nhanvien` + `config/cc-YYYY-MM` (dùng rules sẵn có của config/*), mỗi ô ghi riêng bằng merge. Mỗi ngày công chụp lại giờ ca + lương lúc chấm. Tiền = giờ đến→về thực tế × lương giờ, không trừ phạt muộn, không trừ nghỉ giữa ca. Test: `dev-tests/cham-cong.test.js`.
 > - Quản trị có thêm nút Nhân viên, Lương (mở `#cham`). Lương tháng cộng đủ số phút rồi mới làm tròn (`raw`). Đi muộn = lớp `.late`/`.ccc.lt` màu đỏ.
 > - Ca làm: nhân viên có `ca` (s sáng / c chiều / n cả ngày) và `t` = giờ riêng từng ca; bấm giữ ô ngày để đổi ca riêng ngày đó (mỗi ngày công lưu `ca`). Dữ liệu cũ không có `ca` thì đoán theo giờ (`ccCaOf`).
+> - Cả ngày = làm cả 2 ca (`a,b` ca sáng; `a2,b2` ca chiều), khoảng nghỉ giữa hai ca không tính công; ngày công bản cũ ghi liền mạch thì `ccSec` tự tách bỏ 13h–16h. Giờ mặc định `CC_DEF`: sáng 5h–13h, chiều 16h–21h. Lương đã giữ: `hd` số ngày, `hm` số tiền (nhập ngày thì tự tính), chỉ hiển thị, CHƯA trừ vào lương tháng. Ghi Firestore bằng `mergeFields` để thay nguyên ô.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
