@@ -27,6 +27,7 @@
 > - Phụ cấp tháng (`ccAllow`): chuyên cần (0 ngày nghỉ), thâm niên (đủ 1 năm theo `start`, không nhân số năm), trách nhiệm (nghỉ 1–2 ngày chưa trừ, nghỉ 3 ngày trừ 500k, mỗi ngày sau đó trừ thêm 200k đến khi hết). Mức chung `CC.cf`, mức riêng `staff.am`, cả hai áp dụng TỪ tháng sửa. Ngày không ai được chấm = quán nghỉ (`ccShutHow`), đặt tay bằng cách bấm vào ngày. Vào làm/nghỉ việc giữa tháng: không tự có chuyên cần, trách nhiệm. Thưởng ngày = `tg` trong ô ngày. Xóa nhân viên = `del`, sau 30 ngày `ccPurge` xóa tên. Test: `dev-tests/phu-cap.test.js`.
 > - Ảnh nhân viên: ảnh nhỏ 144px `av` trong hồ sơ, ảnh lớn Full HD (JPEG ≤ ~675 KB) ở `config/anh-<id>`, chỉ tải khi bấm xem; nén trên máy bằng `ccShrink`; xóa hẳn cùng `ccPurge`. Test: `dev-tests/anh-nv.test.js` (cần 3 ảnh mẫu).
 > - Thanh toán lương (`ccPayDialog`): ghi nhớ đã trả ở `p.<id>.paid={a,t}`, không chuyển tiền. Lương đã giữ KHÔNG BAO GIỜ cộng/trừ vào lương tháng, chỉ hiển thị (chủ quán quyết định trả khi nghỉ việc). Cho nghỉ việc hỏi ngày nghỉ `offAt` và số ngày báo trước `nb`.
+> - Cuộn trong Chấm công: mỗi tab chỉ MỘT khung cuộn (`#ccGridWrap` cho lưới, `#ccBody` cho tab khác). Không lồng overflow-x trong trang cuộn dọc (iOS kẹt cử chỉ). Test: `dev-tests/cuon-cham-cong.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 

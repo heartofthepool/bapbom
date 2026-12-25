@@ -456,14 +456,18 @@ body:not(.phone) #sales .top .brand.salesaddr{flex:0 1 auto;min-width:120px}
 body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .micchip .dot{flex:none}
 /* ---- chấm công ---- */
-#cham.on{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+#cham.on{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#cham>.top,#ccNav,#ccBar{flex:none}
 .cctitle{font-size:19px}
 .ccbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 10px}.ccbar .btn{margin-left:auto}
 .ccmon{display:inline-flex;align-items:center;gap:4px}.ccmon b{min-width:132px;text-align:center;font-size:18px}
 .ccmon button{width:44px;height:44px;border:0;border-radius:12px;background:var(--panel2);color:#fff;font-size:24px;line-height:1}.ccmon button:disabled{opacity:.3}
 .seg.ccbr button{min-height:38px}.seg.ccbr button.on{background:var(--org);color:#2a1a05}
 .ccbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
-.ccwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:var(--panel);overscroll-behavior-x:contain}
+/* bảng chấm công: MỘT khung cuộn cả ngang lẫn dọc. Không lồng khung cuộn ngang trong trang cuộn dọc: Safari trên iPhone/iPad hay kẹt cử chỉ */
+.ccbody.grid{display:flex;flex-direction:column;overflow:hidden}
+.ccwrap{flex:0 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.ccg thead th{position:sticky;top:0;z-index:3;background:#1c2430}.ccg thead th.nm{z-index:4}.ccg thead th.sun{background:#212a37}.ccg thead th.today{background:#3a3226}.ccg thead th.shut{background:repeating-linear-gradient(135deg,#262f3c 0 5px,#1c2430 5px 10px)}
 .ccg{border-collapse:separate;border-spacing:0}
 .ccg th,.ccg td{padding:0;border-bottom:1px solid #222a35;text-align:center}
 .ccg tbody tr:last-child>*{border-bottom:0}
@@ -478,7 +482,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccc:disabled{border-color:#232c38;opacity:.55}.ccc.hold{transform:scale(.9);background:#2b3645}
 .ccc em{font-style:normal;font-weight:800;font-size:14px;line-height:1.15;font-variant-numeric:tabular-nums}.ccc i{font-style:normal;font-size:10px;font-weight:700;line-height:1.1}
 .ccc.full{background:#1f7a4a;border-color:#1f7a4a}.ccc.full em{font-size:18px}.ccc.part{background:var(--org);border-color:var(--org);color:#2a1a05}
-.cchint{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 4px 0;font-size:14px;color:#aeb7c5}.cchint u{display:inline-block;text-decoration:none;font-weight:800;font-size:12px;border-radius:6px;padding:2px 7px;margin-right:4px;color:#fff;background:#1f7a4a}.cchint u.part{background:var(--org);color:#2a1a05}
+.cchint{position:sticky;left:0;box-sizing:border-box;width:calc(100vw - 36px);border-top:1px solid #222a35;padding:12px 14px 14px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#aeb7c5}.cchint u{display:inline-block;text-decoration:none;font-weight:800;font-size:12px;border-radius:6px;padding:2px 7px;margin-right:4px;color:#fff;background:#1f7a4a}.cchint u.part{background:var(--org);color:#2a1a05}
 .ccempty{max-width:420px;margin:60px auto;text-align:center;color:#aeb7c5}.ccempty b{font-size:20px;color:var(--ink)}.ccempty p{line-height:1.5}
 .cctot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}.cctot div{background:var(--panel);padding:12px 16px}.cctot span{display:block;font-size:13px;color:var(--mut)}.cctot b{font-size:22px;font-variant-numeric:tabular-nums}.cctot div:first-child b{color:var(--org)}
 .ccnote{margin-top:12px;padding:10px 14px;border-radius:12px;background:#3a2c14;color:#ffd798;font-size:14px}
@@ -492,7 +496,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccg .nm button{display:block;width:100%;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left}.ccg .nm i{display:block;line-height:1.35}
 .cctot b .late{display:inline;font-size:inherit;color:#ff6b6b}.ccpay td.num{white-space:nowrap}.cch{margin:22px 0 -4px}.ccpay small,.ccpay .late small{display:block;font-size:12px;font-weight:400}.ccpay tr.sum td{border-bottom:0;border-top:2px solid var(--org);font-weight:800;font-size:16px}.ccpay tr.sum td:last-child{color:var(--org);font-size:18px;white-space:nowrap}
 @media (max-width:760px){.ccpay{padding:14px 10px}.ccpay table.t{font-size:14px}.ccpay table.t td,.ccpay table.t th{padding:8px 4px}.ccpay tr.sum td{font-size:14px}.ccpay tr.sum td:last-child{font-size:15.5px}}
-#cham table.t tr.cur td{background:#232d3a}#cham table.t small{color:var(--mut)}#cham .panel{overflow-x:auto}
+#cham table.t tr.cur td{background:#232d3a}#cham table.t small{color:var(--mut)}
 .ccpl{max-width:720px;display:flex;flex-direction:column;gap:8px}.ccpl h4{margin:14px 0 2px;color:var(--mut)}
 .ccpr{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;font-family:inherit;text-align:left;padding:12px 16px}.ccpr span{flex:1;min-width:0}.ccpr b{display:block;font-size:17px}.ccpr i{font-style:normal;font-size:13.5px;color:var(--mut)}.ccpr strong{font-size:15px;white-space:nowrap}.ccpr em{font-style:normal;font-weight:700;color:var(--org)}.ccpr.off{opacity:.6}
 .ccf label{display:block;font-size:14px;font-weight:600;margin-top:10px}.ccf .inp{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px}.cc2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cc2 label{min-width:0}
@@ -2861,10 +2865,10 @@ function ccRender(){
   $('#ccBar').innerHTML=(CC.tab==='staff'?'':'<div class="ccmon"><button data-cc="prev" aria-label="Tháng trước">‹</button><b>'+ccMonthName(m)+'</b><button data-cc="next" aria-label="Tháng sau"'+(m>=now?' disabled':'')+'>›</button></div>')+
     (S.branches.length>1?'<div class="seg ccbr"><button data-cc-br="all" class="'+(CC.br==='all'?'on':'')+'">Tất cả</button>'+S.branches.map(function(b){ return '<button data-cc-br="'+b.id+'" class="'+(CC.br===b.id?'on':'')+'">'+esc(b.name)+'</button>'; }).join('')+'</div>':'')+
     (CC.tab==='staff'?'<button class="btn ok" data-cc="add">+ Thêm nhân viên</button>':'')+(CC.tab==='stat'?'<button class="btn ok ccpb" data-cc="pay">Thanh toán lương</button>':'')+(CC.tab!=='grid'?'<button class="btn ccrt" data-cc="rates">Mức phụ cấp</button>':'');
-  var w=$('#ccGridWrap'), x=w?w.scrollLeft:null;
+  var w=$('#ccGridWrap'), x=w?w.scrollLeft:null, y=w?w.scrollTop:0, B=$('#ccBody'), by=CC.shown===CC.tab?B.scrollTop:0; CC.shown=CC.tab; B.classList.toggle('grid',CC.tab==='grid');
   if(CC.payDraw) CC.payDraw();
   $('#ccBody').innerHTML=CC.tab==='grid'?ccGrid():CC.tab==='stat'?ccStat():ccPeople();
-  w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t){ w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; } } else if(x!==null) w.scrollLeft=x; }
+  w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t){ w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; } } else if(x!==null) w.scrollLeft=x; w.scrollTop=y; } else B.scrollTop=by;
 }
 function ccEmpty(){ return '<div class="ccempty"><b>'+(ccCloud()&&!CC.got?'Đang tải…':'Chưa có nhân viên')+'</b>'+(ccCloud()&&!CC.got?'':'<p>Thêm tên, giờ vào ca, giờ ra ca và lương theo giờ của từng bạn, rồi chấm công ở đây.</p><button class="btn ok" data-cc="add">+ Thêm nhân viên</button>')+'</div>'; }
 function ccOther(k,s){ var c=ccCaOf(k); return c===ccCaOf(s)?'':{s:'sáng',c:'chiều',n:'cả ngày'}[c]; }   // hôm đó làm khác ca thường ngày
@@ -2879,7 +2883,7 @@ function ccGrid(){
     h+='<tr><th class="nm" scope="row"><div class="ccnm">'+ccAva(s,'sm')+'<button data-cc-edit="'+s.id+'" aria-label="Sửa ca và lương của '+esc(s.name)+'"><b>'+esc(s.name)+'</b><i>'+ccCaTx(s)+'</i><i>'+z.days+' công · '+ccDur(z.work)+'</i></button></div></th>'+D.map(function(q){ var k=K['d'+pad(q.d)], c=k&&ccCalc(k,s), cls='', tx='', al='chưa chấm';
       if(k){ var full=ccFull(k); cls=c.late?'lt':c.early?'part':'full'; tx=full?'<em>✓</em>'+(ccOther(k,s)?'<i>'+ccOther(k,s)+'</i>':''):'<em>'+(c.lateAt||c.earlyAt||'✓')+'</em><i>'+(c.late?'muộn':c.early?'về sớm':(c.work>c.std?'+'+ccDur(c.work-c.std):ccOther(k,s)))+'</i>'; al=full?'đủ công '+CC_CA[ccCaOf(k)].toLowerCase():k.a+' đến '+k.b; if(k.tg){ tx+='<u>+'+ccK(k.tg)+'</u>'; al+=', thưởng '+money(k.tg); } }
       return '<td class="'+(q.today?'today':'')+(q.wd===0?' sun':'')+(q.shut?' shut':'')+'"><button class="ccc '+cls+'" data-cc-cell="'+s.id+'|'+q.d+'"'+(q.fut?' disabled':'')+' aria-label="'+esc(s.name)+' ngày '+q.d+': '+al+'">'+tx+'</button></td>'; }).join('')+'</tr>'; });
-  return h+'</tbody></table></div><div class="cchint"><span><u class="full">✓</u> Bấm: đi làm đủ ca, đúng giờ</span><span><u class="lt">6:15</u> Bấm giữ: sửa giờ, đổi ca, thưởng hôm đó. Đi muộn hiện màu đỏ</span><span>Bấm vào ngày để đặt quán nghỉ</span><span>Bấm vào tên để đổi ca, giờ làm, lương</span><span>Bấm lại ô ✓ để bỏ chấm</span></div>';
+  return h+'</tbody></table><div class="cchint"><span><u class="full">✓</u> Bấm: đi làm đủ ca, đúng giờ</span><span><u class="lt">6:15</u> Bấm giữ: sửa giờ, đổi ca, thưởng hôm đó. Đi muộn hiện màu đỏ</span><span>Bấm vào ngày để đặt quán nghỉ</span><span>Bấm vào tên để đổi ca, giờ làm, lương</span><span>Bấm lại ô ✓ để bỏ chấm</span></div></div>';
 }
 function ccStat(){
   var m=CC.month, now=ccMonthOf(Date.now()), L=ccStaff(m), T={days:0,work:0,lateN:0,pay:0,base:0,al:0,tg:0}, miss=false;
@@ -3440,7 +3444,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 17:55 · Bắp Bờm';
+var APP_VER='25/12 18:10 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
