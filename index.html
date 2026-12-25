@@ -472,7 +472,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccg .nm{position:sticky;left:0;z-index:2;background:#1c2430;text-align:left;padding:8px 12px;min-width:148px;max-width:190px;border-right:1px solid var(--line);font-weight:400}
 .ccg thead .nm{font-size:13px;font-weight:600;color:var(--mut)}
 .ccg .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccg .nm i{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap}
-.ccg .sun{background:rgba(255,255,255,.025)}.ccg .sun i{color:#e88}
+.ccg .sun{background:rgba(255,255,255,.025)}.ccg thead .sun i{color:#e88}
 .ccg .today{background:rgba(234,160,63,.13)}.ccg thead .today,.ccg thead .today i{color:var(--org)}
 .ccc{display:flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:48px;margin:4px 3px;padding:0;border:1.5px solid #323d4d;border-radius:12px;background:transparent;color:#fff;font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s,background .12s}
 .ccc:disabled{border-color:#232c38;opacity:.55}.ccc.hold{transform:scale(.9);background:#2b3645}
@@ -497,6 +497,8 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .ccpr{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;font-family:inherit;text-align:left;padding:12px 16px}.ccpr span{flex:1;min-width:0}.ccpr b{display:block;font-size:17px}.ccpr i{font-style:normal;font-size:13.5px;color:var(--mut)}.ccpr strong{font-size:15px;white-space:nowrap}.ccpr em{font-style:normal;font-weight:700;color:var(--org)}.ccpr.off{opacity:.6}
 .ccf label{display:block;font-size:14px;font-weight:600;margin-top:10px}.ccf .inp{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px}.cc2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cc2 label{min-width:0}
 .ccf .ccck{display:flex;gap:10px;align-items:flex-start;font-weight:500}.ccck input{width:20px;height:20px;flex:none;margin:0}
+.ccca{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px;padding:4px;border-radius:14px;background:#eceae4}.ccca button{border:0;border-radius:11px;background:transparent;color:#4a5261;font-family:inherit;font-weight:700;font-size:15px;min-height:44px}.ccca button[aria-pressed=true]{background:#1a212d;color:#fff}
+.ccf .ccsh0{margin:10px 0 0;font-size:14px;color:#5b6470}
 .ccq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ccq button{border:0;border-radius:99px;background:#eceae4;color:#1c2330;font-family:inherit;font-weight:700;font-size:14px;padding:10px 14px}
 .ccr{margin-top:14px;padding:11px 14px;border-radius:12px;background:#f3f1ec;font-size:15px;line-height:1.5}.ccr .w{color:#a84300;font-weight:700}
 .ccdel,.ccoff{margin-right:auto;color:#b3261e}
@@ -2702,6 +2704,14 @@ function ccSum(m,sid){ // tổng của một nhân viên trong tháng m
   Object.keys(K).sort().forEach(function(d){ var c=ccCalc(K[d],CC.staff[sid]); z.days++; z.work+=c.work; z.std+=c.std; z.raw+=c.raw; if(c.late){ z.lateN++; z.lateM+=c.late; } if(c.early){ z.earlyN++; z.earlyM+=c.early; } z.list.push({d:+d.slice(1),k:K[d],c:c}); });
   z.pay=Math.round(z.raw/60); return z;   // cộng hết số phút rồi mới làm tròn, không lệch đồng nào
 }
+/* Ca làm: s = sáng, c = chiều, n = cả ngày. Mỗi bạn có giờ riêng cho từng ca: staff.t = {s:{a,b},c:{a,b},n:{a,b}}; staff.ca = ca thường làm; ss/se = giờ của ca đó */
+var CC_CA={s:'Ca sáng',c:'Ca chiều',n:'Cả ngày'}, CC_DEF={s:{a:'06:00',b:'14:00'},c:{a:'14:00',b:'22:00'},n:{a:'06:00',b:'22:00'}};
+function ccCaOf(x){ if(x.ca) return x.ca; var a=ccMin(x.ss), b=ccMin(x.se); return a>=660?'c':b>a&&b<=930?'s':'n'; }   // dữ liệu cũ chưa có ca: đoán theo giờ
+function ccTimes(s){ var t={}, me=ccCaOf(s); ['s','c','n'].forEach(function(k){ t[k]=s.t&&s.t[k]?{a:s.t[k].a,b:s.t[k].b}:k===me&&s.ss?{a:s.ss,b:s.se}:null; });
+  ['s','c','n'].forEach(function(k){ if(t[k]) return; // bạn này chưa đặt giờ cho ca này → lấy theo bạn khác cùng cơ sở, không có thì giờ mặc định
+    var o=Object.keys(CC.staff).map(function(i){ return CC.staff[i]; }).filter(function(x){ return x!==s && x.br===s.br && !x.off && ccCaOf(x)===k; })[0]; t[k]=o?{a:o.ss,b:o.se}:clone(CC_DEF[k]); }); return t; }
+function ccH(t){ var n=ccMin(t); return Math.floor(n/60)+'h'+(n%60?pad(n%60):''); }
+function ccCaTx(s){ return CC_CA[ccCaOf(s)].replace('Ca s','S').replace('Ca c','C')+' '+ccH(s.ss)+'–'+ccH(s.se); }
 function ccStaff(m,all){ // nhân viên hiện trong tháng m: đang làm, hoặc đã nghỉ nhưng tháng đó có công
   return Object.keys(CC.staff).map(function(id){ var s=CC.staff[id]; s.id=id; return s; }).filter(function(s){ return (all||CC.br==='all'||s.br===CC.br) && (!s.off || Object.keys((CC.marks[m]||{})[s.id]||{}).length); }).sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
 }
@@ -2729,7 +2739,7 @@ function ccPut(m,sid,day,k){ // k=null → bỏ chấm. Chỉ ghi đúng ô vừ
   ccRender();
 }
 function ccPutStaff(id,s){
-  var v={name:s.name,br:s.br,ss:s.ss,se:s.se,rate:+s.rate||0,ord:s.ord||0,off:!!s.off}; CC.staff[id]=v;
+  var v={name:s.name,br:s.br,ca:s.ca,t:s.t,ss:s.ss,se:s.se,rate:+s.rate||0,ord:s.ord||0,off:!!s.off}; CC.staff[id]=v;
   if(!ccCloud()) ccLocalSave(); else { var x={}; x[id]=v; FB.db.collection('config').doc('nhanvien').set({list:x},{merge:true}).catch(ccErr); }
   ccRender();
 }
@@ -2751,6 +2761,7 @@ function ccRender(){
   w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t){ w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; } } else if(x!==null) w.scrollLeft=x; }
 }
 function ccEmpty(){ return '<div class="ccempty"><b>'+(ccCloud()&&!CC.got?'Đang tải…':'Chưa có nhân viên')+'</b>'+(ccCloud()&&!CC.got?'':'<p>Thêm tên, giờ vào ca, giờ ra ca và lương theo giờ của từng bạn, rồi chấm công ở đây.</p><button class="btn ok" data-cc="add">+ Thêm nhân viên</button>')+'</div>'; }
+function ccOther(k,s){ var c=ccCaOf(k); return c===ccCaOf(s)?'':{s:'sáng',c:'chiều',n:'cả ngày'}[c]; }   // hôm đó làm khác ca thường ngày
 function ccGrid(){
   var m=CC.month, L=ccStaff(m), n=ccDays(m), td=ymd(Date.now()), p=m.split('-'), h='', D=[];
   if(ccCloud() && CC.got && !CC.marks[m]) return '<div class="ccempty"><b>Đang tải…</b></div>';   // chưa biết tháng này đã chấm gì thì chưa cho bấm
@@ -2758,10 +2769,10 @@ function ccGrid(){
   for(var d=1;d<=n;d++){ var ds=m+'-'+pad(d), wd=new Date(+p[0],+p[1]-1,d).getDay(); D.push({d:d,ds:ds,wd:wd,fut:ds>td,today:ds===td}); }
   h='<div class="ccwrap" id="ccGridWrap"><table class="ccg"><thead><tr><th class="nm">Nhân viên</th>'+D.map(function(z){ return '<th class="'+(z.today?'today ':'')+(z.wd===0?'sun':'')+'"><i>'+CC_WD[z.wd]+'</i>'+z.d+'</th>'; }).join('')+'</tr></thead><tbody>';
   L.forEach(function(s){ var K=(CC.marks[m]||{})[s.id]||{}, z=ccSum(m,s.id);
-    h+='<tr><th class="nm" scope="row"><button data-cc-edit="'+s.id+'" aria-label="Sửa ca và lương của '+esc(s.name)+'"><b>'+esc(s.name)+'</b><i>Ca '+s.ss+' – '+s.se+'</i><i>'+z.days+' công · '+ccDur(z.work)+'</i></button></th>'+D.map(function(q){ var k=K['d'+pad(q.d)], c=k&&ccCalc(k,s), cls='', tx='', al='chưa chấm';
-      if(k){ var full=k.a===k.ss&&k.b===k.se; cls=c.late?'lt':c.early?'part':'full'; tx=full?'<em>✓</em>':'<em>'+(c.late?k.a:c.early?k.b:'✓')+'</em><i>'+(c.late?'muộn':c.early?'về sớm':(c.work>c.std?'+'+ccDur(c.work-c.std):''))+'</i>'; al=full?'đủ công':k.a+' đến '+k.b; }
+    h+='<tr><th class="nm" scope="row"><button data-cc-edit="'+s.id+'" aria-label="Sửa ca và lương của '+esc(s.name)+'"><b>'+esc(s.name)+'</b><i>'+ccCaTx(s)+'</i><i>'+z.days+' công · '+ccDur(z.work)+'</i></button></th>'+D.map(function(q){ var k=K['d'+pad(q.d)], c=k&&ccCalc(k,s), cls='', tx='', al='chưa chấm';
+      if(k){ var full=k.a===k.ss&&k.b===k.se; cls=c.late?'lt':c.early?'part':'full'; tx=full?'<em>✓</em>'+(ccOther(k,s)?'<i>'+ccOther(k,s)+'</i>':''):'<em>'+(c.late?k.a:c.early?k.b:'✓')+'</em><i>'+(c.late?'muộn':c.early?'về sớm':(c.work>c.std?'+'+ccDur(c.work-c.std):ccOther(k,s)))+'</i>'; al=full?'đủ công '+CC_CA[ccCaOf(k)].toLowerCase():k.a+' đến '+k.b; }
       return '<td class="'+(q.today?'today':'')+(q.wd===0?' sun':'')+'"><button class="ccc '+cls+'" data-cc-cell="'+s.id+'|'+q.d+'"'+(q.fut?' disabled':'')+' aria-label="'+esc(s.name)+' ngày '+q.d+': '+al+'">'+tx+'</button></td>'; }).join('')+'</tr>'; });
-  return h+'</tbody></table></div><div class="cchint"><span><u class="full">✓</u> Bấm: đi làm đủ ca, đúng giờ</span><span><u class="lt">6:15</u> Bấm giữ: sửa giờ đến, giờ về. Đi muộn hiện màu đỏ</span><span>Bấm vào tên để đổi giờ ca, lương</span><span>Bấm lại ô ✓ để bỏ chấm</span></div>';
+  return h+'</tbody></table></div><div class="cchint"><span><u class="full">✓</u> Bấm: đi làm đủ ca, đúng giờ</span><span><u class="lt">6:15</u> Bấm giữ: sửa giờ đến, giờ về hoặc đổi ca hôm đó. Đi muộn hiện màu đỏ</span><span>Bấm vào tên để đổi ca, giờ làm, lương</span><span>Bấm lại ô ✓ để bỏ chấm</span></div>';
 }
 function ccStat(){
   var m=CC.month, now=ccMonthOf(Date.now()), L=ccStaff(m), T={days:0,work:0,lateN:0,pay:0}, miss=false;
@@ -2770,7 +2781,7 @@ function ccStat(){
     var h='<div class="ccs'+(op?' open':'')+'"><button class="ccsh" data-cc-open="'+s.id+'" aria-expanded="'+op+'"><span><b>'+esc(s.name)+'</b><i>'+(s.off?'Đã nghỉ việc · ':'')+(s.rate?money(s.rate)+'/giờ':'Chưa nhập lương giờ')+'</i></span><strong>'+money(z.pay)+'</strong><em>'+(op?'▴':'▾')+'</em></button>'+
       '<dl><div><dt>Ngày công</dt><dd>'+z.days+'</dd></div><div><dt>Giờ làm thực tế</dt><dd>'+ccDur(z.work)+'</dd><small>'+ccNum(z.work)+' phút</small></div><div class="'+(z.lateN?'lated':'')+'"><dt>Đi muộn</dt><dd>'+z.lateN+' ngày</dd>'+(z.lateN?'<small>'+z.lateM+' phút</small>':'')+'</div><div class="'+(z.earlyN?'warn':'')+'"><dt>Về sớm</dt><dd>'+z.earlyN+' ngày</dd>'+(z.earlyN?'<small>'+z.earlyM+' phút</small>':'')+'</div></dl>';
     if(op){ var p=m.split('-');
-      h+='<div class="ccd"><h4>Từng ngày · '+ccMonthName(m)+'</h4>'+(z.list.length?'<table class="t"><tr><th>Ngày</th><th>Đến – Về</th><th class="num">Giờ</th><th class="num">Tiền</th></tr>'+z.list.map(function(q){ return '<tr><td>'+CC_WD[new Date(+p[0],+p[1]-1,q.d).getDay()]+' '+q.d+'/'+(+p[1])+'</td><td>'+q.k.a+' – '+q.k.b+(q.c.late?'<small class="late">muộn '+q.c.late+' phút</small>':'')+(q.c.early?'<small class="w">về sớm '+q.c.early+' phút</small>':'')+'</td><td class="num">'+ccDur(q.c.work)+'</td><td class="num">'+money(q.c.pay)+'</td></tr>'; }).join('')+'</table>':'<p>Tháng này chưa có ngày công.</p>')+
+      h+='<div class="ccd"><h4>Từng ngày · '+ccMonthName(m)+'</h4>'+(z.list.length?'<table class="t"><tr><th>Ngày</th><th>Đến – Về</th><th class="num">Giờ</th><th class="num">Tiền</th></tr>'+z.list.map(function(q){ return '<tr><td>'+CC_WD[new Date(+p[0],+p[1]-1,q.d).getDay()]+' '+q.d+'/'+(+p[1])+'<small>'+CC_CA[ccCaOf(q.k)]+'</small></td><td>'+q.k.a+' – '+q.k.b+(q.c.late?'<small class="late">muộn '+q.c.late+' phút</small>':'')+(q.c.early?'<small class="w">về sớm '+q.c.early+' phút</small>':'')+'</td><td class="num">'+ccDur(q.c.work)+'</td><td class="num">'+money(q.c.pay)+'</td></tr>'; }).join('')+'</table>':'<p>Tháng này chưa có ngày công.</p>')+
         '<h4>Các tháng</h4>'+ccMonths([s])+'</div>'; }
     return h+'</div>'; }).join('');
   return '<div class="cctot"><div><span>Tổng lương phải trả '+ccMonthName(m).toLowerCase()+(m===now?', tính đến hôm nay':'')+'</span><b>'+money(T.pay)+'</b></div><div><span>Ngày công</span><b>'+T.days+'</b></div><div><span>Giờ làm</span><b>'+ccDur(T.work)+'</b><span>'+ccNum(T.work)+' phút</span></div><div><span>Lượt đi muộn</span><b>'+ccLate(T.lateN,T.lateN)+'</b></div></div>'+
@@ -2793,41 +2804,45 @@ function ccMonths(only){ // bảng tổng theo tháng, mới nhất ở trên; b
 function ccPeople(){
   var A=Object.keys(CC.staff).map(function(id){ var s=CC.staff[id]; s.id=id; return s; }).filter(function(s){ return CC.br==='all'||s.br===CC.br; }).sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
   if(!A.length) return ccEmpty();
-  function row(s){ return '<button class="ccpr'+(s.off?' off':'')+'" data-cc-edit="'+s.id+'"><span><b>'+esc(s.name)+'</b><i>'+esc((branchById(s.br)||{}).name||'')+' · ca '+s.ss+' – '+s.se+'</i></span><strong>'+(s.rate?money(s.rate)+'/giờ':'Chưa nhập lương')+'</strong><em>Sửa</em></button>'; }
+  function row(s){ return '<button class="ccpr'+(s.off?' off':'')+'" data-cc-edit="'+s.id+'"><span><b>'+esc(s.name)+'</b><i>'+esc((branchById(s.br)||{}).name||'')+' · '+CC_CA[ccCaOf(s)]+' '+s.ss+' – '+s.se+'</i></span><strong>'+(s.rate?money(s.rate)+'/giờ':'Chưa nhập lương')+'</strong><em>Sửa</em></button>'; }
   var on=A.filter(function(s){ return !s.off; }), off=A.filter(function(s){ return s.off; });
   return '<div class="ccpl">'+on.map(row).join('')+(off.length?'<h4>Đã nghỉ việc</h4>'+off.map(row).join(''):'')+'</div>';
 }
+function ccSeg(on){ return '<div class="ccca" role="group" aria-label="Ca làm">'+['s','c','n'].map(function(k){ return '<button type="button" data-ca="'+k+'" aria-pressed="'+(k===on)+'">'+CC_CA[k]+'</button>'; }).join('')+'</div>'; }
+function ccSegOn(bg,c){ Array.prototype.forEach.call(bg.querySelectorAll('[data-ca]'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-ca')===c?'true':'false'); }); }
 /* ---- hộp sửa giờ (bấm giữ) ---- */
 function ccEditDay(sid,day){
-  var m=CC.month, s=CC.staff[sid]; if(!s) return; var old=((CC.marks[m]||{})[sid]||{})['d'+pad(day)], base=old||{a:s.ss,b:s.se,ss:s.ss,se:s.se,r:s.rate}, p=m.split('-'), wd=new Date(+p[0],+p[1]-1,day).getDay();
-  modal('<h3>'+esc(s.name)+' · '+(wd?'Thứ '+(wd+1):'Chủ nhật')+', '+day+'/'+(+p[1])+'</h3><p style="margin-top:0">Ca '+base.ss+' – '+base.se+'</p><form class="ccf"><div class="cc2"><label>Giờ đến<input class="inp" type="time" name="a" required value="'+base.a+'"></label><label>Giờ về<input class="inp" type="time" name="b" required value="'+base.b+'"></label></div>'+
+  var m=CC.month, s=CC.staff[sid]; if(!s) return; var old=((CC.marks[m]||{})[sid]||{})['d'+pad(day)], base=clone(old||{a:s.ss,b:s.se,ss:s.ss,se:s.se,r:s.rate,ca:ccCaOf(s)}), TM=ccTimes(s), p=m.split('-'), wd=new Date(+p[0],+p[1]-1,day).getDay();
+  modal('<h3>'+esc(s.name)+' · '+(wd?'Thứ '+(wd+1):'Chủ nhật')+', '+day+'/'+(+p[1])+'</h3><form class="ccf">'+ccSeg(ccCaOf(base))+'<p class="ccsh0"></p><div class="cc2"><label>Giờ đến<input class="inp" type="time" name="a" required value="'+base.a+'"></label><label>Giờ về<input class="inp" type="time" name="b" required value="'+base.b+'"></label></div>'+
     '<div class="ccq">'+[0,5,10,15,30,60].map(function(n){ return '<button type="button" data-late="'+n+'">'+(n?'Muộn '+(n===60?'1 giờ':n+"'"):'Đúng giờ')+'</button>'; }).join('')+'</div><div class="ccr" aria-live="polite"></div>'+
     '<div class="row">'+(old?'<button type="button" class="btn ccdel">Bỏ chấm</button>':'')+'<button type="button" class="btn" data-close>Thôi</button><button class="btn ok">Lưu lại</button></div></form>',function(bg,close){
     var f=bg.querySelector('form');
-    function val(){ return {a:f.a.value.slice(0,5),b:f.b.value.slice(0,5),ss:base.ss,se:base.se,r:+base.r||+s.rate||0}; }
-    function upd(){ var k=val(), R=bg.querySelector('.ccr'); if(!k.a||!k.b||k.a===k.b){ R.innerHTML='<span class="w">Nhập giờ đến và giờ về khác nhau</span>'; return; } var c=ccCalc(k,s);
+    function val(){ return {a:f.a.value.slice(0,5),b:f.b.value.slice(0,5),ss:base.ss,se:base.se,r:+base.r||+s.rate||0,ca:ccCaOf(base)}; }
+    function upd(){ var k=val(), R=bg.querySelector('.ccr'); bg.querySelector('.ccsh0').textContent='Giờ làm ca này của '+s.name+': '+base.ss+' – '+base.se; if(!k.a||!k.b||k.a===k.b){ R.innerHTML='<span class="w">Nhập giờ đến và giờ về khác nhau</span>'; return; } var c=ccCalc(k,s);
       R.innerHTML='Làm <b>'+ccDur(c.work)+'</b>'+(c.late?' · <span class="late">muộn '+c.late+' phút</span>':'')+(c.early?' · <span class="w">về sớm '+c.early+' phút</span>':'')+(c.work>c.std?' · hơn ca '+ccDur(c.work-c.std):'')+(c.rate?' · <b>'+money(c.pay)+'</b>':'')+(c.work>960?'<br><span class="w">Hơn 16 giờ, xem lại giờ về nhé</span>':''); }
     f.addEventListener('input',upd); upd();
-    bg.addEventListener('click',function(e){ var q=e.target.closest('[data-late]'); if(q){ f.a.value=ccHM(ccMin(base.ss)+ +q.getAttribute('data-late')); upd(); } if(e.target.closest('.ccdel')){ if(!ccReady()) return; close(); ccPut(m,sid,day,null); toast('Đã bỏ chấm ngày '+day); } });
+    bg.addEventListener('click',function(e){ var ca=e.target.closest('[data-ca]'); if(ca){ var c=ca.getAttribute('data-ca'); ccSegOn(bg,c); base.ca=c; base.ss=TM[c].a; base.se=TM[c].b; f.a.value=base.ss; f.b.value=base.se; upd(); return; } var q=e.target.closest('[data-late]'); if(q){ f.a.value=ccHM(ccMin(base.ss)+ +q.getAttribute('data-late')); upd(); } if(e.target.closest('.ccdel')){ if(!ccReady()) return; close(); ccPut(m,sid,day,null); toast('Đã bỏ chấm ngày '+day); } });
     f.addEventListener('submit',function(e){ e.preventDefault(); var k=val(); if(!k.a||!k.b||k.a===k.b){ toast('Giờ đến và giờ về chưa đúng','err'); return; } if(!ccReady()) return; close(); ccPut(m,sid,day,k); toast('Đã lưu giờ của '+s.name,'ok'); });
   });
 }
 /* ---- thêm / sửa nhân viên ---- */
 function ccEditStaff(id){
-  var L=Object.keys(CC.staff), last=CC.staff[L[L.length-1]]||{}, s=id?CC.staff[id]:{name:'',br:CC.br!=='all'?CC.br:S.deviceBranch,ss:last.ss||'06:00',se:last.se||'14:00',rate:0};
+  var L=Object.keys(CC.staff), s=id?CC.staff[id]:{name:'',br:CC.br!=='all'?CC.br:S.deviceBranch,ca:'s',rate:0}, TM=ccTimes(s), ca=ccCaOf(s);
   modal('<h3>'+(id?'Sửa nhân viên':'Thêm nhân viên')+'</h3><form class="ccf"><label>Tên<input class="inp" name="nm" required maxlength="40" autocomplete="off" value="'+esc(s.name)+'"></label>'+
     (S.branches.length>1?'<label>Cơ sở<select class="inp" name="br">'+S.branches.map(function(b){ return '<option value="'+b.id+'"'+(b.id===s.br?' selected':'')+'>'+esc(b.name+(b.address?' · '+b.address:''))+'</option>'; }).join('')+'</select></label>':'')+
-    '<div class="cc2"><label>Phải có mặt lúc<input class="inp" type="time" name="ss" required value="'+s.ss+'"></label><label>Hết ca lúc<input class="inp" type="time" name="se" required value="'+s.se+'"></label></div><label>Lương 1 giờ (đồng)<input class="inp" name="rate" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 25.000" value="'+(s.rate?s.rate.toLocaleString('vi-VN'):'')+'"></label>'+
-    (id?'<label class="ccck"><input type="checkbox" name="re"> Tính lại lương mới cho các ngày đã chấm trong '+ccMonthName(CC.month).toLowerCase()+'</label>':'')+
+    '<label>Ca thường làm</label>'+ccSeg(ca)+'<div class="cc2"><label>Giờ vào làm<input class="inp" type="time" name="ss" required value="'+TM[ca].a+'"></label><label>Giờ tan làm<input class="inp" type="time" name="se" required value="'+TM[ca].b+'"></label></div><label>Lương 1 giờ (đồng)<input class="inp" name="rate" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 25.000" value="'+(s.rate?s.rate.toLocaleString('vi-VN'):'')+'"></label>'+
+    (id?'<label class="ccck"><input type="checkbox" name="re"> Áp dụng giờ ca và lương này cho cả các ngày đã chấm trong '+ccMonthName(CC.month).toLowerCase()+'</label>':'')+
     '<div class="row">'+(id?'<button type="button" class="btn ccoff">'+(s.off?'Đi làm lại':'Nghỉ việc')+'</button>':'')+'<button type="button" class="btn" data-close>Thôi</button><button class="btn ok">Lưu</button></div></form>',function(bg,close){
     var f=bg.querySelector('form'), num=function(){ return +f.rate.value.replace(/\D/g,'')||0; };
+    function keep(){ if(f.ss.value&&f.se.value) TM[ca]={a:f.ss.value.slice(0,5),b:f.se.value.slice(0,5)}; }
+    bg.addEventListener('click',function(e){ var b=e.target.closest('[data-ca]'); if(!b) return; keep(); ca=b.getAttribute('data-ca'); ccSegOn(bg,ca); f.ss.value=TM[ca].a; f.se.value=TM[ca].b; });
     f.rate.addEventListener('input',function(){ var n=num(); f.rate.value=n?n.toLocaleString('vi-VN'):''; });
     function save(off){ if(!ccReady()) return; var nm=f.nm.value.trim(); if(!nm){ toast('Nhập tên đã bro','err'); return; } if(f.ss.value===f.se.value){ toast('Giờ vào ca và ra ca phải khác nhau','err'); return; }
       var r=num(); if(r && r<1000){ toast('Lương giờ thấp quá — nhập đủ số, ví dụ 25.000','err'); return; }
       if(r>500000){ toast('Lương '+money(r)+' một giờ có vẻ thừa số 0 — xem lại nhé','err'); return; }
-      close(); var nid=id||uid(), ord=id?s.ord:L.reduce(function(a,k){ return Math.max(a,CC.staff[k].ord||0); },0)+1;
-      if(id && f.re && f.re.checked){ var K=(CC.marks[CC.month]||{})[id]||{}; Object.keys(K).forEach(function(d){ var k=clone(K[d]); k.r=r; ccPut(CC.month,id,+d.slice(1),k); }); }
-      ccPutStaff(nid,{name:nm,br:f.br?f.br.value:S.branches[0].id,ss:f.ss.value.slice(0,5),se:f.se.value.slice(0,5),rate:r,ord:ord,off:off}); toast('Đã lưu '+nm,'ok'); }
+      keep(); close(); var old=id?ccCaOf(s):ca, nid=id||uid(), ord=id?s.ord:L.reduce(function(a,k){ return Math.max(a,CC.staff[k].ord||0); },0)+1;
+      if(id && f.re && f.re.checked){ var K=(CC.marks[CC.month]||{})[id]||{}; Object.keys(K).forEach(function(d){ var k=clone(K[d]), kc=ccCaOf(k), n=kc===old?TM[ca]:s.t&&s.t[kc]?TM[kc]:{a:k.ss,b:k.se}; if(k.a===k.ss) k.a=n.a; if(k.b===k.se) k.b=n.b; k.ss=n.a; k.se=n.b; k.ca=kc===old?ca:kc; k.r=r; ccPut(CC.month,id,+d.slice(1),k); }); }
+      ccPutStaff(nid,{name:nm,br:f.br?f.br.value:S.branches[0].id,ca:ca,t:TM,ss:TM[ca].a,se:TM[ca].b,rate:r,ord:ord,off:off}); toast('Đã lưu '+nm,'ok'); }
     f.addEventListener('submit',function(e){ e.preventDefault(); save(!!s.off); });
     var o=bg.querySelector('.ccoff'); if(o) o.addEventListener('click',function(){ save(!s.off); });
   });
@@ -2849,7 +2864,7 @@ function ccEditStaff(id){
     var t=e.target, b, c=cell(e);
     if(c){ var s=CC.staff[c.sid], k=((CC.marks[CC.month]||{})[c.sid]||{})['d'+pad(c.day)]; if(!s) return;
       if(k && (k.a!==k.ss||k.b!==k.se)){ ccEditDay(c.sid,c.day); return; }     // ô đã sửa giờ: mở ra xem, không xóa mất
-      if(!ccReady()) return; ccPut(CC.month,c.sid,c.day,k?null:{a:s.ss,b:s.se,ss:s.ss,se:s.se,r:+s.rate||0}); return; }
+      if(!ccReady()) return; ccPut(CC.month,c.sid,c.day,k?null:{a:s.ss,b:s.se,ss:s.ss,se:s.se,r:+s.rate||0,ca:ccCaOf(s)}); return; }
     if(b=t.closest('[data-cc-tab]')){ CC.tab=b.getAttribute('data-cc-tab'); CC.first=true; if(CC.tab==='stat') ccLoadAll(); ccRender(); return; }
     if(b=t.closest('[data-cc-br]')){ CC.br=b.getAttribute('data-cc-br'); ccRender(); return; }
     if(b=t.closest('[data-cc-open]')){ var o=b.getAttribute('data-cc-open'); CC.open=CC.open===o&&b.tagName!=='TR'?null:o; ccRender(); if(b.tagName==='TR'){ var q=document.querySelector('.ccs.open'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return; }
@@ -3240,7 +3255,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='25/12 16:25 · Bắp Bờm';
+var APP_VER='25/12 16:40 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
