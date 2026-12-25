@@ -28,6 +28,7 @@
 > - Ảnh nhân viên: ảnh nhỏ 144px `av` trong hồ sơ, ảnh lớn Full HD (JPEG ≤ ~675 KB) ở `config/anh-<id>`, chỉ tải khi bấm xem; nén trên máy bằng `ccShrink`; xóa hẳn cùng `ccPurge`. Test: `dev-tests/anh-nv.test.js` (cần 3 ảnh mẫu).
 > - Thanh toán lương (`ccPayDialog`): ghi nhớ đã trả ở `p.<id>.paid={a,t}`, không chuyển tiền. Lương đã giữ KHÔNG BAO GIỜ cộng/trừ vào lương tháng, chỉ hiển thị (chủ quán quyết định trả khi nghỉ việc). Cho nghỉ việc hỏi ngày nghỉ `offAt` và số ngày báo trước `nb`.
 > - Cuộn trong Chấm công: mỗi tab chỉ MỘT khung cuộn (`#ccGridWrap` cho lưới, `#ccBody` cho tab khác). Không lồng overflow-x trong trang cuộn dọc (iOS kẹt cử chỉ). Test: `dev-tests/cuon-cham-cong.test.js`.
+> - In lương (nút In ở Thống kê): `ccSheet` bảng cả quán, `ccSlip` phiếu một người = đúng 1 trang A4 ngang; xem trước ở `#prt`, in bằng `window.print()` + `@page{size:A4 landscape;margin:0}`. Tên chủ quán `CC_OWNER`, tên quán `CC_SHOP`. Test xuất PDF: `node dev-tests/in-luong.test.js ảnh.jpg`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
