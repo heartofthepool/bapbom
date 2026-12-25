@@ -10,7 +10,8 @@ async function mk(url,o={}){ const c=o.c||await b.newContext({viewport:o.v||{wid
 const on=p=>p.evaluate(()=>[...document.querySelectorAll('.screen.on')].map(x=>x.id).join()), W=(p,t=350)=>p.waitForTimeout(t);
 const at=(p,t)=>p.clock.setSystemTime(new Date('2026-12-'+t+'+07:00')).then(()=>W(p,5600));
 const A=await mk(); await A.fill('#fbEmail','q@h.vn'); await A.fill('#fbPass','quan123'); await A.click('#fbForm button'); await W(A,600); await A.evaluate(()=>setPw('mk99')); await W(A);
-assert.deepEqual(await A.evaluate(()=>['21:29','21:30','23:59','00:00','03:59','04:00','12:00'].map(h=>opNightAt(Date.parse('2026-12-25T'+h+':00+07:00')))),[false,true,true,true,true,false,false]);
+assert.deepEqual(await A.evaluate(()=>['21:29','21:30','23:59','00:00','03:59','04:00','12:00'].map(h=>opNightAt(Date.parse('2026-12-28T'+h+':00+07:00')))),[false,true,true,true,true,false,false]);
+assert.deepEqual(await A.evaluate(()=>['25T22:30','26T02:00','26T21:29','26T21:30','27T02:00'].map(h=>opNightAt(Date.parse('2026-12-'+h+':00+07:00')))),[false,false,false,true,true]);
 // QR
 await A.click('.logo-card'); await A.waitForSelector('#qrBox svg'); await A.waitForFunction(()=>!document.querySelector('#qrPr').disabled); assert.equal(await on(A),'qrs'); await A.screenshot({path:'/tmp/o-qr.png'});
 const url=()=>A.evaluate(async()=>{ const r=await staffAcc(false); return location.origin+location.pathname+staffHash({e:r.e,p:r.p,b:OP.qb,o:1}); });
@@ -29,7 +30,7 @@ await N.reload(); await W(N,900); assert.equal(await on(N),'sales'); const id=aw
 // mở link đang dùng ở nơi khác (thêm vào MH chính): cùng phiên
 const H=await mk(await N.evaluate(()=>location.href)); assert.equal(await H.evaluate(()=>OP.s.id+OP.s.n),id+'Lan'); await H.close();
 // đêm
-await at(N,'25T21:29:30'); assert(!await N.isVisible('#opNight')); await at(N,'25T21:30:01'); assert(await N.isVisible('#opNight')); await N.reload(); await W(N,900); assert(await N.isVisible('#opNight')); await at(N,'26T03:59:30'); assert(await N.isVisible('#opNight')); assert.equal((await N.innerText('#opNight')).trim(),''); const n0=Object.keys(store.orders).length; await N.evaluate(()=>handleUtterance('một bún cá rô','ptt')); assert.equal(Object.keys(store.orders).length,n0); await N.screenshot({path:'/tmp/o-night.png'}); await at(N,'26T04:00:00'); assert(!await N.isVisible('#opNight')); assert.equal(await on(N),'sales');
+await at(N,'26T21:29:30'); assert(!await N.isVisible('#opNight')); await at(N,'26T21:30:01'); assert(await N.isVisible('#opNight')); await N.reload(); await W(N,900); assert(await N.isVisible('#opNight')); await at(N,'27T03:59:30'); assert(await N.isVisible('#opNight')); assert.equal((await N.innerText('#opNight')).trim(),''); const n0=Object.keys(store.orders).length; await N.evaluate(()=>handleUtterance('một bún cá rô','ptt')); assert.equal(Object.keys(store.orders).length,n0); await N.screenshot({path:'/tmp/o-night.png'}); await at(N,'27T04:00:00'); assert(!await N.isVisible('#opNight')); assert.equal(await on(N),'sales');
 // máy chủ quán mở QR: vào chế độ order, mở địa chỉ thường lại về trang chủ
 const O=await mk(null,{c:A.context()}); await O.goto(U); await W(O,900); assert.equal(await on(O),'op'); await O.goto(base+'?y=1'); await W(O,900); assert.notEqual(await on(O),'op'); await O.close();
 // đổi cơ sở + thoát phải có mật khẩu

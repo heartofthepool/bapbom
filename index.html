@@ -1018,7 +1018,8 @@ function opSnap(d){ var c=!!(d.metadata&&d.metadata.fromCache); OP.L=d.exists&&d
   if($('#admin').classList.contains('on')&&admTab==='login') renderAdmin(); }
 function opQuiet(){ hold=null; overlay(false); if(V.wantWake) V.wake(false); if(V.ptt) V.ptt=null; if(V.closeMic) V.closeMic(); if(SPK.en) spkStop(true); }
 /* 21h30 → 4h00 (giờ Việt Nam): che kín, chỉ còn logo */
-function opNightAt(t){ var x=new Date(t+7*36e5), m=x.getUTCHours()*60+x.getUTCMinutes(); return m>=1290||m<240; }
+var OP_FROM=Date.parse('2026-12-26T21:30:00+07:00');   // trước mốc này mở suốt để chủ quán test
+function opNightAt(t){ if(t<OP_FROM) return false; var x=new Date(t+7*36e5), m=x.getUTCHours()*60+x.getUTCMinutes(); return m>=1290||m<240; }
 function opNight(){ if(!OP.s) return; var n=opNightAt(Date.now()); if(n===OP.night) return; OP.night=n; $('#opNight').hidden=!n; if(n){ opQuiet(); $('#modalRoot').innerHTML=''; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } else { if(afterReadyDone){ if($('#sales').classList.contains('on')) autoMic(); else opGo(); } updCheck(); } }
 function opGo(){ var s=OP.s, w=$('#opWho'); if(!s) return; w.hidden=!s.n; w.textContent=s.n||'';
   if(s.rv){ opQuiet(); $('#modalRoot').innerHTML=''; opScr(s.rs?'old':'rv'); } else if(!s.n) opScr('name'); else if(!$('#sales').classList.contains('on')){ enterSales(s.b); autoMic(); } }
@@ -4022,7 +4023,7 @@ DB.load(); useStaffLink(); opBoot(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='26/12 03:20 · Bắp Bờm';
+var APP_VER='26/12 03:40 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
