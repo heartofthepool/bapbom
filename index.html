@@ -457,6 +457,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .micchip .dot{flex:none}
 /* ---- chấm công ---- */
 .tile.admin{padding:15px 22px}
+.hdlink{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 18px;border-radius:99px;color:#e9c08a;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 #tc.on{display:flex;flex-direction:column;height:100%;overflow:hidden}#tc>.top,#tcNav,#tcBar{flex:none}#tcBar[hidden]{display:none}#tcBar[hidden]+.ccbody{padding-top:14px}
 .tcadd{display:block;width:100%;min-height:64px;border-radius:18px;background:#d95926;color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 0 #8f3512}.tcadd:active{transform:translateY(3px);box-shadow:0 1px 0 #8f3512}.tcnew{width:100%;min-height:52px;margin-bottom:14px;font-size:16.5px}
 .tclg1{margin-top:14px}.tcr[role=button]{box-sizing:border-box;cursor:pointer}.tcb{flex:none;min-width:66px;max-width:92px;min-height:34px;padding:4px 9px;border:0;border-radius:10px;background:var(--c);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.tcmv{display:grid;gap:9px;margin-top:10px}.tcmv button{min-height:52px;border:2px solid var(--c);border-radius:14px;background:#fff;color:var(--c);font-family:inherit;font-size:16.5px;font-weight:800}.tcmv button[aria-pressed=true]{background:var(--c);color:#fff}.tcmv.sm{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}.tcmv.sm button{min-height:42px;font-size:15px}.tcday{display:flex;justify-content:space-between;color:#aeb7c5}.tcday b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -471,7 +472,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 #tcCh{position:relative}#tcCh svg{display:block;touch-action:pan-y;outline-offset:4px}#tcCh text{fill:#9aa4b4;font-size:12px;font-variant-numeric:tabular-nums}#tcCh .gr{stroke:#27303d}#tcCh .ax{stroke:#465163}#tcCh .cr{stroke:#6b778a}#tcCh .dt{stroke:var(--panel);stroke-width:2}
 .tctip{position:absolute;top:6px;z-index:2;pointer-events:none;padding:9px 12px;border-radius:12px;background:#0f141b;border:1px solid #3a4557;white-space:nowrap}.tctip[hidden]{display:none}.tctip small{display:block;color:#9aa4b4;font-size:12.5px}.tctip div{display:flex;align-items:center;gap:8px;margin:3px 0}.tctip i{width:14px;height:3px;border-radius:2px}.tctip b{font-variant-numeric:tabular-nums}.tctip span{color:#aeb7c5;font-size:13px}
 .tclg{display:flex;gap:18px;margin:-2px 0 8px;font-size:14px;color:#c9d1dc}.tclg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
-@media (max-width:760px){#tcNav{display:grid;grid-template-columns:repeat(4,auto);gap:2px;padding:6px 8px}#tcNav button{padding:10px 4px;font-size:15px}.tcper{width:100%}.tcper button{flex:1;padding:9px 2px!important}#tcBar .tcper+.ccbr{margin:0;width:100%}#tcBar .tcper+.ccbr button{flex:1}.tcrg{width:100%}.tcrg button{flex:1;padding:9px 4px!important}#tc table.t{font-size:14px}#tc table.t td,#tc table.t th{padding:8px 3px}.tcf .row{flex-wrap:wrap}.tcrows>div{grid-template-columns:84px 1fr auto;gap:9px;font-size:14px}}
+@media (max-width:760px){#tcNav{display:grid;grid-template-columns:repeat(4,auto);gap:2px;padding:6px 8px}#tcNav button{padding:10px 4px;font-size:15px}.tcper{width:100%}.tcper button{flex:1;padding:9px 2px!important}#tcBar .tcper+.ccbr{margin:0;width:100%}#tcBar .tcper+.ccbr button{flex:1}.tcrg{width:100%}.tcrg button{flex:1;padding:9px 4px!important}#tc table.t{font-size:14px}#tc table.t td,#tc table.t th{padding:8px 3px}#tc table.tcs{font-size:12.3px;letter-spacing:-.2px}#tc table.tcs td,#tc table.tcs th{padding:9px 1px}#tc table.tcs th{font-size:12px}.tcf .row{flex-wrap:wrap}.tcrows>div{grid-template-columns:84px 1fr auto;gap:9px;font-size:14px}}
 #cham.on{display:flex;flex-direction:column;height:100%;overflow:hidden}
 #cham>.top,#ccNav,#ccBar{flex:none}
 .cctitle{font-size:19px}
@@ -593,6 +594,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
   <p class="sub">Gọi món bằng giọng nói</p>
   <div class="tiles" id="startTiles"></div>
   <p class="note" id="startNote"></p>
+  <a class="hdlink" href="huong-dan.html">Hướng dẫn sử dụng</a>
 </div>
 
 <!-- ============ SALES ============ -->
@@ -3768,7 +3770,7 @@ function tcCut(P){ var n={m1:30,m3:91,y1:365}[TC.rg]; if(!n) return P; var a=ymd
 function tcBd(){ var us={}; Object.keys(TC.ex).forEach(function(m){ Object.keys(TC.ex[m]).forEach(function(i){ us[TC.ex[m][i].c]=1; }); }); if(TC.sel&&!TC.cats[TC.sel]) TC.sel=''; var c=TC.cats[TC.sel], h='<div class="ccq tccs tcsel"><button data-tc-s="" aria-pressed="'+!c+'">Thu và chi</button>'+tcCats().filter(function(x){ return x.id===TC.sel||us[x.id]; }).map(function(x){ return '<button data-tc-s="'+x.id+'" aria-pressed="'+(x.id===TC.sel)+'">'+esc(x.n)+'</button>'; }).join('')+'</div>';
   if(!c){ var A=tcLive(), M=tcMonths(A), R=M.map(function(m){ return [m,tcSum(A,m+'-01',tcEnd(m),'all')[0],tcChiM(m,'all')]; }); TC.ch={k:'bar',R:R.map(function(r){ return {l:'T'+(+r[0].slice(5)),n:ccMonthName(r[0]),v:[r[1],r[2]]}; }),s:[['Thu',TC_CT],['Chi',TC_CC]]};
     var by={}, cm=ymd(Date.now()).slice(0,7); tcList(cm+'-01',tcEnd(cm),'all').forEach(function(e){ by[tcName(e)]=(by[tcName(e)]||0)+e.t; }); if(tcPay(cm,'all')) by['Lương nhân viên']=(by['Lương nhân viên']||0)+tcPay(cm,'all'); var bk=Object.keys(by).sort(function(a,b){ return by[b]-by[a]; });
-    return h+'<div class="panel"><h3>Thu và chi theo tháng</h3><div class="tclg"><span><i style="background:'+TC_CT+'"></i>Thu</span><span><i style="background:'+TC_CC+'"></i>Chi</span></div><div id="tcCh"></div></div><div class="panel"><table class="t"><tr><th>Tháng</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Thu trừ chi</th></tr>'+R.slice().reverse().map(function(r){ return '<tr><td>'+r[0].slice(5)+'/'+r[0].slice(0,4)+'</td><td class="num">'+money(r[1])+'</td><td class="num">'+money(r[2])+'</td><td class="num'+(r[1]-r[2]<0?' late':'')+'"><b>'+money(r[1]-r[2])+'</b></td></tr>'; }).join('')+'</table><p class="tcn">'+(tcPayOk()?'Chi đã gồm lương nhân viên.':'Đang tính lương nhân viên…')+'</p></div>'+
+    return h+'<div class="panel"><h3>Thu và chi theo tháng</h3><div class="tclg"><span><i style="background:'+TC_CT+'"></i>Thu</span><span><i style="background:'+TC_CC+'"></i>Chi</span></div><div id="tcCh"></div></div><div class="panel"><table class="t tcs"><tr><th>Tháng</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Thu trừ chi</th></tr>'+R.slice().reverse().map(function(r){ return '<tr><td>'+r[0].slice(5)+'/'+r[0].slice(0,4)+'</td><td class="num">'+money(r[1])+'</td><td class="num">'+money(r[2])+'</td><td class="num'+(r[1]-r[2]<0?' late':'')+'"><b>'+money(r[1]-r[2])+'</b></td></tr>'; }).join('')+'</table><p class="tcn">'+(tcPayOk()?'Chi đã gồm lương nhân viên.':'Đang tính lương nhân viên…')+'</p></div>'+
       (bk.length?'<div class="panel"><h3>Chi nhiều nhất tháng này</h3><div class="tcrows chi">'+bk.slice(0,12).map(function(n){ return '<div><span>'+esc(n)+'</span><i><u style="width:'+(by[n]/by[bk[0]]*100)+'%"></u></i><b>'+money(by[n])+'</b></div>'; }).join('')+'</div></div>':''); }
   var P0=tcPts(TC.sel,c.u), bm=!c.u; if(!P0.length&&c.u){ P0=tcPts(TC.sel); bm=true; } if(!P0.length) return h+'<div class="ccempty"><b>'+esc(c.n)+' chưa có lần chi nào</b><p>Ghi vài khoản chi, giá lên xuống sẽ hiện ở đây.</p></div>';
   if(bm){ var X={}; P0.forEach(function(x){ var m=x.d.slice(0,7); X[m]=(X[m]||0)+x.t; }); var ms=[], last=ymd(Date.now()).slice(0,7); for(var m=last;m>=P0[0].d.slice(0,7)&&ms.length<12;m=ccShift(m,-1)) ms.unshift(m); TC.ch={k:'bar',R:ms.map(function(m){ return {l:'T'+(+m.slice(5)),n:ccMonthName(m),v:[X[m]||0]}; }),s:[[c.n,TC_CC]]};
@@ -3903,7 +3905,7 @@ DB.load(); useStaffLink(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='26/12 01:40 · Bắp Bờm';
+var APP_VER='26/12 02:10 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
