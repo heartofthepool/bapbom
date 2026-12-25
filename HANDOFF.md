@@ -33,6 +33,7 @@
 > - **In trên iPhone/iPad** (`CC_IOS`): KHÔNG dùng `window.print` (Safari chèn URL ở chân giấy, chậm, `zoom` làm chữ phình). `ccPaint` vẽ `.pg` lên canvas 250dpi → `ccPdf` gói JPEG thành PDF khổ dọc, nội dung xoay 90° → `navigator.share({files})`; xem trước là ảnh của chính trang đó. Lỗi thì quay về `window.print`. Máy tính/Android vẫn `window.print`. Test `in-iphone.test.js`.
 > - **Không còn “quán nghỉ”** (25/12, chủ quán yêu cầu): ngày đã qua mà không tích = **vắng mặt**, trừ chuyên cần/trách nhiệm như nghỉ. Chỉ miễn cho ngày trước `staff.start` và sau `offAt`. Trường `x` cũ trong `cc-YYYY-MM` không dùng nữa. Phiếu in: “muộn” là viên thuốc đen chữ trắng.
 > - **13h–16h luôn bị trừ** (`CC_NT`, `ccRest` trong `ccCalc`) kể cả khi chấm một ca kéo qua trưa; chỉ miễn phần nằm trong giờ ca đã xếp của bạn đó.
+> - **Lý do**: đi muộn lưu ở ô ngày `ly:{t,n}` (mẫu `CC_LY`), chỉ hiện khi có muộn; nghỉ dùng `ccGuardDay` + `w` cho mọi nhân viên (nút “Nghỉ, ghi lý do”). Hiện ở Thống kê và phiếu in (cắt ngắn bằng `ccCut`). Test `ly-do.test.js`.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 
