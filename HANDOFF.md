@@ -1,5 +1,23 @@
 # Bắp Bờm (repo bapbom) — app gọi món bằng giọng nói
 
+## BÀN GIAO 26/12/2026 · đọc phần này trước
+
+**Bối cảnh:** 2 quán bún cá của chị gái chủ repo, chỉ 2 quán này. **Đang test, chưa chạy thật.** Bảo mật vừa phải là được, quan trọng là có bản sao lưu. Ở lại GitHub Pages; nếu sau này đổi địa chỉ thì làm TRƯỚC khi in mã QR vì mã chứa địa chỉ web.
+
+**Hai app một engine:** `bapbom` là gốc. Sửa ở đây, đẩy, rồi sang `hung-nhan-85` chạy `python3 dong-bo/dong-bo.py` và `python3 dev-tests/tao-huong-dan.py`, test, đẩy. Phần riêng mỗi quán nằm trong khối `<QUAN>`. Clone hai repo cạnh nhau. Cả hai đang ở bản `26/12 11:50`.
+
+**Quy trình mỗi lần sửa:** tăng `APP_VER` → sửa → `bash dev-tests/kiem-tra.sh <test liên quan>` → xóa ảnh test (`git status` xem trước, đừng `git clean` khi còn ảnh mới chưa commit) → thêm dòng vào file này → commit, push → chờ GitHub Actions xanh. Chủ repo đã cho phép đẩy thẳng lên trang thật. Repo công khai: không ghi mật khẩu, khóa API, dữ liệu nhân viên thật.
+
+**Việc tiếp theo, theo thứ tự**
+1. **Sao lưu đầy đủ (chưa làm).** `case 'backup'` chỉ tải `S` (đơn đang nạp, menu, cài đặt). Thiếu các doc `config/*`: `nhanvien`, `cc-YYYY-MM`, `anh-*`, `chi-YYYY-MM`, `danhmuc`, `thu`, `dangnhap`. Không đưa `soniox`, `staff` (có khóa/tài khoản) vào file. Khôi phục phải gồm các phần đó và phải kiểm lại ở chế độ Firebase. Nên có thêm sao lưu tự động định kỳ. Xong thì sửa lại câu Sao lưu trong hướng dẫn.
+2. **Máy chấm công khuôn mặt (mới bàn, chưa code).** Mục đích: chủ đỡ chấm tay, KHÔNG cần chống gian lận; tối đa khoảng 20 người. Hai hướng: (a) iPad Gen 6 trở lên / iPhone 8 trở lên / Android 10 trở lên chạy trang web nhận diện ngay trên máy (iPad mini 1, iPad iOS 12 không dùng được); (b) Hikvision DS-K1T320MFWX khoảng 2 triệu, đẩy sự kiện ISAPI/HTTP Listening qua Cloudflare Worker hoặc Orange Pi rồi ghi vào `config/cc-*`; chưa kiểm chứng máy gửi thẳng HTTPS và gửi kèm ảnh. Lưu ảnh lúc chấm 2–3 tháng, quên quét về thì tính giờ tan ca, xin nhân viên đồng ý. Đang chờ chủ repo chọn hướng.
+
+**Chờ thử trên máy thật:** ô giờ/ô ngày trong form nhân viên trên iPhone (sửa CSS 26/12, chưa ai xác nhận) · in từ MacBook Safari · quét QR và lên đơn bằng iPhone · khóa 21h30–4h (lần đầu tối 26/12) · nút Chép chấm công từ Bắp Bờm trong app Hùng Nhàn.
+
+**Chờ chủ quán cho thông tin:** tên chủ quán Hùng Nhàn để in phiếu lương (`SHOP.owner` trong `dong-bo/quan.js` bên đó) · địa chỉ 2 cơ sở Bắp Bờm · giá topping Bắp Bờm · giữ hay xóa dòng mẫu "Tết Nguyên đán" (tự tăng 10.000đ/bát 05–10/02/2027).
+
+**Trước khi chạy thật:** đổi mật khẩu Quản trị và tài khoản quán, tắt chế độ demo, xóa đơn test, xóa chấm công demo ở Hùng Nhàn, đổi mã QR nếu từng gửi link cũ rồi mới in.
+
 > Tách từ repo `heartofthepool/hung-nhan-85` ngày 24/12/2026 (commit 1a225d2). **Thương hiệu khác, dữ liệu phải tách hẳn.**
 > - Bộ nhớ trình duyệt dùng tiền tố `bapbom_` vì hai app chung tên miền `heartofthepool.github.io`.
 > - Firebase riêng: project `bapbom` (Firestore asia-southeast1, Email/Password).
