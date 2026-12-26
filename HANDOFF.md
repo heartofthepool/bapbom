@@ -46,6 +46,7 @@
 > - Đã bỏ ý tưởng chừa mặt sau cho máy in 2 mặt (chủ quán tự chọn 1 mặt trong popup in).
 > - **Trang hướng dẫn** `huong-dan.html` (link nhỏ cuối trang chủ): KHÔNG sửa tay, sửa nội dung trong `dev-tests/tao-huong-dan.py` rồi chạy lại. Ảnh trong `huong-dan/` chụp bằng `dev-tests/chup-huong-dan.js` (dữ liệu và tên giả, số đỏ khớp danh sách chú thích). Đổi tính năng hay quy tắc lương thì phải sửa hướng dẫn theo. Kiểm thử: `huong-dan.test.js`.
 > - **Máy order của nhân viên** (`OP`, màn `#qrs`, `#op`, `#opNight`): chạm logo trang chủ → QR lớn theo cơ sở (`#nv=` có `o:1`, dùng chung tài khoản `config/staff`, cố định tới khi bấm Đổi mã QR). Quét → điền tên → chỉ màn đơn: `show()` chặn mọi màn khác, đổi cơ sở/thoát cần mật khẩu. Phiên ở localStorage `bapbom_op` + trong hash; danh sách ở Firestore `config/dangnhap`. Thu hồi = `rv`, chặn phía app theo máy (không phải rules). 21h30–4h giờ VN che kín (`opNightAt`). Đơn có `by`, `byId`, `ed`. Link iPad (`#nv=` không có `o`) giữ như cũ. Test: `nhan-vien-order.test.js`.
+> - **Hùng Nhàn 85 dùng chung engine này** (từ 26/12). Phần riêng từng quán nằm trong khối `/*<QUAN>*/ … /*</QUAN>*/` (`SHOP`, menu gốc, Firebase, `ensureMenu`, `ensureWake`, `WAKE_RE`); ngoài khối này không được ghi cứng tên quán hay khóa `bapbom_`. Sửa engine xong: đẩy repo này, rồi sang `hung-nhan-85` chạy `python3 dong-bo/dong-bo.py`, chạy test, đẩy.
 > - Còn thiếu: địa chỉ cơ sở, menu bát và giá.
 > - Phần dưới là tài liệu của app gốc, tên quán/link/Firebase trong đó là của Hùng Nhàn 85.
 

@@ -457,6 +457,7 @@ body:not(.phone) #sales .top .micchip{flex:0 1 auto}
 .micchip .dot{flex:none}
 /* ---- chấm công ---- */
 .tile.admin{padding:15px 22px}
+.ccdemo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#3a2c14;color:#f6d9a5;font-size:14.5px;line-height:1.35}.ccdemo .btn{flex:none}
 button.logo-card{border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button.logo-card:active{transform:scale(.97)}
 #qrs{background:#fff;color:#1b1f27;overflow:auto}.qrtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}.qrtop .btn{white-space:nowrap}
 .qrseg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#efece4}.qrseg:empty{display:none}.qrseg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:800;color:#5d6470}.qrseg button.on{background:var(--org);color:#2a1a05}
@@ -729,6 +730,20 @@ function stripD(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ
 function norm(s){ return String(s||'').toLowerCase().normalize('NFC').replace(/[.,;:!?"'“”()\[\]\-–—\/\\+*#]+/g,' ').replace(/\s+/g,' ').trim(); }
 
 /* ---------------- default data ---------------- */
+/*<QUAN> ===== PHẦN RIÊNG CỦA TỪNG QUÁN: tên, menu gốc, từ gọi, Firebase. Mọi thứ ngoài khối này (và logo) là engine dùng chung,
+   sửa ở repo bapbom rồi chạy dong-bo/dong-bo.py bên repo hung-nhan-85 để chép sang ===== */
+var SHOP={
+  k:'bapbom',                       // tiền tố khóa localStorage và tên file tải về. ĐỔI LÀ MẤT DỮ LIỆU ĐÃ LƯU TRÊN MÁY
+  keyLocal:'bapbom_order_v1', keyFb:'bapbom_fb_cache_v1', salt:'bapbom:', mail:'@bapbom.app',
+  name:'Bắp Bờm', paper:'Bún Cá Cay Bắp Bờm', owner:'Nguyễn Thị Lan Anh', short:/\s*(bapbom)\s*/gi,
+  wake:'bắp ơi, bờm ơi, ơi bắp, ơi bờm, bếp ơi, ơi bếp', call:'bắp ơi', me:'Bắp', bare:/^(bắp|bờm)$/, exact:['bap','bom'],
+  branches:[{id:'cs1',name:'CS1',address:'Địa chỉ cơ sở 1'},{id:'cs2',name:'CS2',address:'Địa chỉ cơ sở 2'}],
+  drinks:null,                      // null = dùng hết bộ sửa tên đồ uống; hoặc biểu thức: chỉ giữ các luật ra đúng món quán có
+  cay:false,                        // true = quán có topping Cay: "cá rô cay" giữ chữ cay. false = bỏ qua
+  loa:'loa.bin?v=1', copyFrom:null,
+  terms:['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','bún cá cay','bánh đa cá cay','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'],
+  sxText:'Nhân viên đọc số lượng rồi tới món. Thường mở đầu bằng "Bắp ơi" hoặc "Bờm ơi". Ví dụ: "Bắp ơi, hai bún thập cẩm." "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.'
+};
 var DB_ALIAS=['đặc biệt','bát đặc biệt'];
 var DEFAULT_MENU = {
   bowls:[
@@ -785,25 +800,6 @@ var DEFAULT_MENU = {
     {id:'cachua',name:'Cà chua',price:0,aliases:[]}
   ]
 };
-function defaults(){
-  return {
-    ver:1,
-    menu:clone(DEFAULT_MENU),
-    orders:[],
-    specials:[
-      {id:'s1',name:'Lễ Quốc khánh 2/9 (mẫu)',from:'2026-09-01',to:'2026-09-02',mode:'plusK',value:5,prices:{}},
-      {id:'s2',name:'Tết Nguyên đán (mẫu)',from:'2027-02-05',to:'2027-02-10',mode:'plusK',value:10,prices:{}}
-    ],
-    settings:{autoHideMin:60,wakeWord:'bắp ơi, bờm ơi, ơi bắp, ơi bờm, bếp ơi, ơi bếp',demo:false,wakeAdded2:true,bbWake:true},
-    pw:{hash:null,mustChange:true},
-    counter:{date:'',n:0},
-    branches:[{id:'cs1',name:'CS1',address:'Địa chỉ cơ sở 1'},{id:'cs2',name:'CS2',address:'Địa chỉ cơ sở 2'}],
-    deviceBranch:'cs1'
-  };
-}
-
-/* ---------------- cấu hình Firebase ----------------
-   Dán đoạn firebaseConfig của project vào đây. Để null = chạy một mình trên máy (không đồng bộ). */
 var FIREBASE_CONFIG = window.FIREBASE_CONFIG || (window.FIREBASE_CONFIG===null ? null : {
   apiKey: "AIzaSyCIVNZTcF-JnF6hgLniNyjTi1m9xe7F6uA",
   authDomain: "bapbom.firebaseapp.com",
@@ -812,20 +808,8 @@ var FIREBASE_CONFIG = window.FIREBASE_CONFIG || (window.FIREBASE_CONFIG===null ?
   messagingSenderId: "60859092083",
   appId: "1:60859092083:web:89bf26dde28cf6572bae06"
 });
-/* Trang xem trước trên claude.ai không gọi được Firebase → chạy một mình */
-if(/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname) && !window.FIREBASE_CONFIG) FIREBASE_CONFIG=null;
-
-/* ---------------- storage layer ---------------- */
-var KEY_LOCAL='bapbom_order_v1', KEY_FB='bapbom_fb_cache_v1';
-var KEY=FIREBASE_CONFIG?KEY_FB:KEY_LOCAL;
-var S=null;
-var DB={
-  load:function(){
-    var s=null;
-    try{ var raw=localStorage.getItem(KEY); if(raw) s=JSON.parse(raw); }catch(e){}
-    var d=defaults();
-    if(s){ for(var k in d){ if(!(k in s)) s[k]=d[k]; } for(var k2 in d.settings){ if(!(k2 in s.settings)) s.settings[k2]=d.settings[k2]; } }
-    S=s||d;
+/* chuyển đổi dữ liệu cũ của riêng quán */
+function shopLoad(){
     // chuyển đổi dữ liệu cũ: đổi tên quán, thêm từ kích hoạt "bếp ơi"
     S.menu.bowls.forEach(function(b){
       if(/cậu đoành/i.test(b.name)) b.name=b.name.replace(/Cậu Đoành/g,'bapbom');
@@ -837,6 +821,68 @@ var DB={
     var tps=S.menu.toppings;
     if(!tps.some(function(t){return t.id==='chatron';})){ var ci=tps.map(function(t){return t.id;}).indexOf('cha'); var add=DEFAULT_MENU.toppings.filter(function(t){return t.id==='chatron'||t.id==='chadai';}).map(clone); tps.splice.apply(tps,[ci<0?0:ci,0].concat(add)); tps.forEach(function(t){ if(t.id==='cha') t.aliases=(t.aliases||[]).filter(function(a){return a!=='chả cá';}); }); }
     if(S.settings.wakeWord==='ơi bếp') S.settings.wakeWord='ơi bếp, bếp ơi';
+}
+/* "Bắp ơi", "Bờm ơi" nghe lệch. KHÔNG nhận "bác ơi", "bà ơi", "bạn ơi" vì khách hay gọi nhau như vậy */
+var OI_VAR='ơi|hơi|ời|ới|ôi|ơ|rơi|bơi|phơi|vơi|hỡi|ởi|ợi|oi|ui|ươi|mơi|uơi|ơi ơi';
+var WAKE_RE=[
+  [new RegExp(' (bắp|bấp|bập|bặp|bạp|báp|bắt|bất|bát|bóp|pắp|bắc|bấc|bặc|bấm|bắn|đắp|cắp|gắp|gặp|tắp|vắp|mắp|lắp|nắp|pháp|bốp|bộp|bớp|bợp|bẩp|bẳp|bap|bop) ('+OI_VAR+')(?= |$)','g'),' bắp ơi'],
+  [new RegExp(' (bờm|bơm|bợm|bom|bồm|bòm|bôm|bườm|bươm|bướm|bờ|bởm|bớm|bùm|bum|bầm|bẩm|buồm|mờm|bờn|bơn|vờm|đờm|pờm|bỏm) ('+OI_VAR+')(?= |$)','g'),' bờm ơi'],
+  [/ ơi (bấp|bập|bặp|báp|bắc)(?= |$)/g,' ơi bắp'],[/ ơi (bơm|bợm|bom|bồm|bườm|bùm|bum)(?= |$)/g,' ơi bờm'],
+  // "bác ơi hai cá thu": đọc số lượng ngay sau → là gọi Bắp bị nghe nhầm. "bác ơi cho cháu…" là khách gọi nhau → bỏ qua
+  [/ bác (ơi|ời|ới|hơi)(?= (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d+) )/g,' bắp ơi']];
+/* thêm món mới vào menu đang dùng (1 lần; chủ quán xoá trong Menu thì thôi) */
+function ensureMenu(){
+  if((S.menu.drinks||[]).some(function(d){ return /^(samdua|nuocloc|bia|ruou)$/.test(d.id); })) S.menu.drinks=clone(DEFAULT_MENU.drinks); // còn danh sách nước cũ → thay bằng menu nước của quán
+  if(!S.settings.bbDao){ var oi=S.menu.drinks.map(function(d){ return d.id; }).indexOf('oihong'); if(oi>=0 && !S.menu.drinks.some(function(d){ return d.id==='tradao'; })) S.menu.drinks.splice(oi+1,0,clone(DEFAULT_MENU.drinks.filter(function(d){ return d.id==='tradao'; })[0])); S.settings.bbDao=true; }
+  if((S.menu.toppings||[]).some(function(t){ return t.id==='chadai'||t.id==='cha'; })){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
+    var fr=(S.menu.toppings||[]).filter(function(t){ return !+t.price || t.id==='tbun' || t.id==='tbanhda'; });
+    S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); }
+  if(S.settings.tcAdded) return;
+  if(!S.menu.bowls.some(function(b){return b.id==='thapcam';})){ var ci=S.menu.bowls.map(function(b){return b.id;}).indexOf('custom'); var tc=clone(DEFAULT_MENU.bowls.filter(function(b){return b.id==='thapcam';})[0]); S.menu.bowls.splice(ci<0?S.menu.bowls.length:ci,0,tc); }
+  S.settings.tcAdded=true;
+}
+function ensureWake(){
+  ensureMenu();
+  if(!S.settings.bbWake){ var w0=String(S.settings.wakeWord||''); if(!/bắp/i.test(w0)) S.settings.wakeWord='bắp ơi, bờm ơi, ơi bắp, ơi bờm'+(w0?', '+w0:''); S.settings.bbWake=true; } // từ gọi chính của quán, thêm 1 lần
+  if(S.settings.wakeAdded2) return;
+  var w=String(S.settings.wakeWord||'');
+  if(!/ngh[iĩ]a/i.test(w)) S.settings.wakeWord=(w?w+', ':'')+'chị nghĩa ơi';
+  S.settings.wakeAdded2=true;
+}
+/*</QUAN>*/
+function defaults(){
+  return {
+    ver:1,
+    menu:clone(DEFAULT_MENU),
+    orders:[],
+    specials:[
+      {id:'s1',name:'Lễ Quốc khánh 2/9 (mẫu)',from:'2026-09-01',to:'2026-09-02',mode:'plusK',value:5,prices:{}},
+      {id:'s2',name:'Tết Nguyên đán (mẫu)',from:'2027-02-05',to:'2027-02-10',mode:'plusK',value:10,prices:{}}
+    ],
+    settings:{autoHideMin:60,wakeWord:SHOP.wake,demo:false,wakeAdded2:true,bbWake:true},
+    pw:{hash:null,mustChange:true},
+    counter:{date:'',n:0},
+    branches:clone(SHOP.branches),
+    deviceBranch:'cs1'
+  };
+}
+
+/* ---------------- cấu hình Firebase ----------------
+   FIREBASE_CONFIG nằm trong khối QUAN ở trên. null = chạy một mình trên máy (không đồng bộ). */
+/* Trang xem trước trên claude.ai không gọi được Firebase → chạy một mình */
+if(/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname) && !window.FIREBASE_CONFIG) FIREBASE_CONFIG=null;
+
+/* ---------------- storage layer ---------------- */
+var KEY=FIREBASE_CONFIG?SHOP.keyFb:SHOP.keyLocal;
+var S=null;
+var DB={
+  load:function(){
+    var s=null;
+    try{ var raw=localStorage.getItem(KEY); if(raw) s=JSON.parse(raw); }catch(e){}
+    var d=defaults();
+    if(s){ for(var k in d){ if(!(k in s)) s[k]=d[k]; } for(var k2 in d.settings){ if(!(k2 in s.settings)) s.settings[k2]=d.settings[k2]; } }
+    S=s||d;
+    shopLoad();
     ensureWake();
     // thùng rác: xoá hẳn sau 30 ngày (bản đồng bộ xử lý trong FB.loadHistory)
     var now=Date.now();
@@ -971,8 +1017,8 @@ var FB={on:!!FIREBASE_CONFIG,ready:false,db:null,auth:null,synced:{},cfgJSON:nul
     }).catch(function(e){ toast('Không tải được lịch sử: '+(e&&e.code||''),'err'); if(cb) cb(); });
   }
 };
-function savedAcc(){ try{ var x=localStorage.getItem('bapbom_acc'); return x?JSON.parse(decodeURIComponent(escape(atob(x)))):null; }catch(e){ return null; } }
-function saveAcc(e,p){ try{ localStorage.setItem('bapbom_acc',btoa(unescape(encodeURIComponent(JSON.stringify({e:e,p:p}))))); }catch(er){} }
+function savedAcc(){ try{ var x=localStorage.getItem(SHOP.k+'_acc'); return x?JSON.parse(decodeURIComponent(escape(atob(x)))):null; }catch(e){ return null; } }
+function saveAcc(e,p){ try{ localStorage.setItem(SHOP.k+'_acc',btoa(unescape(encodeURIComponent(JSON.stringify({e:e,p:p}))))); }catch(er){} }
 /* ---- LINK NHÂN VIÊN: mở link/quét QR một lần là vào thẳng màn bán hàng, không phải nhập tài khoản.
    Link chứa một tài khoản riêng cho nhân viên (không phải tài khoản chủ quán), nằm sau dấu # nên không gửi lên máy chủ web.
    Thông tin lưu ở Firestore config/staff; tạo link mới = xóa tài khoản cũ. ---- */
@@ -990,7 +1036,7 @@ window.addEventListener('hashchange',function(){ if(readStaffHash()) location.re
 /* ---- MÁY ORDER CỦA NHÂN VIÊN: quét mã QR treo ở quán → điền tên → chỉ dùng được màn lên đơn.
    Mã QR = link nhân viên có thêm o:1 (cố định tới khi chủ quán đổi mã). Mỗi máy là một phiên {id,n tên,b cơ sở,e tài khoản trong mã,at lúc vào,rv thu hồi}
    giữ ở localStorage + trong link; danh sách phiên ở Firestore config/dangnhap {l:{id:{n,b,dev,at,seen,out,rv,rs}}}. rs = tài khoản mới khi đổi mã: máy nào quét đúng mã mới (e===rs) thì tự mở lại. ---- */
-var OP={K:'bapbom_op',s:null,L:{},seen:0,night:false,qr:null,qb:null};
+var OP={K:SHOP.k+'_op',s:null,L:{},seen:0,night:false,qr:null,qb:null};
 function opLoad(){ try{ return JSON.parse(localStorage.getItem(OP.K)||'null'); }catch(e){ return null; } }
 function opSave(){ if(OP.s) try{ localStorage.setItem(OP.K,JSON.stringify(OP.s)); }catch(e){} }
 function opOn(){ return !!OP.s; }
@@ -1031,7 +1077,7 @@ function opScr(k){ var b=branchById(OP.s.b), h='<img src="logo.png?v=2" alt="Bú
 function opStart(n){ n=String(n||'').replace(/\s+/g,' ').trim().slice(0,20); if(!n){ toast('Điền tên trước đã','err'); return; } var s=OP.s; s.n=n; s.at=Date.now(); delete s.last; opSave(); opHash(); opReg(); opGo(); }
 function opWhoDlg(){ var s=OP.s; modal('<h3>Đang order: '+esc(s.n)+'</h3><p style="margin-top:0">Các đơn lên từ máy này được ghi tên '+esc(s.n)+'.</p><div class="row"><button class="btn" data-close>Đóng</button><button class="btn pri" id="opChg">Người khác order</button></div><button class="opown" data-act="opExit" style="margin-top:14px">Dành cho chủ quán</button>',function(bg,close){
   bg.querySelector('#opChg').addEventListener('click',function(){ close(); opSet(s.id,{out:Date.now()}).catch(function(){}); OP.s={id:uid(),n:'',b:s.b,e:s.e}; OP.seen=0; opSave(); opHash(); opGo(); }); }); }
-function opExit(){ if(!S.pw.hash&&!FB.ready){ toast('Chưa kết nối dữ liệu quán','err'); return; } askPassword('Thoát chế độ order?','Nhập mật khẩu Quản trị để mở lại trang chủ trên máy này.',function(){ var s=OP.s; if(s&&s.n&&!s.rv) opSet(s.id,{out:Date.now()}).catch(function(){}); OP.s=null; try{ localStorage.removeItem(OP.K); }catch(e){} S.settings.kiosk=null; DB.save(); lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} history.replaceState(null,'',location.pathname); setTimeout(function(){ location.reload(); },400); },'Thoát','pri'); }
+function opExit(){ if(!S.pw.hash&&!FB.ready){ toast('Chưa kết nối dữ liệu quán','err'); return; } askPassword('Thoát chế độ order?','Nhập mật khẩu Quản trị để mở lại trang chủ trên máy này.',function(){ var s=OP.s; if(s&&s.n&&!s.rv) opSet(s.id,{out:Date.now()}).catch(function(){}); OP.s=null; try{ localStorage.removeItem(OP.K); }catch(e){} S.settings.kiosk=null; DB.save(); lkOut(); window.__auth=0; try{ localStorage.removeItem(SHOP.k+'_auth'); }catch(e){} history.replaceState(null,'',location.pathname); setTimeout(function(){ location.reload(); },400); },'Thoát','pri'); }
 /* tên người order: chữ nhỏ trên thẻ; ai sửa đơn của người khác thì ghi thêm */
 function opTag(o){ if(OP.s){ o.by=OP.s.n; o.byId=OP.s.id; } return o; }
 function opEdit(o){ var w=OP.s?OP.s.n:devKind()==='tablet'?'iPad':'máy quán'; if(OP.s?o.byId===OP.s.id:!o.by) return; o.ed=w; }
@@ -1077,7 +1123,7 @@ function staffAcc(fresh){
   var ref=FB.db.collection('config').doc('staff');
   return ref.get().then(function(d){
     var old=d.exists&&d.data().e?d.data():null; if(old && !fresh) return {e:old.e,p:old.p};
-    var n={e:'nv-'+rnd(10)+'@bapbom.app',p:rnd(24)}, au=staffApp().auth();
+    var n={e:'nv-'+rnd(10)+SHOP.mail,p:rnd(24)}, au=staffApp().auth();
     return au.createUserWithEmailAndPassword(n.e,n.p).then(function(){ var b=FB.db.batch(); b.set(ref,{e:n.e,p:n.p,updatedAt:Date.now()}); return b.commit(); }).then(function(){
       if(!old) return au.signOut();
       return au.signInWithEmailAndPassword(old.e,old.p).then(function(){ return au.currentUser.delete(); }).catch(function(){ toast('Link cũ có thể vẫn dùng được — xóa tài khoản '+old.e+' trong Firebase','err'); });
@@ -1101,7 +1147,7 @@ function staffErr(e){ var c=e&&e.code||'';
     if(/admin-restricted|operation-not-allowed/.test(c)) modal('<h3>Firebase đang khóa tạo tài khoản</h3><p>Vào Firebase → Authentication → Settings → User actions, bật cho phép tạo tài khoản, thử lại ở đây, rồi tắt đi. Chỉ cần làm một lần.</p><div class="row"><button class="btn pri" data-close>Đã hiểu</button></div>');
     else toast('Chưa tạo được: '+(c||'lỗi mạng'),'err');
 }
-function forgetAcc(){ try{ localStorage.removeItem('bapbom_acc'); }catch(e){} }
+function forgetAcc(){ try{ localStorage.removeItem(SHOP.k+'_acc'); }catch(e){} }
 function syncUI(){
   var c=$('#syncChip'); if(!c) return;
   if(!FB.on){ c.className='syncchip hide'; return; }
@@ -1137,7 +1183,7 @@ window.addEventListener('resize',markPhone);
 /* ---------------- LOA: đọc to đơn mới (iPad) ----------------
    Giọng đọc có sẵn trong máy (speechSynthesis, vi-VN), không tốn tiền. Bật/tắt riêng từng máy.
    Đang đọc thì ngừng nghe, để mic không nghe lại chính tiếng loa rồi lên đơn. */
-var SPK={en:false,ok:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),unlocked:false,unAt:0,on:false,tail:0,seen:null,br:null,q:[],cur:null,u:null,K:'bapbom_loa'};
+var SPK={en:false,ok:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),unlocked:false,unAt:0,on:false,tail:0,seen:null,br:null,q:[],cur:null,u:null,K:SHOP.k+'_loa'};
 try{ SPK.en=SPK.ok && localStorage.getItem(SPK.K)==='1'; }catch(e){}
 var N_VI=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
 function numVi(n){ if(n<=10) return N_VI[n]; if(n>99||n!==Math.floor(n)) return String(n); var c=Math.floor(n/10), d=n%10;
@@ -1164,7 +1210,7 @@ function sayParts(o,edit){
 function sayText(P){ return cap(P.join(' ').replace(/ ([.,])/g,'$1'))+'.'; }
 function sayOrder(o,edit){ return sayText(sayParts(o,edit)); }
 /* loa.bin: [4 byte độ dài mục lục][mục lục JSON {cụm:[vị trí,độ dài]}][các đoạn mp3]. Giọng Supertonic 3 (OpenRAIL-M), đã nén + tăng âm lượng */
-var PK={buf:null,ix:null,base:0,cache:{},loading:false,src:[],URL:'loa.bin?v=1',
+var PK={buf:null,ix:null,base:0,cache:{},loading:false,src:[],URL:SHOP.loa,
   load:function(){ var z=this; if(z.ix||z.loading||!window.fetch) return; z.loading=true;
     fetch(z.URL).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b){ var n=new DataView(b).getUint32(0,true); z.ix=JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(b,4,n))); z.base=4+n; z.buf=b; z.loading=false; ['đơn mới','sửa đơn','gọi thêm','mang đi'].forEach(function(k){ z.get(k); }); }).catch(function(){ z.loading=false; }); },
   has:function(P){ var z=this; return !!z.ix && P.every(function(k){ return k==='.'||k===','||z.ix[k]; }); },
@@ -1717,7 +1763,7 @@ function fixThapCam(s){
 var NEAR=[
   {a:/^(cá|ca|cà|cả)$/, m:{ro:'rô',do:'rô',gio:'rô',go:'rô',zo:'rô',roi:'rô',doi:'rô',thu:'thu',thuu:'thu',bo:'bò',bong:'bống',bon:'bống',bom:'bống'}, k:'cá'},
   {a:/^(trà|tra|chà)$/, m:{tac:'tắc',tat:'tắc',tach:'tắc',chac:'tắc'}, k:'trà'},
-  {a:/^(chả|trả|chà|cha|tra)$/, m:{tron:'tròn',trong:'tròn',chon:'tròn',trom:'tròn',lang:'lăng',lan:'lăng',nang:'lăng',cua:'cua',qua:'cua'}, k:'chả'},
+  {a:/^(chả|trả|chà|cha|tra)$/, m:{tron:'tròn',trong:'tròn',chon:'tròn',trom:'tròn',lang:'lăng',lan:'lăng',nang:'lăng',cua:'cua',qua:'cua',dai:'dài',day:'dài',giai:'dài',zai:'dài'}, k:'chả'},
   {a:/^(dồi|giồi|rồi|dối|đồi|dôi|dổi|doi|giò|gồi|đôi)$/, m:{sun:'sụn',xun:'sụn',sung:'sụn',sut:'sụn',xung:'sụn'}, k:'dồi'},
   {a:/^(lòng|long|lồng|nòng|lông)$/, m:{ca:'cá'}, k:'lòng'},
   {a:/^(dạ|da|giạ|rạ)$/, m:{ca:'cá'}, k:'dạ'}];
@@ -1739,7 +1785,7 @@ function fixCay(s){
   for(var i=0;i<w.length;i++){
     if(w[i]==='cá' && CAY.test(w[i+1]||'') && !/^(lòng|dạ)$/.test(w[i-1]||'')){
       if(!(dish(i+2) || /(^| )(thập cẩm|đặc biệt)$/.test(out.join(' ')))) out.push('cá','rô'); i++; continue; }
-    if(w[i]==='cay' && !/^(không|ít|nhiều|thêm|bớt|hơi|đừng|đỡ|siêu)$/.test(w[i-1]||'') && !/^(nhiều|ít|vừa)$/.test(w[i+1]||'')){
+    if(w[i]==='cay' && !SHOP.cay && !/^(không|ít|nhiều|thêm|bớt|hơi|đừng|đỡ|siêu)$/.test(w[i-1]||'') && !/^(nhiều|ít|vừa)$/.test(w[i+1]||'')){
       if(/(^| )(bún|bánh đa)$/.test(out.join(' ')) && !dish(i+1)) out.push('cá','rô'); continue; }
     out.push(w[i]); }
   return out.join(' ');
@@ -1749,10 +1795,10 @@ function fixNear(s){
   // quán không có chữ "công": nghe nhầm của "không". "cộng" chỉ đổi khi đứng trước hành/rau/ớt… (đồ miễn phí, không ai "cộng" cả)
   s=(' '+s+' ').replace(/ (công|cong|cồng|cổng|cống|khong|hông|khôn|khồng|khổng|khống)(?= )/g,' không').replace(/ cộng(?= (\S+)( \S+)?)/g,function(m,a,b){
     return [a,a+(b||'')].some(function(x){ return (VOC.P[x]||[]).some(function(z){ return z.type==='TOP'&&!+(topById(z.ref)||{}).price; }) && !(VOC.P[x]||[]).some(function(z){ return z.type==='DISH'||z.type==='DRINK'||z.type==='NOODLE'; }); })?' không':m; }).trim();
-  // quán chỉ có một loại dồi: "dồi" = dồi sụn
-  s=(' '+s+' ').replace(/ (dồi|giồi)(?= )(?! (sụn|sun|sung|xụn|sủn|sút))/g,' dồi sụn').replace(/ (thêm|không|nhiều|ít) (đồi|dối|dội|dôi|doi)(?= )(?! (sụn|sun|sung|xụn))/g,' $1 dồi sụn').trim();
+  // menu chỉ có một loại dồi: "dồi" = dồi sụn
+  if(VOC.P['dồi sụn']) s=(' '+s+' ').replace(/ (dồi|giồi)(?= )(?! (sụn|sun|sung|xụn|sủn|sút))/g,' dồi sụn').replace(/ (thêm|không|nhiều|ít) (đồi|dối|dội|dôi|doi)(?= )(?! (sụn|sun|sung|xụn))/g,' $1 dồi sụn').trim();
   // "cá lòng" = "cá dạ" = "lòng cá" = "dạ cá": một loại topping. Quán không có cá lóc: "cá lóc/lọc/lốc" là nghe nhầm của cá lòng
-  s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|lông|lỏng|lóng|nòng|nóng|lóc|lọc|lốc|lộc|loc|nóc|nọc|lòn|lùng|lung|dạ|da|dà|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
+  if(VOC.P['lòng cá']) s=(' '+s+' ').replace(/(\S+)? cá (lòng|long|lồng|lông|lỏng|lóng|nòng|nóng|lóc|lọc|lốc|lộc|loc|nóc|nọc|lòn|lùng|lung|dạ|da|dà|giạ|rạ)(?= )/g,function(m,pr){ return /^(lòng|dạ)$/.test(pr||'')?m:(pr||'')+' lòng cá'; }).trim();
   // "cá không" (hay nghe thành "cá khô") = cá rô; trừ khi "không" đi với ghi chú: "cá không hành", "cá không lấy rau"
   s=(' '+s+' ').replace(/ cá (không|khô|kho|khộ|khổ|khống|khóc|khung|khong|hông)(?= )(?=( \S+)?( \S+)?)/g,function(m,k,a,b){
     if(k==='không' && a){ var w1=a.trim(), w2=w1+(b||''); if(/^(lấy|cho|ăn|có|bỏ|cần)$/.test(w1)) return m;
@@ -1761,7 +1807,7 @@ function fixNear(s){
   s=(' '+s+' ').replace(/ (ba|bá|bà|3) (rô|dô|thu)(?= )/g,function(m,a,b){ return ' cá '+(b==='dô'?'rô':b); }).trim();   // không có món "rô"/"thu" trơn: "ba rô" = cá rô
   var w=s.split(' ');
   for(var i=0;i+1<w.length;i++) for(var n=0;n<NEAR.length;n++){ var N=NEAR[n]; if(!N.a.test(w[i])) continue; var x=stripD(w[i+1]);
-    if(!Object.prototype.hasOwnProperty.call(N.m,x)) continue;
+    if(!Object.prototype.hasOwnProperty.call(N.m,x) || !VOC.P[N.k+' '+N.m[x]]) continue;   // chỉ sửa về món quán có bán
     if(N.k==='dạ' && /^(thu|rô|bò|bống|dô|do)$/.test(w[i+2]||'')){ w[i]='ạ'; break; }   // "dạ, cá rô…" là tiếng dạ, không phải dạ cá
     if(N.k==='cá' && (/^(lòng|dạ)$/.test(w[i-1]||'') || /^(sụn|sun|sung|xụn)$/.test(w[i+2]||''))) continue;   // "lòng cá, dồi sụn"
     if(w[i+1]==='bỏ' && w[i+2]) continue;                       // "cá bỏ hành" = bỏ hành
@@ -1850,18 +1896,10 @@ var DRFIX=(function(){
     ['(?:fanta|phanta|phan ta|fan ta|phăng ta|pha ta|van ta)'+E,'fanta'],
     ['(?:bò húc|bò hút|bò hục|bò húp|bò cụng|bò hú|red ?bull|rét bun)'+E,'bò húc'],
     ['(?:mirinda|mi rin đa|mirin đa|mi rin da|mi ranh đa|mi rinh đa|mi rinda)'+E,'mirinda']
-  ].map(function(r){ return [new RegExp('(^| )'+r[0],'g'),'$1'+r[1].replace(/\$1/g,'$2')]; });
+  ].map(function(r){ return [new RegExp('(^| )'+r[0],'g'),'$1'+r[1].replace(/\$1/g,'$2'),r[1]]; });
 })();
-/* "Bắp ơi", "Bờm ơi" nghe lệch. KHÔNG nhận "bác ơi", "bà ơi", "bạn ơi" vì khách hay gọi nhau như vậy */
-var OI_VAR='ơi|hơi|ời|ới|ôi|ơ|rơi|bơi|phơi|vơi|hỡi|ởi|ợi|oi|ui|ươi|mơi|uơi|ơi ơi';
-var WAKE_RE=[
-  [new RegExp(' (bắp|bấp|bập|bặp|bạp|báp|bắt|bất|bát|bóp|pắp|bắc|bấc|bặc|bấm|bắn|đắp|cắp|gắp|gặp|tắp|vắp|mắp|lắp|nắp|pháp|bốp|bộp|bớp|bợp|bẩp|bẳp|bap|bop) ('+OI_VAR+')(?= |$)','g'),' bắp ơi'],
-  [new RegExp(' (bờm|bơm|bợm|bom|bồm|bòm|bôm|bườm|bươm|bướm|bờ|bởm|bớm|bùm|bum|bầm|bẩm|buồm|mờm|bờn|bơn|vờm|đờm|pờm|bỏm) ('+OI_VAR+')(?= |$)','g'),' bờm ơi'],
-  [/ ơi (bấp|bập|bặp|báp|bắc)(?= |$)/g,' ơi bắp'],[/ ơi (bơm|bợm|bom|bồm|bườm|bùm|bum)(?= |$)/g,' ơi bờm'],
-  // "bác ơi hai cá thu": đọc số lượng ngay sau → là gọi Bắp bị nghe nhầm. "bác ơi cho cháu…" là khách gọi nhau → bỏ qua
-  [/ bác (ơi|ời|ới|hơi)(?= (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d+) )/g,' bắp ơi']];
 function fixWake(s){ s=' '+s; WAKE_RE.forEach(function(r){ s=s.replace(r[0],r[1]); }); return s.trim(); }
-function fixDrink(s){ DRFIX.forEach(function(r){ s=s.replace(r[0],r[1]); }); return s; }
+function fixDrink(s){ DRFIX.forEach(function(r){ if(SHOP.drinks && !SHOP.drinks.test(r[2])) return; s=s.replace(r[0],r[1]); }); return s; }
 /* "hai bún thập cẩm" nghe thành "ai cũng 10 cẩm", "hai cùng…", "ai bún…"; chỉ sửa khi ngay sau là tên món */
 function fixBun(s){
   var w=s.split(' '), NUM=/^(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d{1,2})$/, BUN=/^(cũng|cùng|cúng|cụng|bụng|búng|bung|bóng|bùn|bủn|bụn|bun|pún|vún|phún|bốn cũng)$/, HAI=/^(ai|hay|hải|hài|hái|hãi|hại|hại)$/;
@@ -1881,35 +1919,15 @@ function lev(a,b){
 }
 var OI_LIKE=['oi','hoi','ui','doi','voi','loi','oii','ơi'];
 function wmatch(w,x){ if(w===x) return true; if(w==='oi') return OI_LIKE.indexOf(x)>=0; return w.length>=3 && x.length>=2 && lev(w,x)<=1; }
-/* thêm câu gọi "chị nghĩa ơi" vào dữ liệu cũ (chỉ thêm 1 lần; nếu chủ quán xoá trong Cài đặt thì thôi) */
-/* thêm món mới vào menu đang dùng (1 lần; chủ quán xoá trong Menu thì thôi) */
-function ensureMenu(){
-  if((S.menu.drinks||[]).some(function(d){ return /^(samdua|nuocloc|bia|ruou)$/.test(d.id); })) S.menu.drinks=clone(DEFAULT_MENU.drinks); // còn danh sách nước cũ → thay bằng menu nước của quán
-  if(!S.settings.bbDao){ var oi=S.menu.drinks.map(function(d){ return d.id; }).indexOf('oihong'); if(oi>=0 && !S.menu.drinks.some(function(d){ return d.id==='tradao'; })) S.menu.drinks.splice(oi+1,0,clone(DEFAULT_MENU.drinks.filter(function(d){ return d.id==='tradao'; })[0])); S.settings.bbDao=true; }
-  if((S.menu.toppings||[]).some(function(t){ return t.id==='chadai'||t.id==='cha'; })){ // máy đã mở bản trước: thay nhóm topping tính tiền cũ bằng topping Bắp Bờm, giữ phần miễn phí
-    var fr=(S.menu.toppings||[]).filter(function(t){ return !+t.price || t.id==='tbun' || t.id==='tbanhda'; });
-    S.menu.toppings=DEFAULT_MENU.toppings.filter(function(t){ return +t.price>0 && t.id!=='tbun' && t.id!=='tbanhda'; }).map(clone).concat(fr); }
-  if(S.settings.tcAdded) return;
-  if(!S.menu.bowls.some(function(b){return b.id==='thapcam';})){ var ci=S.menu.bowls.map(function(b){return b.id;}).indexOf('custom'); var tc=clone(DEFAULT_MENU.bowls.filter(function(b){return b.id==='thapcam';})[0]); S.menu.bowls.splice(ci<0?S.menu.bowls.length:ci,0,tc); }
-  S.settings.tcAdded=true;
-}
-function ensureWake(){
-  ensureMenu();
-  if(!S.settings.bbWake){ var w0=String(S.settings.wakeWord||''); if(!/bắp/i.test(w0)) S.settings.wakeWord='bắp ơi, bờm ơi, ơi bắp, ơi bờm'+(w0?', '+w0:''); S.settings.bbWake=true; } // từ gọi chính của quán, thêm 1 lần
-  if(S.settings.wakeAdded2) return;
-  var w=String(S.settings.wakeWord||'');
-  if(!/ngh[iĩ]a/i.test(w)) S.settings.wakeWord=(w?w+', ':'')+'chị nghĩa ơi';
-  S.settings.wakeAdded2=true;
-}
 function wakeShow(){ return String(S.settings.wakeWord||'').split(',').map(function(x){return cap(x.trim());}).filter(Boolean); }
 function wakeList(){ return String(S.settings.wakeWord||'').split(',').map(function(p){ return stripD(norm(p)).split(' ').filter(Boolean); }).filter(function(a){return a.length;}); }
 /* tìm từ kích hoạt ở bất kỳ đâu trong câu, chấp nhận nghe hơi lệch (bếp/bết/bép, ơi/hơi/ời…).
    strict=false: chỉ nghe được chữ "bếp" ở đầu câu — chỉ lên đơn nếu câu khớp menu, không thì im lặng bỏ qua */
-function wm(x,y){ return (x==='bap'||x==='bom') ? x===y : wmatch(x,y); }
+function wm(x,y){ return SHOP.exact.indexOf(x)>=0 ? x===y : wmatch(x,y); }
 function findWake(words){
   var K=words.map(stripD), L=wakeList(); if(!L.length) return {end:0,strict:true};
   // nuốt mất chữ "ơi": "bắp hai bánh đa…", "bờm cho một cá thu"
-  var bare=-1; for(var z=0;z<words.length && bare<0;z++) if(/^(bắp|bờm)$/.test(words[z])){ var y=z+1; while(y<z+3 && /^(à|ạ|này|nhé|cho|lấy|làm|em|anh|lên|đơn)$/.test(words[y]||'')) y++; if(/^(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|bún|bánh)$/.test(words[y]||'')) bare=z; }
+  var bare=-1; for(var z=0;z<words.length && bare<0;z++) if(SHOP.bare.test(words[z])){ var y=z+1; while(y<z+3 && /^(à|ạ|này|nhé|cho|lấy|làm|em|anh|lên|đơn)$/.test(words[y]||'')) y++; if(/^(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|bún|bánh)$/.test(words[y]||'')) bare=z; }
   for(var k=0;k<K.length;k++) for(var a=0;a<L.length;a++){ var w=L[a]; if(k+w.length<=K.length && w.every(function(x,j){return wm(x,K[k+j]);})) { if(bare>=0 && bare<k) break; return {start:k,end:k+w.length,strict:true}; } }
   if(bare>=0) return {start:bare,end:bare+1,strict:true};
   for(var k2=0;k2<Math.min(2,K.length);k2++) for(var b=0;b<L.length;b++){ var core=L[b].slice().sort(function(x,y){return y.length-x.length;})[0]; if(core.length>=3 && wm(core,K[k2])) return {end:k2+1,strict:false}; }
@@ -2038,9 +2056,9 @@ function handleUtterance(cands,src,seg){
   if(src==='wake' && spkMuted()) return;   // tiếng loa của chính máy này
   if(src==='wake'){ // gọi "Bắp ơi" rồi ngừng: báo đã nghe, câu kế tiếp trong 8 giây khỏi gọi lại
     var cw=cands.map(wakeChunks), any=cw.some(function(x){ return x.length; });
-    if(!any && Date.now()<ARM){ cands=cands.map(function(c){ return 'bắp ơi '+c; }); if(analyse(cands[0],'wake').kind!=='order' && !cands.some(function(c){ return analyse(c,'wake').kind==='order'; })) return; }
+    if(!any && Date.now()<ARM){ cands=cands.map(function(c){ return SHOP.call+' '+c; }); if(analyse(cands[0],'wake').kind!=='order' && !cands.some(function(c){ return analyse(c,'wake').kind==='order'; })) return; }
     else if(any){ var lc=cw.filter(function(x){ return x.length; })[0], lw=prep(lc[lc.length-1]).split(' '), fw=findWake(lw);
-      if(fw && lw.slice(fw.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ if(Date.now()>ARM){ beep(true); } ARM=Date.now()+8000; showHeard(lc[lc.length-1],'ok','Bắp nghe đây, mời gọi món…'); if(seg&&lc.length===1){ WK={end:seg.end||seg,n:lc.length,t0:Date.now(),oid:null}; return; } }
+      if(fw && lw.slice(fw.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ if(Date.now()>ARM){ beep(true); } ARM=Date.now()+8000; showHeard(lc[lc.length-1],'ok',SHOP.me+' nghe đây, mời gọi món…'); if(seg&&lc.length===1){ WK={end:seg.end||seg,n:lc.length,t0:Date.now(),oid:null}; return; } }
       else ARM=0; }
   }
   if(src==='wake' && seg){ wakeText(cands,seg); return; }
@@ -2134,7 +2152,7 @@ function reviseLast(cands){
   if(before!==orderSig(o)+o.takeaway+o.table+o.time) feedback(a.raw,res); else showHeard(a.raw,'ok','✔ '+res.msg);
   renderSales();
 }
-var DEV=(function(){ try{ var d=localStorage.getItem('bapbom_dev'); if(!d){ d=uid(); localStorage.setItem('bapbom_dev',d); } return d; }catch(e){ return uid(); } })();
+var DEV=(function(){ try{ var d=localStorage.getItem(SHOP.k+'_dev'); if(!d){ d=uid(); localStorage.setItem(SHOP.k+'_dev',d); } return d; }catch(e){ return uid(); } })();
 /* hai máy cùng bật nghe trong một quán → cùng nghe một câu, cùng lên đơn. Giữ một đơn, bỏ đơn kia (mọi máy tự chọn giống nhau) */
 function dropTwins(){
   var W=S.orders.filter(function(o){ return o.wk && !o.deletedAt && o.status==='pending' && Date.now()-o.createdAt<60000; }), n=0;
@@ -2180,7 +2198,7 @@ function editOne(orderId,raw){
 function nextNum(){ var d=ymd(Date.now()); if(S.counter.date!==d) S.counter={date:d,n:0}; return ++S.counter.n; }
 
 /* ---------------- text helpers for display ---------------- */
-function autoShort(name){ return cap(String(name||'').replace(/^(Bún|Bát) /i,'').replace(/\s*(bapbom)\s*/gi,' ').replace(/ chiên giòn/i,'').trim()); }
+function autoShort(name){ return cap(String(name||'').replace(/^(Bún|Bát) /i,'').replace(SHOP.short,' ').replace(/ chiên giòn/i,'').trim()); }
 function shortName(l){ if(l.kind!=='bowl') return l.name; return l.short || autoShort(l.name); }
 function modLabel(m){
   var N=m.name.toUpperCase();
@@ -2308,7 +2326,7 @@ var VK={engine:'vosk',ok:!!(navigator.mediaDevices&&navigator.mediaDevices.getUs
         vkStep('load','Đang giải nén & nạp…',null);
         var t0=Date.now();
         var un=patchET(), pm; try{ pm=Vosk.createModel(modelUrl); } finally{ un(); }
-        pm.then(function(m){ self.model=m; self.loadMs=Date.now()-t0; try{ localStorage.setItem('bapbom_vkCached',modelUrl); }catch(e){} vkStep('mic','Đang mở micro…',100); res(m); }).catch(rej);
+        pm.then(function(m){ self.model=m; self.loadMs=Date.now()-t0; try{ localStorage.setItem(SHOP.k+'_vkCached',modelUrl); }catch(e){} vkStep('mic','Đang mở micro…',100); res(m); }).catch(rej);
         });
       }
       vkStep('dl','Đang tải thư viện…',null);
@@ -2399,7 +2417,7 @@ function mb(n){ return (n/1048576).toFixed(1); }
 /* Tải trước gói tiếng Việt bằng XHR để có % tiến trình; Vosk sau đó lấy lại từ bộ nhớ đệm trình duyệt */
 function vkPrefetch(url){
   return new Promise(function(res){
-    try{ if(localStorage.getItem('bapbom_vkCached')===url){ vkStep('dl','Đã có sẵn trong máy',100); res(); return; } }catch(e){}
+    try{ if(localStorage.getItem(SHOP.k+'_vkCached')===url){ vkStep('dl','Đã có sẵn trong máy',100); res(); return; } }catch(e){}
     var x=new XMLHttpRequest(); x.open('GET',url,true); x.responseType='blob';
     x.onprogress=function(e){ var tot=e.lengthComputable?e.total:0; vkStep('dl',mb(e.loaded)+(tot?' / '+mb(tot):'')+' MB'+(tot?' · '+Math.round(e.loaded/tot*100)+'%':''),tot?e.loaded/tot*100:null); };
     x.onload=function(){ res(); }; x.onerror=function(){ toast('Lỗi tải gói tiếng Việt — kiểm tra mạng','err'); res(); };
@@ -2417,7 +2435,7 @@ function vkProgress(on,title,sub){
    Gửi âm thanh lúc GIỮ NÚT, hoặc lúc có tiếng nói khi bật nghe rảnh tay. Khóa API nằm ở Firestore config/soniox
    (phải đăng nhập tài khoản quán mới đọc được), KHÔNG BAO GIỜ để trong code. Lỗi mạng/khóa → tạm dùng bộ nhận diện của trình duyệt 1 phút.
    ===================================================================== */
-var SX_URL='wss://stt-rt.soniox.com/transcribe-websocket', SX_MODEL='stt-rt-v6', SX_KEYN='bapbom_soniox_key', SX_FMT=/^[A-Za-z0-9._~-]{10,}$/;
+var SX_URL='wss://stt-rt.soniox.com/transcribe-websocket', SX_MODEL='stt-rt-v6', SX_KEYN=SHOP.k+'_soniox_key', SX_FMT=/^[A-Za-z0-9._~-]{10,}$/;
 function sxKey(){ try{ return localStorage.getItem(SX_KEYN)||''; }catch(e){ return ''; } }
 var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.WebSocket),
   running:false,wantWake:false,blocked:false,ptt:null,ses:null,act:null,badUntil:0,stream:null,src:null,node:null,pre:[],preN:0,
@@ -2429,10 +2447,10 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
     S.menu.toppings.forEach(function(t){ add(t.name); (t.aliases||[]).forEach(add); if(+t.price>0) add('thêm '+t.name); });
     wakeShow().forEach(add);
     for(var pk=10;pk<=100;pk+=5) add(pk+'k');
-    ['lon','chai','cốc','ly','một lon','hai lon','một chai','một bát','hai bát','bốn bát','bốn lon','chả tròn','chả lăng','chả cua','lòng cá','dạ cá','cá lòng','cá dạ','bún cá lòng','bún cá dạ','cá không','bún cá không','bún cá cay','bánh đa cá cay','dồi sụn','nâu đá','nâu nóng','đen đá','đen nóng','ít đường','không đường','ít đá','không đá'].forEach(add);
+    SHOP.terms.forEach(add);
     ['bát','tô','suất','không hành','không rau','không giá','ít bún','nhiều rau','mang đi','mang về','ăn tại quán','bàn số','sửa thành','hủy đơn'].forEach(add);
-    return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:'Bắp Bờm'}],
-      text:'Nhân viên đọc số lượng rồi tới món. Thường mở đầu bằng "Bắp ơi" hoặc "Bờm ơi". Ví dụ: "Bắp ơi, hai bún thập cẩm." "Hai bún cá rô không hành, một bánh đa cá thu, một trà tắc." "Một bún thập cẩm, bốn bát cá rô chả tròn mang đi." "Bàn số năm, ba đặc biệt, hai lon coca." "Một nâu đá, hai cam ép ít đường, một trà việt quất, một lon Pepsi." "Một bát bún thập cẩm 40k, hai bún cá rô thêm chả lăng, dồi sụn, lòng cá." Chỉ có món ăn, đồ uống, số lượng, số bàn và ghi chú; không có tên người.',
+    return {general:[{key:'domain',value:'Quán bún cá, gọi món ăn sáng'},{key:'topic',value:'Nhân viên đọc đơn gọi món cho bếp'},{key:'organization',value:SHOP.name}],
+      text:SHOP.sxText,
       terms:Object.keys(T).slice(0,500)};
   },
   warm:null, warmTry:0, lastUse:0,
@@ -2467,8 +2485,8 @@ var SX={engine:'soniox',base:V,ok:!!(navigator.mediaDevices&&navigator.mediaDevi
   },
   heard:function(t){ if(!t || !this.wantWake) return; lastEng='Soniox'; setTimeout(function(){ lastEng=''; });
     var ws=prep(t).split(' '), w=findWake(ws);
-    if(w && w.strict && ws.slice(w.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ this.armed=Date.now()+8000; beep(true); chipMsg('Bắp nghe đây, mời gọi món…','live',8000); return; } // gọi "Bắp ơi" rồi ngừng: câu kế tiếp trong 8 giây khỏi gọi lại
-    if(!w && Date.now()<this.armed){ this.armed=0; handleUtterance(['bắp ơi '+t],'wake'); return; }
+    if(w && w.strict && ws.slice(w.end).every(function(x){ return !x || /^(ơi|ạ|à|nhé|nha|này|em|cho)$/.test(x); })){ this.armed=Date.now()+8000; beep(true); chipMsg(SHOP.me+' nghe đây, mời gọi món…','live',8000); return; } // gọi "Bắp ơi" rồi ngừng: câu kế tiếp trong 8 giây khỏi gọi lại
+    if(!w && Date.now()<this.armed){ this.armed=0; handleUtterance([SHOP.call+' '+t],'wake'); return; }
     this.armed=0; handleUtterance([t],'wake'); },
   stop:function(){},
   openMic:function(){
@@ -2601,6 +2619,8 @@ function modal(html,mount){
   var f=bg.querySelector('input,textarea'); if(f && f.type!=='time' && !f.hasAttribute('data-nofocus')) setTimeout(function(){ f.focus(); },50);
   return close;
 }
+/* luôn hỏi lại, kể cả khi vừa nhập mật khẩu (askPassword thì bỏ qua) */
+function askSure(title,desc,onOK,btn){ modal('<h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><div class="row"><button type="button" class="btn" data-close>Thôi</button><button type="button" class="btn dan" data-sure>'+btn+'</button></div>',function(bg,close){ bg.querySelector('[data-sure]').addEventListener('click',function(){ close(); onOK(); }); }); }
 function askPassword(title,desc,onOK,btnLabel,btnCls,entry){ // entry: vào Quản trị/Chấm công, theo phiên đăng nhập (authIn) chứ không theo giờ gõ mật khẩu
   if(!OP.s && (entry?authIn():authFresh())){ onOK(); return; }
   modal('<h3>'+esc(title)+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'<form><input class="inp" type="password" placeholder="Mật khẩu Quản trị" autocomplete="current-password"><div class="row"><button type="button" class="btn" data-close>Thôi</button><button class="btn '+(btnCls||'dan')+'">'+(btnLabel||'Xác nhận')+'</button></div></form>',function(bg,close){
@@ -2610,7 +2630,7 @@ function askPassword(title,desc,onOK,btnLabel,btnCls,entry){ // entry: vào Qu�
 
 /* ---------------- password ---------------- */
 function hashPw(p){
-  var s='bapbom:'+p;
+  var s=SHOP.salt+p;
   try{ if(window.crypto && crypto.subtle && window.TextEncoder) return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){return (x<16?'0':'')+x.toString(16);}).join(''); }); }catch(e){}
   var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return Promise.resolve('f'+(h>>>0).toString(16));
 }
@@ -2622,21 +2642,21 @@ var AUTH_MS=5*60000;
    điện thoại: lên đơn không cần mật khẩu; mỗi lần vào Quản trị/Chấm công đều hỏi, thoát ra là khóa; bỏ không 5 phút cũng khóa.
    iPad: chỉ có màn hình đơn, không có đường vào Quản trị/Chấm công. */
 function devKind(){ var u=navigator.userAgent, t=navigator.maxTouchPoints||0; if(Math.min(screen.width,screen.height)<600) return 'phone'; if(/iPad/.test(u)||(/Mac/.test(navigator.platform||'')&&t>1)||(/Android/.test(u)&&!/Mobile/.test(u))) return 'tablet'; return 'laptop'; }
-var LK={on:false,act:0,tick:Date.now(),MAX:5*60000,GAP:20000,K:'bapbom_in'};
+var LK={on:false,act:0,tick:Date.now(),MAX:5*60000,GAP:20000,K:SHOP.k+'_in'};
 function lkSave(){ if(devKind()==='laptop') try{ LK.on?sessionStorage.setItem(LK.K,String(LK.act)):sessionStorage.removeItem(LK.K); }catch(e){} }   // giữ qua lần tự cập nhật, mất khi đóng tab
 function lkTouch(){ if(!LK.on) return; var n=Date.now(); lkCheck(); if(LK.on && n-LK.act>2000){ LK.act=n; lkSave(); } }
 function authIn(){ if(!LK.on) try{ var t=+sessionStorage.getItem(LK.K)||0; if(t&&devKind()==='laptop'){ LK.on=true; LK.act=t; } }catch(e){} lkCheck(); return LK.on; }
 function lkOut(){ LK.on=false; lkSave(); }
 function lkLock(why){ // khóa ngay: đóng mọi bảng đang mở, về màn hình chính
-  lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} var A=$('#admin').classList.contains('on'), C=$('#cham').classList.contains('on'); if(!A&&!C) return;
+  lkOut(); window.__auth=0; try{ localStorage.removeItem(SHOP.k+'_auth'); }catch(e){} var A=$('#admin').classList.contains('on'), C=$('#cham').classList.contains('on'); if(!A&&!C) return;
   $('#modalRoot').innerHTML=''; var p=$('#prt'); if(p) p.remove(); if(C) ccStop(); $('#ccBody').innerHTML=''; renderStart(); show('start'); toast(why); }
 function lkCheck(){ var n=Date.now(), gap=n-LK.tick; LK.tick=n; if(LK.pr){ LK.pr=false; LK.act=n; gap=0; } if(!LK.on) return; if(devKind()==='laptop'&&gap>LK.GAP) lkLock('Máy vừa ngủ nên đã tự đăng xuất'); else if(n-LK.act>LK.MAX) lkLock('Lâu không dùng nên đã tự đăng xuất'); }
 function lkBusy(){ LK.tick=Date.now(); LK.pr=false; if(LK.on) LK.act=LK.tick; }   // hộp in của máy làm JS đứng lại: không phải máy ngủ
 setInterval(lkCheck,1000); ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(e){ document.addEventListener(e,lkTouch,{passive:true,capture:true}); });
 document.addEventListener('visibilitychange',lkCheck); window.addEventListener('focus',lkCheck); window.addEventListener('afterprint',lkBusy);
 function noAdmin(){ if(opOn()) return true; if(devKind()!=='tablet') return false; toast('iPad chỉ dùng để xem và lên đơn. Quản trị, Chấm công mở trên điện thoại hoặc laptop.','err'); return true; }
-function markAuth(){ LK.on=true; LK.act=LK.tick=Date.now(); lkSave(); try{ localStorage.setItem('bapbom_auth',String(Date.now())); }catch(e){} window.__auth=Date.now(); }
-function authFresh(){ var t=window.__auth||0; try{ t=Math.max(t,+localStorage.getItem('bapbom_auth')||0); }catch(e){} if(!t) return false; if(isPhone()) return ymd(t)===ymd(Date.now()); return Date.now()-t<AUTH_MS; } // điện thoại: 1 lần/ngày; iPad: 5 phút
+function markAuth(){ LK.on=true; LK.act=LK.tick=Date.now(); lkSave(); try{ localStorage.setItem(SHOP.k+'_auth',String(Date.now())); }catch(e){} window.__auth=Date.now(); }
+function authFresh(){ var t=window.__auth||0; try{ t=Math.max(t,+localStorage.getItem(SHOP.k+'_auth')||0); }catch(e){} if(!t) return false; if(isPhone()) return ymd(t)===ymd(Date.now()); return Date.now()-t<AUTH_MS; } // điện thoại: 1 lần/ngày; iPad: 5 phút
 function setPw(p){ return hashPw(p).then(function(h){ S.pw={hash:h,mustChange:false}; DB.save(); }); }
 function changePwDialog(forced){
   modal('<h3>'+(forced?'Đổi mật khẩu lần đầu':'Đổi mật khẩu Quản trị')+'</h3>'+(forced?'<p>Bro đang dùng mật khẩu mặc định. Đặt mật khẩu mới để tiếp tục.</p>':'')+
@@ -2905,7 +2925,7 @@ document.addEventListener('contextmenu',function(e){ if(e.target.closest('[data-
    - nhanvien còn có cf:{'YYYY-MM':{…}} = mức phụ cấp chung, áp dụng TỪ tháng đó; staff.am tương tự = mức riêng → sửa mức không làm đổi các tháng cũ
    Không có Firebase (chạy thử) → lưu trên máy, khóa bapbom_cc
    ===================================================================== */
-var CC={tab:'grid',month:'',br:'all',staff:{},marks:{},over:{},why:{},q:{},fn:{},cf:{},ph:{},un:{},allLoaded:false,open:null,first:true,LS:'bapbom_cc'};
+var CC={tab:'grid',month:'',br:'all',staff:{},marks:{},over:{},why:{},q:{},fn:{},cf:{},ph:{},un:{},allLoaded:false,open:null,first:true,LS:SHOP.k+'_cc'};
 function ccMonthOf(t){ return ymd(t).slice(0,7); }
 function ccDays(m){ var p=m.split('-'); return new Date(+p[0],+p[1],0).getDate(); }
 function ccShift(m,n){ var p=m.split('-'), d=new Date(+p[0],+p[1]-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
@@ -3014,6 +3034,35 @@ function ccAll(m,s){ var z=ccSum(m,s.id); z.bv=ccBV(s,m); if(z.bv){ z.pay=z.days
 function ccStaff(m,all){ // nhân viên hiện trong tháng m: đang làm, hoặc đã nghỉ nhưng tháng đó có công
   return Object.keys(CC.staff).map(function(id){ var s=CC.staff[id]; s.id=id; return s; }).filter(function(s){ return (all||CC.br==='all'||s.br===CC.br) && ((!s.off&&!s.del&&!s.gone) || ccHas(m,s.id)); }).sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
 }
+/* ---- chép chấm công từ quán khác làm dữ liệu demo (SHOP.copyFrom) ----
+   Chạy trên máy chủ quán: hai app cùng địa chỉ github.io nên dùng lại được tài khoản quán kia đã lưu trên máy; không có thì hỏi. Chỉ ĐỌC bên kia.
+   nhanvien.demo={from,at,ids} → các bạn trong ids không tính vào Thu chi, và nút xóa demo chỉ xóa đúng các bạn đó */
+function ccDemo(id){ return !!CC.demo && (CC.demo.ids||[]).indexOf(id)>=0; }
+function ccCopyAcc(){ try{ var x=localStorage.getItem(SHOP.copyFrom.k+'_acc'); return x?JSON.parse(decodeURIComponent(escape(atob(x)))):null; }catch(e){ return null; } }
+function ccCopyAsk(ask){ if(!ccReady()) return; if(!CC.got||Object.keys(CC.staff).length){ toast('Bên này đã có nhân viên, không chép đè','err'); return; } var a=ask?null:ccCopyAcc(), n=esc(SHOP.copyFrom.name);
+  modal('<h3>Chép chấm công từ '+n+'?</h3><p style="margin-top:0">Chép nhân viên, ảnh và toàn bộ bảng công. '+n+' giữ nguyên. Sau đó sửa ở bên nào chỉ đổi bên đó.</p><form id="cpF">'+(a?'':'<p>'+(ask?'Tài khoản lưu trên máy không còn dùng được.':'Máy này chưa lưu tài khoản của '+n+'.')+' Nhập email và mật khẩu kết nối dữ liệu của '+n+':</p><input class="inp" name="e" type="email" autocomplete="username" placeholder="Email" required><input class="inp" name="p" type="password" autocomplete="current-password" placeholder="Mật khẩu" required style="margin-top:10px">')+'<p class="hint" id="cpS" role="status"></p><div class="row"><button type="button" class="btn" data-close>Thôi</button><button class="btn ok">Chép sang</button></div></form>',function(bg,close){
+    var f=bg.querySelector('#cpF'), st=bg.querySelector('#cpS'); f.addEventListener('submit',function(ev){ ev.preventDefault(); var b=f.querySelector('.btn.ok'); if(b.disabled) return; b.disabled=true;
+      ccCopy(a||{e:f.e.value.trim(),p:f.p.value},function(t){ st.textContent=t; }).then(function(n){ close(); toast('Đã chép '+n+' nhân viên','ok'); },function(e){ b.disabled=false; console.warn(e); var c=e&&e.code||''; if(a&&/user|password|credential/.test(c)){ close(); ccCopyAsk(true); return; }
+        var m=/wrong-password|user-not-found|invalid/.test(c)?'Sai email hoặc mật khẩu':/network|unavailable/.test(c)?'Chưa có mạng, thử lại sau':e&&e.vi||('Chưa chép được: '+(c||'lỗi mạng')); if(st.isConnected) st.textContent=m; else toast(m,'err'); }); }); }); }
+function ccCopy(acc,say){
+  var C=FB.db.collection('config'), app, D, ids, id=firebase.firestore.FieldPath.documentId(); say('Đang kết nối '+SHOP.copyFrom.name+'…');
+  try{ app=firebase.app('nguon'); }catch(e){ app=firebase.initializeApp(SHOP.copyFrom.cfg,'nguon'); }
+  var au=app.auth(); function out(){ return au.signOut().catch(function(){}); }
+  return au.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function(){ return au.signInWithEmailAndPassword(acc.e,acc.p); }).then(function(){ D=app.firestore().collection('config'); say('Đang đọc dữ liệu…');
+    return Promise.all([D.doc('nhanvien').get({source:'server'}),D.where(id,'>=','cc-').where(id,'<','cc.').get({source:'server'}),D.where(id,'>=','anh-').where(id,'<','anh.').get({source:'server'})]);
+  }).then(function(r){ var v=r[0].exists?r[0].data():{}, L=v.list||{}; ids=Object.keys(L); if(!ids.length) throw {vi:SHOP.copyFrom.name+' chưa có nhân viên nào'};
+    ids.forEach(function(i){ if(!branchById(L[i].br)) L[i].br=S.branches[0].id; });
+    var W=[]; r[1].forEach(function(d){ W.push([d.id,d.data()]); }); r[2].forEach(function(d){ if(ids.indexOf(d.id.slice(4))>=0) W.push([d.id,d.data()]); });
+    W.push(['nhanvien',{list:L,cf:v.cf||{},demo:{from:SHOP.copyFrom.name,at:Date.now(),ids:ids}}]);   // ghi sau cùng: đủ công và ảnh rồi mới hiện nhân viên
+    return C.doc('nhanvien').get({source:'server'}).then(function(d){ if(d.exists&&Object.keys(d.data().list||{}).length) throw {vi:'Bên này đã có nhân viên, không chép đè'};
+      return W.reduce(function(p,w,i){ return p.then(function(){ say('Đang chép '+(i+1)+'/'+W.length+'…'); return C.doc(w[0]).set(w[1]); }); },Promise.resolve()); });
+  }).then(function(){ CC.allLoaded=false; ccLoadAll(); return out(); },function(e){ return out().then(function(){ throw e; }); }).then(function(){ return ids.length; }); }
+function ccDemoBar(){ return CC.demo?'<div class="ccdemo"><span>Dữ liệu demo chép từ '+esc(CC.demo.from)+', không tính vào Thu chi.</span><button class="btn sm" data-cc="undemo">Xóa demo</button></div>':''; }
+function ccUndemo(){ if(!ccReady()) return; askSure('Xóa dữ liệu demo?','Xóa '+CC.demo.ids.length+' nhân viên chép từ '+CC.demo.from+' cùng công và ảnh ở bên này. Nhân viên bạn tự thêm vẫn giữ. '+CC.demo.from+' không bị ảnh hưởng.',function(){
+  var C=FB.db.collection('config'), I=CC.demo.ids, id=firebase.firestore.FieldPath.documentId(), DEL=firebase.firestore.FieldValue.delete(), keep=Object.keys(CC.staff).some(function(x){ return I.indexOf(x)<0; }); toast('Đang xóa…');
+  C.where(id,'>=','cc-').where(id,'<','cc.').get().then(function(q){ var P=[]; q.forEach(function(d){ if(!keep){ P.push(C.doc(d.id).delete()); return; } var v=d.data(); ['d','p','w','f'].forEach(function(k){ I.forEach(function(x){ if(v[k]) delete v[k][x]; }); }); P.push(C.doc(d.id).set(v)); });
+    I.forEach(function(x){ if((CC.staff[x]||{}).av) P.push(C.doc('anh-'+x).delete()); }); return Promise.all(P); }).then(function(){ if(!keep) return C.doc('nhanvien').delete(); var o={list:{},demo:DEL}, F=['demo']; I.forEach(function(x){ o.list[x]=DEL; F.push('list.'+x); }); return C.doc('nhanvien').set(o,{mergeFields:F}); })
+    .then(function(){ CC.ph={}; CC.marks={}; CC.over={}; CC.why={}; CC.q={}; CC.fn={}; Object.keys(CC.un).forEach(function(k){ if(k!=='staff'){ CC.un[k](); delete CC.un[k]; } }); CC.allLoaded=false; ccWatch(); ccRender(); toast('Đã xóa dữ liệu demo','ok'); }).catch(ccErr); },'Xóa demo'); }
 /* ---- lưu / đồng bộ ---- */
 function ccCloud(){ return FB.on; }
 function ccReady(){ if(!ccCloud() || (FB.db&&FB.ready)) return true; toast('Chưa kết nối dữ liệu quán — đợi có mạng rồi chấm lại','err'); return false; }
@@ -3048,10 +3097,10 @@ function ccShrink(file){ // nén về Full HD (dọc 1080×1920, ngang 1920×108
 }
 function ccPutPhoto(id,big){ // big=null → xóa ảnh
   if(big) CC.ph[id]=big; else delete CC.ph[id];
-  if(!ccCloud()){ try{ if(big) localStorage.setItem('bapbom_anh_'+id,big); else localStorage.removeItem('bapbom_anh_'+id); }catch(e){ toast('Máy hết chỗ lưu ảnh lớn','err'); } return Promise.resolve(); }
+  if(!ccCloud()){ try{ if(big) localStorage.setItem(SHOP.k+'_anh_'+id,big); else localStorage.removeItem(SHOP.k+'_anh_'+id); }catch(e){ toast('Máy hết chỗ lưu ảnh lớn','err'); } return Promise.resolve(); }
   var r=FB.db.collection('config').doc('anh-'+id); return (big?r.set({j:big,t:Date.now()}):r.delete()).catch(function(e){ toast('Chưa lưu được ảnh: '+(e&&e.code||''),'err'); });
 }
-function ccGetPhoto(id){ if(CC.ph[id]) return Promise.resolve(CC.ph[id]); if(!ccCloud()) return Promise.resolve(localStorage.getItem('bapbom_anh_'+id)); return FB.db.collection('config').doc('anh-'+id).get().then(function(d){ var j=d.exists&&d.data().j; if(j) CC.ph[id]=j; return j; }); }
+function ccGetPhoto(id){ if(CC.ph[id]) return Promise.resolve(CC.ph[id]); if(!ccCloud()) return Promise.resolve(localStorage.getItem(SHOP.k+'_anh_'+id)); return FB.db.collection('config').doc('anh-'+id).get().then(function(d){ var j=d.exists&&d.data().j; if(j) CC.ph[id]=j; return j; }); }
 function ccView(id){ // xem ảnh lớn; bấm bất kỳ đâu để đóng
   var s=CC.staff[id]; if(!s||!s.av) return; var bg=document.createElement('div'); bg.className='ccbig'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','Ảnh '+s.name); bg.innerHTML='<img class="lo" alt="'+esc(s.name)+'" src="'+s.av+'"><p>'+esc(s.name)+'</p><button type="button" aria-label="Đóng">✕</button>'; $('#modalRoot').appendChild(bg);
   bg.addEventListener('click',function(){ bg.remove(); });
@@ -3063,7 +3112,7 @@ function ccWatch(){
   if(!ccCloud()){ try{ var j=JSON.parse(localStorage.getItem(CC.LS)||'null'); if(j){ CC.staff=j.staff||{}; CC.marks=j.marks||{}; CC.over=j.over||{}; CC.why=j.why||{}; CC.q=j.q||{}; CC.fn=j.fn||{}; CC.cf=j.cf||{}; } }catch(e){} CC.un.staff=1; ccPurge(); return; }
   if(!FB.db || !FB.ready) return;
   var C=FB.db.collection('config');
-  if(!CC.un.staff) CC.un.staff=C.doc('nhanvien').onSnapshot(function(d){ CC.staff=(d.exists&&d.data().list)||{}; CC.cf=(d.exists&&d.data().cf)||{}; CC.got=true; ccPurge(); ccRender(); },ccErr);
+  if(!CC.un.staff) CC.un.staff=C.doc('nhanvien').onSnapshot(function(d){ CC.staff=(d.exists&&d.data().list)||{}; CC.cf=(d.exists&&d.data().cf)||{}; CC.demo=(d.exists&&d.data().demo)||null; CC.got=true; ccPurge(); ccRender(); },ccErr);
   var m=CC.month; if(!CC.un[m]) CC.un[m]=C.doc('cc-'+m).onSnapshot(function(d){ ccTake(m,d.exists?d.data():{}); ccRender(); },ccErr);
   ccLoadAll();   // thử việc có thể vắt từ tháng trước sang
 }
@@ -3071,7 +3120,7 @@ function ccLoadAll(){ // tab Thống kê: các tháng trước
   if(!ccCloud() || CC.allLoaded || !FB.db || !FB.ready) return; CC.allLoaded=true; var id=firebase.firestore.FieldPath.documentId();
   FB.db.collection('config').where(id,'>=','cc-').where(id,'<','cc.').get().then(function(q){ q.forEach(function(d){ var m=d.id.slice(3); if(!CC.un[m]) ccTake(m,d.data()); }); CC.all=true; ccRender(); }).catch(function(e){ CC.allLoaded=false; ccErr(e); });
 }
-function ccStop(){ Object.keys(CC.un).forEach(function(k){ if(typeof CC.un[k]==='function') CC.un[k](); }); CC.un={}; CC.allLoaded=false; CC.all=false; if(ccCloud()){ CC.staff={}; CC.marks={}; CC.over={}; CC.why={}; CC.q={}; CC.fn={}; CC.cf={}; CC.ph={}; CC.got=false; } }
+function ccStop(){ Object.keys(CC.un).forEach(function(k){ if(typeof CC.un[k]==='function') CC.un[k](); }); CC.un={}; CC.allLoaded=false; CC.all=false; if(ccCloud()){ CC.staff={}; CC.marks={}; CC.over={}; CC.why={}; CC.q={}; CC.fn={}; CC.cf={}; CC.ph={}; CC.demo=null; CC.got=false; } }
 function ccPut(m,sid,day,k){ // k=null → bỏ chấm. Chỉ ghi đúng ô vừa đổi: hai máy cùng chấm không đè nhau
   var M=CC.marks[m]=CC.marks[m]||{}, R=M[sid]=M[sid]||{}, key='d'+pad(day); if(k) R[key]=k; else delete R[key];
   if(!ccCloud()) ccLocalSave();
@@ -3101,11 +3150,11 @@ function ccRender(){
   var F=$('#ccFoot'), PL=CC.tab==='slip'?ccPrintStaff(m):[]; F.hidden=!PL.length; F.innerHTML=!PL.length?'':'<div><button class="btn ok" data-cc="pall"><b>In phiếu độc lập</b><small>'+PL.length+' người, mỗi bạn 1 tờ</small></button><button class="btn" data-cc="psum"><b>In tổng bảng lương</b><small>Tất cả mọi người, để lưu sổ</small></button></div>';
   var w=$('#ccGridWrap'), x=w?w.scrollLeft:null, y=w?w.scrollTop:0, B=$('#ccBody'), by=CC.shown===CC.tab?B.scrollTop:0; CC.shown=CC.tab; B.classList.toggle('grid',CC.tab==='grid');
   if(CC.payDraw) CC.payDraw();
-  $('#ccBody').innerHTML=CC.tab==='grid'?ccGrid():CC.tab==='stat'?ccStat():CC.tab==='slip'?ccSlips():ccPeople(); if(CC.tab==='grid'&&CC.hv) ccHover(CC.hv[0],CC.hv[1]);
+  $('#ccBody').innerHTML=ccDemoBar()+(CC.tab==='grid'?ccGrid():CC.tab==='stat'?ccStat():CC.tab==='slip'?ccSlips():ccPeople()); if(CC.tab==='grid'&&CC.hv) ccHover(CC.hv[0],CC.hv[1]);
   w=$('#ccGridWrap'); if(w){ if(CC.first){ var t=w.querySelector('th.today'); if(t) w.scrollLeft=t.offsetLeft-w.clientWidth/2-20; CC.first=false; }   // tháng cũ không có cột hôm nay: vẫn phải tắt first, không thì mỗi lần bấm lại nhảy về ngày 1
     else if(x!==null) w.scrollLeft=x; w.scrollTop=y; } else B.scrollTop=by;
 }
-function ccEmpty(){ return '<div class="ccempty"><b>'+(ccCloud()&&!CC.got?'Đang tải…':'Chưa có nhân viên')+'</b>'+(ccCloud()&&!CC.got?'':'<p>Thêm tên, giờ vào ca, giờ ra ca và lương theo giờ của từng bạn, rồi chấm công ở đây.</p><button class="btn ok" data-cc="add">+ Thêm nhân viên</button>')+'</div>'; }
+function ccEmpty(){ return '<div class="ccempty"><b>'+(ccCloud()&&!CC.got?'Đang tải…':'Chưa có nhân viên')+'</b>'+(ccCloud()&&!CC.got?'':'<p>Thêm tên, giờ vào ca, giờ ra ca và lương theo giờ của từng bạn, rồi chấm công ở đây.</p><button class="btn ok" data-cc="add">+ Thêm nhân viên</button>'+(SHOP.copyFrom&&ccCloud()?'<p style="margin-top:26px">Muốn xem thử trước? Chép nhân viên và bảng công từ '+esc(SHOP.copyFrom.name)+' sang làm dữ liệu demo, xóa đi lúc nào cũng được.</p><button class="btn" data-cc="copy">Chép từ '+esc(SHOP.copyFrom.name)+'</button>':''))+'</div>'; }
 function ccShift1(k){ return {s:'sáng',c:'chiều',n:'cả ngày',bv:''}[ccCaOf(k)]; }   // ô chấm luôn ghi rõ ca để đối chiếu
 function ccK(n){ return n%1000?ccNum(n):ccNum(n/1000)+'k'; }
 /* rê chuột: ô hiện số ngày, sáng cột ngày và dòng tên */
@@ -3165,7 +3214,7 @@ function ccDetail(m,s){
 /* =====================================================================
    IN: bảng lương cả quán + phiếu lương từng người, A4 ngang. Dựng trang ở #prt (con trực tiếp của body), xem trước rồi window.print()
    ===================================================================== */
-var CC_SHOP='Bún Cá Cay Bắp Bờm', CC_OWNER='Nguyễn Thị Lan Anh';
+var CC_SHOP=SHOP.paper, CC_OWNER=SHOP.owner;
 function ccWords(n){ // 5.870.000 → "Năm triệu tám trăm bảy mươi nghìn đồng"
   n=Math.round(n); if(!n) return 'Không đồng'; var D=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'], U=['',' nghìn',' triệu',' tỷ'], G=[], o=[];
   while(n){ G.unshift(n%1000); n=Math.floor(n/1000); }
@@ -3463,7 +3512,7 @@ function ccEditStaff(id){
     if(b=t.closest('[data-cc-al]')){ var al=b.getAttribute('data-cc-al').split('|'); ccTick(al[0],al[1]); return; }
     if(b=t.closest('[data-cc-del]')||t.closest('[data-cc-undel]')){ if(!ccReady()) return; var di=b.getAttribute('data-cc-del')||b.getAttribute('data-cc-undel'), dv=clone(CC.staff[di]); if(b.hasAttribute('data-cc-del')) dv.del=Date.now(); else delete dv.del; ccPutStaff(di,dv); toast(dv.del?'Đã cho '+dv.name+' vào thùng rác':'Đã khôi phục '+dv.name,'ok'); return; }
     if(b=t.closest('[data-cc-edit]')){ if((CC.staff[b.getAttribute('data-cc-edit')]||{}).gone||(CC.staff[b.getAttribute('data-cc-edit')]||{}).del) return; ccEditStaff(b.getAttribute('data-cc-edit')); return; }
-    if(b=t.closest('[data-cc]')){ var a=b.getAttribute('data-cc'); if(a==='home') ccLeave(); else if(a==='pay') ccPayDialog(); else if(a==='pall') ccPreview(ccPrintStaff(CC.month).map(function(s){ return s.id; })); else if(a==='psum') ccPreview('all'); else if(a==='rates'){ if(ccReady()) ccRates(); } else if(a==='add'){ if(ccReady()) ccEditStaff(null); } else { CC.month=ccShift(CC.month,a==='prev'?-1:1); CC.first=true; ccWatch(); ccRender(); } }
+    if(b=t.closest('[data-cc]')){ var a=b.getAttribute('data-cc'); if(a==='home') ccLeave(); else if(a==='copy') ccCopyAsk(); else if(a==='undemo') ccUndemo(); else if(a==='pay') ccPayDialog(); else if(a==='pall') ccPreview(ccPrintStaff(CC.month).map(function(s){ return s.id; })); else if(a==='psum') ccPreview('all'); else if(a==='rates'){ if(ccReady()) ccRates(); } else if(a==='add'){ if(ccReady()) ccEditStaff(null); } else { CC.month=ccShift(CC.month,a==='prev'?-1:1); CC.first=true; ccWatch(); ccRender(); } }
   });
 })();
 /* =====================================================================
@@ -3683,7 +3732,7 @@ function exportCsv(){
     var bb=branchById(brOf(o)); rows.push([bb?bb.name:'',ymd(o.createdAt),hm(o.createdAt),o.num,o.addon?'x':'',o.takeaway?'x':'',o.lines.map(lineText).join('; '),o.lines.filter(function(l){return l.kind==='bowl';}).reduce(function(s,l){return s+l.qty;},0),orderTotal(o),{pending:'đang làm',served:'đang ăn',paid:'đã trả'}[o.status],o.autoHidden?'x':'',o.servedAt?Math.round((o.servedAt-o.createdAt)/60000):'',sp?sp.name:'']);
   });
   var csv='﻿'+rows.map(function(r){ return r.map(function(c){ c=String(c); return /[",;\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
-  download('bao-cao-bapbom-'+ymd(Date.now())+'.csv',csv,'text/csv;charset=utf-8');
+  download('bao-cao-'+SHOP.k+'-'+ymd(Date.now())+'.csv',csv,'text/csv;charset=utf-8');
 }
 
 /* =====================================================================
@@ -3751,7 +3800,7 @@ function leaveSales(){ if(devKind()==='tablet') return; S.settings.kiosk=null; D
      thu       {d:{dYYYYMMDD:{cơSở:[tiền,đơn,bát]}}, to:'YYYY-MM-DD'} = doanh thu từng ngày đã chốt tới `to`, để không phải tải lại mọi đơn cũ mỗi lần mở.
                Hôm qua + hôm nay luôn tính trực tiếp từ đơn. Quản trị xóa/khôi phục đơn cũ thì tcThuSync sửa lại các ngày lệch.
    ===================================================================== */
-var TC={tab:'chi',month:'',br:'all',cats:{},ex:{},thu:{d:{},to:''},per:'day',un:[],on:false,got:false,LS:'bapbom_tc',sel:'',rg:'all',busy:false,last:'',pc:{},us:{},wb:''};
+var TC={tab:'chi',month:'',br:'all',cats:{},ex:{},thu:{d:{},to:''},per:'day',un:[],on:false,got:false,LS:SHOP.k+'_tc',sel:'',rg:'all',busy:false,last:'',pc:{},us:{},wb:''};
 var TC_U=['kg','lít','khay','thùng','bao','bó','bình','cái','hộp','chai','con']
 /* danh mục ban đầu chủ quán đưa (25/12), tự thêm đúng một lần: mã cố định dm01… nên hai máy cùng thêm cũng không trùng; danhmuc.v=1 là đã thêm, sau đó xóa thì không tự hiện lại */
 var TC_DM=[['Rau','kg'],['Cá rô chiên','kg'],['Cá thu','kg'],['Cá bò','kg'],['Dạ cá','kg'],['Dồi sụn','kg'],['Cá rô non','kg'],['Chả dẹt','kg'],['Chả tròn','kg'],['Chả cua','kg'],['Bún','kg'],['Bánh đa','kg'],['Xương ống','kg'],['Xương gà','kg'],['Gia vị',''],['Nước mắm','lít'],['Đường','kg'],['Tương ớt','chai'],['Ớt bột','kg'],['Dấm','chai'],['Điện',''],['Nước',''],['Phát sinh',''],['Gas','bình']], TC_DN={'điện':'tiền điện','nước':'tiền nước','rau':'rau sống'};
@@ -3769,11 +3818,11 @@ function tcSaveCat(id,c){ if(c) TC.cats[id]=c; else delete TC.cats[id]; tcPut('d
 function tcSaveEx(id,e,oldM){ var m=e&&e.d.slice(0,7); if(oldM&&oldM!==m){ delete (TC.ex[oldM]||{})[id]; tcPut('chi-'+oldM,'e.'+id,null); } if(e){ (TC.ex[m]=TC.ex[m]||{})[id]=e; tcPut('chi-'+m,'e.'+id,e); } }
 /* Lương nhân viên: một dòng mỗi tháng, tự tính từ Chấm công (CC), không ghi vào chi-*. Hôm nay/tuần này không chia lương */
 function tcPayOk(){ return !tcCloud()||(CC.got&&CC.all); }
-function tcPay(m,br){ var k=m+br; if(TC.pc[k]===undefined) TC.pc[k]=CC.marks[m]?ccStaff(m,true).reduce(function(a,s){ return a+(br!=='all'&&s.br!==br?0:ccAll(m,s).total); },0):0; return TC.pc[k]; }
+function tcPay(m,br){ var k=m+br; if(TC.pc[k]===undefined) TC.pc[k]=CC.marks[m]?ccStaff(m,true).reduce(function(a,s){ return a+((br!=='all'&&s.br!==br)||ccDemo(s.id)?0:ccAll(m,s).total); },0):0; return TC.pc[k]; }
 function tcChiM(m,br){ return tcTot(tcList(m+'-01',tcEnd(m),br))+tcPay(m,br); }   // tổng chi một tháng, gồm lương
 var tcSt=0; function tcSoon(){ clearTimeout(tcSt); tcSt=setTimeout(tcRender,60); }
 /* cơ sở: mỗi khoản chi một thẻ màu. wb = cơ sở đang làm việc, nhớ trên máy này, khoản mới tự dùng tới khi chọn lại ('' = chung) */
-var TC_BC=['#7657d3','#0f8276','#b03f7c','#86691a','#3c6fb8'], TC_BK='bapbom_tc_cs';
+var TC_BC=['#7657d3','#0f8276','#b03f7c','#86691a','#3c6fb8'], TC_BK=SHOP.k+'_tc_cs';
 function tcBrC(id){ var i=S.branches.map(function(b){ return b.id; }).indexOf(id); return i<0?'#566173':TC_BC[i%TC_BC.length]; }
 function tcBrN(id){ return id?(branchById(id)||{}).name||'Cơ sở cũ':'Chung'; }
 function tcBrOpts(){ return S.branches.map(function(b){ return b.id; }).concat(''); }
@@ -3955,7 +4004,7 @@ document.addEventListener('click',function(e){
     case 'pickSalesBranch': pickSalesBranch(); break;
     case 'hidden': hiddenDialog(); break;
     case 'today': todayReport(); break;
-    case 'nvReset': askPassword('Đổi mã QR?','Mã đã in sẽ hết dùng. Mọi máy nhân viên và iPad kết nối bằng link phải quét mã mới.',function(){ toast('Đang đổi mã…'); staffAcc(true).then(function(a){ return opResetAll(a.e); }).then(function(){ toast('Đã đổi mã. In lại mã mới để treo'); qrShow(); }).catch(staffErr); },'Đổi mã','dan'); break;
+    case 'nvReset': askSure('Đổi mã QR?','Mã đã in sẽ hết dùng. Mọi máy nhân viên và iPad kết nối bằng link phải quét mã mới.',function(){ toast('Đang đổi mã…'); staffAcc(true).then(function(a){ return opResetAll(a.e); }).then(function(){ toast('Đã đổi mã. In lại mã mới để treo'); qrShow(); }).catch(staffErr); },'Đổi mã'); break;
     case 'qr': qrShow(); break;
     case 'qrPrint': qrPrint(); break;
     case 'opWho': opWhoDlg(); break;
@@ -3963,7 +4012,7 @@ document.addEventListener('click',function(e){
     case 'sxDel': FB.saveSx('').then(function(ok){ try{ localStorage.removeItem(SX_KEYN); }catch(x){} toast(ok||!FB.on?'Đã xóa khóa Soniox':'Mới xóa trên máy này — chưa kết nối dữ liệu quán'); applyEngine(); renderAdmin(); },function(){ toast('Chưa xóa được — kiểm tra mạng rồi thử lại','err'); }); break;
     case 'vkSkip': vkProgress(false); V.wantWake=false; micUI(); toast('Đã bỏ qua. Vẫn bán được bằng tay; vào Quản trị → Cài đặt để đổi bộ nhận diện.'); break;
 
-    case 'logout': lkOut(); window.__auth=0; try{ localStorage.removeItem('bapbom_auth'); }catch(e){} toStart(); break;
+    case 'logout': lkOut(); window.__auth=0; try{ localStorage.removeItem(SHOP.k+'_auth'); }catch(e){} toStart(); break;
     case 'branchPick': branchPicker(); break;
     case 'addBranch': S.branches.push({id:uid(),name:'Cơ sở '+(S.branches.length+1),address:''}); DB.save(); renderAdmin(); break;
     case 'toggleMic': if(chipBusy){ clearTimeout(chipT); chipBusy=false; micUI(); break; } if(!V.ok){ toast('Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc gõ lệnh.'); break; } ac(); V.wake(!V.wantWake); break;
@@ -3976,8 +4025,8 @@ document.addEventListener('click',function(e){
     case 'restoreAll': S.orders.forEach(function(o){ delete o.deletedAt; }); DB.save(); renderAdmin(); toast('Đã khôi phục tất cả'); break;
     case 'saveMenu': var m=readMenuFromDOM(); if(!m.bowls.length){ toast('Menu cần ít nhất 1 món','err'); break; } S.menu=m; DB.save(); var n=buildVocab(); if(V.regrammar) V.regrammar(); renderAdmin(); toast('Đã lưu menu · nạp lại '+n+' cụm từ nhận diện'); break;
     case 'changePw': changePwDialog(false); break;
-    case 'backup': download('sao-luu-bapbom-'+ymd(Date.now())+'.json',JSON.stringify(S),'application/json'); break;
-    case 'backupCopy': download('sao-luu-bapbom-'+ymd(Date.now())+'.json',JSON.stringify(S),'application/json'); break;
+    case 'backup': download('sao-luu-'+SHOP.k+'-'+ymd(Date.now())+'.json',JSON.stringify(S),'application/json'); break;
+    case 'backupCopy': download('sao-luu-'+SHOP.k+'-'+ymd(Date.now())+'.json',JSON.stringify(S),'application/json'); break;
     case 'genSample': if(FB.on && !confirmSample()) break; genSample(); renderAdmin(); break;
     case 'fbLogout': askPassword('Ngắt kết nối máy này?','Máy sẽ cần đăng nhập lại tài khoản quán.',function(){ forgetAcc(); FB.auth.signOut(); },'Ngắt kết nối','dan'); break;
     case 'delSample': FB.removeOrders(function(o){return o.sample;}); DB.save(); renderAdmin(); toast('Đã xóa dữ liệu mẫu'); break;
@@ -4023,12 +4072,12 @@ DB.load(); useStaffLink(); opBoot(); buildVocab();
 if(voiceEngine()==='vosk') V=VK; else if(voiceEngine()==='soniox') V=SX;
 engTag();
 var __kiosk=null;
-var APP_VER='26/12 03:40 · Bắp Bờm';
+var APP_VER='26/12 10:40 · Bắp Bờm';
 $('#startNote').innerHTML='Phiên bản '+APP_VER+' · '+(S.pw.hash||devKind()==='tablet'?'':'Mật khẩu Quản trị bản demo: <b>1234</b> (đổi ngay ở lần đăng nhập đầu) · ')+(V.ok?'Trình duyệt có nhận diện giọng nói':'Trình duyệt này không có nhận diện giọng nói — vẫn dùng được bằng ô gõ lệnh');
 markPhone();
 if(FB.on) FB.boot(); else afterReady();
 /* Tự cập nhật: 5 phút một lần và mỗi khi mở lại app, so phiên bản với trang chính; có bản mới thì tải lại lúc máy đang rảnh. */
-var UPD={ver:null,last:0,at:Date.now(),busy:false,K:'bapbom_upd'};
+var UPD={ver:null,last:0,at:Date.now(),busy:false,K:SHOP.k+'_upd'};
 ['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e,function(){ UPD.last=Date.now(); },{passive:true,capture:true}); });
 function updIdle(){
   if($('#modalRoot').children.length || hold || $('#prt') || SPK.on || SPK.q.length || SW.id || SW.drag || chipBusy || V.ptt || V.ses || V.act || Date.now()<(V.armed||0)) return false;
